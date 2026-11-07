@@ -29,8 +29,7 @@ nav { display: flex; justify-content: space-between; align-items: center; gap: 1
 nav a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 8px; }
 nav a:hover { border-color: var(--accent); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; padding-block: 64px 48px; }
-.eyebrow { font: 500 13px var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0; }
-h1 { font-size: clamp(56px, 10vw, 104px); font-weight: 800; font-stretch: 115%; letter-spacing: -0.03em; line-height: 0.95; margin: 14px 0 18px; }
+h1 { font-size: clamp(56px, 10vw, 104px); font-weight: 800; font-stretch: 115%; letter-spacing: -0.03em; line-height: 0.95; margin: 0 0 18px; }
 .tag { font-size: clamp(22px, 3vw, 30px); font-weight: 500; line-height: 1.25; margin: 0 0 18px; text-wrap: balance; }
 .tag span { color: var(--accent); }
 .lede { color: var(--muted); max-width: 54ch; margin: 0 0 28px; }
@@ -61,13 +60,12 @@ footer a { color: var(--muted); }
 <body>
 <div class="wrap">
   <nav>
-    <span>NomanSadi / nodmin</span>
+    <span>NomanSadi / nodmin · an agent skill for full-stack sites</span>
     <a href="https://github.com/NomanSadi/nodmin">GitHub</a>
   </nav>
 
   <section class="hero">
     <div>
-      <p class="eyebrow">An agent skill for full-stack sites</p>
       <h1>Nodmin</h1>
       <p class="tag">Build the whole system,<br><span>not just the pretty part.</span></p>
       <p class="lede">Nodmin makes your coding agent plan and build the parts that make a site real: a Postgres database, the back end, and an admin panel with roles, moderator permissions, 2FA and audit logs. It draws a visual blueprint first, then builds one tested phase at a time, with security from day one.</p>
