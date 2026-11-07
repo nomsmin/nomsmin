@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.3.1" src="https://img.shields.io/badge/version-0.3.1-2c56c9">
+  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-2c56c9">
   <img alt="Works with 11 agents" src="https://img.shields.io/badge/works%20with-11%20agents-0d8487">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
@@ -49,6 +49,23 @@ If Impeccable makes your site look right, Nodmin makes it work right.
 
 <p align="center"><i>If it reads a SKILL.md, it runs Nodmin.</i></p>
 
+## Four ways to start
+
+The first thing Nodmin asks is how you want to begin:
+
+| Start | What happens |
+| --- | --- |
+| **From scratch** | Answer a few questions, approve the blueprint, build phase by phase. |
+| **Rebuild my site** | Give Nodmin your existing site (yours or a client's). It recaptures the look, layout, CSS and motion across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
+| **Add to a project** | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
+| **A quick demo** | A convincing, clickable system in hours — seeded data, a role switcher, fake checkout, behind a password — built so it upgrades into the real thing without a rewrite. |
+
+## Knows your industry
+
+Pick your business type and Nodmin loads a **pack** that adds that industry's tables, features, roles, risks, demo data and a blueprint starter — so you get check-ins and memberships for a gym, or a kitchen display and delivery zones for a restaurant, not a generic shell.
+
+Ready-made: **gym and fitness, salon and spa, clinic, coaching and school, restaurant, real estate.** No pack for your niche? Nodmin writes one for your site in a few minutes. Building one product for many clients? It can run as a **multi-tenant platform** with isolated data and per-client branding.
+
 ## Nodmin is right for you if
 
 - ✅ You're a **vibe coder or designer** who wants a real product, not a demo
@@ -67,6 +84,8 @@ If Impeccable makes your site look right, Nodmin makes it work right.
 | **Admin and roles**: run the business | Super admin, admin and moderator roles · moderator permission checklist · 2FA for staff · audit log · go from any page to any user and back · command-menu search |
 | **Security built in**: from phase one | Every permission checked on the server · prices decided by the server · verified, idempotent payment webhooks · secrets kept out of the browser · full security review before launch |
 | **Brand and theme**: look like you | One theme file for light and dark · your logo, colours and fonts everywhere · admin accent · contrast-checked branding editor |
+| **Industry packs**: speak your trade | Gym, salon, clinic, school, restaurant, real estate and more · or a pack written for your niche · single site or multi-client platform |
+| **Proof it's safe**: try to break it | An attack-and-API suite generated from your blueprint · auth, permission, IDOR, injection, payment and API tests · a SHIP / DO-NOT-SHIP verdict |
 | **Ship and hand over**: keep it running | Performance budgets · tested backups · plain-language admin manual for the owner · versioned updates that never break a working site |
 
 ## The blueprint
@@ -251,6 +270,9 @@ See [AGENTS.md](AGENTS.md) for repo rules and [CONTRIBUTING.md](CONTRIBUTING.md)
 - ✅ Companion-skill detection across 11 agents
 - ✅ Visual blueprint with slice and code check
 - ✅ Brand and theme system with light/dark and contrast checks
+- ✅ Industry packs (gym, salon, clinic, school, restaurant, real estate) + write-your-own
+- ✅ Demo mode, multi-client platform mode, and rebuild-from-reference with pixel-diff
+- ✅ Attack-and-API test suite generated from the blueprint
 - 🟡 Demo GIF and recorded example build
 - ⚪ Blueprint editing in the browser (drag to add pages and links)
 - ⚪ Stack packs beyond Next.js (Laravel, SvelteKit)

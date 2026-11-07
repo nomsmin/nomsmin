@@ -5,6 +5,7 @@
 //   node blueprint.mjs render   <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
 //   node blueprint.mjs slice    <project-dir | blueprint.json> --phase <0-9>
 //   node blueprint.mjs check    <project-dir> [--update]
+//   node blueprint.mjs tests    <project-dir | blueprint.json>
 //
 // The blueprint lives at <project>/docs/nodmin/blueprint.json (see references/blueprint.md).
 // render writes blueprint.html (interactive visual map, works offline) and blueprint.md
@@ -40,7 +41,7 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <validate|render|slice|check> <project-dir|blueprint.json> [--phase N] [--update] [--out dir] [--fragment]");
+  console.log("Usage: node blueprint.mjs <validate|render|slice|check|tests> <project-dir|blueprint.json> [--phase N] [--update] [--out dir] [--fragment]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
@@ -386,6 +387,41 @@ function check(bp, dir, update) {
   if (update) L.push("", "Re-run `render` to refresh blueprint.html and blueprint.md.");
   return { text: L.join("\n"), report };
 }
+
+// ---------- test checklist (attack suite, generated from the blueprint) ----------
+function renderTestChecklist(bp) {
+  const L = [`# Attack and API test checklist: ${bp.meta.site}`, "", "Generated from blueprint.json. Write real tests for each (see references/attack-tests.md). Run against your own staging deployment.", ""];
+  const staffActions = bp.nodes.filter((n) => n.type === "action" && n.access === "staff");
+  const systemActions = bp.nodes.filter((n) => n.type === "action" && n.access === "system");
+  const gatedPages = bp.nodes.filter((n) => n.type === "page" && (n.access === "staff" || n.access === "user"));
+  const perUser = bp.nodes.filter((n) => n.type === "table" && (bp.inn.get(n.id) || []).some((l) => ["reads", "writes"].includes(l.type) && byIdArea(bp, l.from) === "account"));
+  const moneyActions = bp.nodes.filter((n) => n.type === "action" && (bp.out.get(n.id) || []).some((l) => l.type === "uses" && bp.byId.get(l.to)?.type === "service") || (bp.out.get(n.id) || []).some((l) => /payment|refund|order/.test(l.to)));
+
+  L.push("## Authorization: permission required (server-side, called directly)");
+  for (const n of staffActions) L.push(`- [ ] ${n.label}: a user without \`${outOf(bp, n.id, "requires").map((p) => lbl(bp, p)).join("`/`") || "(no permission set!)"}\` calling it directly gets 403 — \`${n.file || "?"}\``);
+  L.push("", "## Authorization: pages reject the wrong viewer");
+  for (const n of gatedPages) L.push(`- [ ] ${n.label} (${n.route || "?"}): a ${n.access === "staff" ? "signed-out user and a client" : "signed-out user"} is rejected on the server`);
+  L.push("", "## IDOR: one user can't reach another's data");
+  for (const n of perUser) L.push(`- [ ] ${n.label}: user A cannot read or change user B's row by changing an id`);
+  if (!perUser.length) L.push("- [ ] (no per-user tables detected; still check every id-in-URL resource by hand)");
+  L.push("", "## System endpoints (webhooks, callbacks): verified and idempotent");
+  for (const n of systemActions) L.push(`- [ ] ${n.label}: forged request rejected; same event twice changes state once; out-of-order handled — trust: ${n.verify ? "" : "(MISSING verify!)"} ${n.verify || ""}`);
+  L.push("", "## Money paths");
+  for (const n of moneyActions) L.push(`- [ ] ${n.label}: server decides the amount; no double-charge; access granted/revoked correctly`);
+  L.push("", "## Always, regardless of blueprint (references/attack-tests.md)",
+    "- [ ] Login rate limit, reset-token single-use, session flags and rotation",
+    "- [ ] XSS payloads in every rich-text / user field are inert; strict CSP",
+    "- [ ] File upload: wrong type, oversize, SVG-with-script, path traversal rejected",
+    "- [ ] Mass assignment (role, price, tenantId, isVerified) ignored",
+    "- [ ] Security headers, HTTPS/HSTS, no wildcard CORS, debug off, no exposed files",
+    "- [ ] gitleaks clean (or rotated); no secret in the client bundle; npm audit clean",
+    "- [ ] API: authn/authz/validation/status codes/pagination caps on every endpoint");
+  const roles = bp.nodes.filter((n) => n.type === "permission").length;
+  L.push("", `## Role matrix`, `- [ ] Table-driven test over every role × all ${roles} permissions matches the catalogue`, "- [ ] Admin cannot modify admins/super admins; last super admin can't be removed");
+  L.push("", "Verdict: DO-NOT-SHIP while any high/critical item is open. Record results in docs/nodmin/security-report.md.");
+  return L.join("\n");
+}
+function byIdArea(bp, id) { return bp.byId.get(id)?.area; }
 
 // ---------- HTML (visual map) ----------
 const CSS = String.raw`
@@ -864,6 +900,8 @@ if (cmd === "validate") {
   const { text, report } = check(BP, projectDir, flag("update"));
   console.log(text);
   process.exit(report.missingPermissionCheck.length || report.builtButMissing.length ? 2 : 0);
+} else if (cmd === "tests") {
+  console.log(renderTestChecklist(BP));
 } else {
   usage();
 }

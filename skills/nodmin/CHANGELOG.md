@@ -2,6 +2,15 @@
 
 Versions follow semver. Sites record the version they were built with as `nodmin_version` in `docs/nodmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 0.4.0 (2026-11-07)
+- **Start flow:** the first question is now how to start — from scratch, rebuild an existing site, add to a current project, or a quick demo (`start_mode` in decisions.md).
+- **Domain packs** (`packs.md` + `packs/`): ready-made packs for gym, salon/spa, clinic, coaching/school, restaurant and real estate, each adding that industry's tables, features, roles, risks, demo data and blueprint starter; plus a template to write a pack for any other industry. Setup question 2 now asks the business type. *Applies to existing sites:* yes (add a pack to an existing Nodmin project).
+- **Demo mode** (`demo-mode.md`): a convincing clickable system in hours (seeded data, role switcher, fake checkout, behind a password), built so it upgrades into the real system without a rewrite.
+- **Multi-client platforms** (`multi-tenant.md`): tenant isolation (tenant_id + data-access filter + Postgres RLS), per-tenant branding and domains, tenant billing, and the cross-tenant test suite. New risk flag 11.
+- **Rebuild mode** (`site-rebuild.md` + `scripts/pixel-diff.mjs`): recapture a site the user owns across breakpoints, rebuild it on the full Nodmin system, and measure closeness with a dependency-free pixel-diff. New risk flag 12.
+- **Attack and API test suite** (`attack-tests.md` + `blueprint.mjs tests`): generates an authz/IDOR/injection/payments/API checklist from the blueprint for Phase 8, ending in a SHIP / DO-NOT-SHIP verdict.
+- Companion guidance for installing selected **ECC (Everything Claude Code)** skills per phase, without its conflicting hooks and rules.
+
 ## 0.3.1 (2026-11-07)
 - `blueprint.mjs render --html-file <path>` writes only the visual map to an exact path (used for the live demo on GitHub Pages).
 - Rendered blueprint pages no longer include a hosting-specific meta tag.

@@ -19,6 +19,7 @@ for f in skills/nodmin/scripts/*.mjs install.mjs; do node --check "$f"; done
 node skills/nodmin/scripts/blueprint.mjs validate skills/nodmin/assets/blueprint-example.json
 node skills/nodmin/scripts/blueprint.mjs render examples/rupa-silver
 node skills/nodmin/scripts/blueprint.mjs render skills/nodmin/assets/blueprint-example.json --html-file docs/demo/index.html
+node skills/nodmin/scripts/blueprint.mjs tests skills/nodmin/assets/blueprint-example.json
 node skills/nodmin/scripts/scan-project.mjs skills/nodmin/evals/existing-site-gap-report/files/project --md
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)
 ```

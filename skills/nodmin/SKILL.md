@@ -3,7 +3,7 @@ name: nodmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nodmin/ folder.
 license: MIT
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   author: Noman Sadi
   homepage: https://github.com/NomanSadi/nodmin
 ---
@@ -32,7 +32,7 @@ Everything Nodmin decides lives in the user's project under `docs/nodmin/`, so a
 
 **On every start, look for `docs/nodmin/progress.md` first.** If it exists, read it with `decisions.md` and resume at the current phase. Don't re-ask setup questions that already have answers.
 
-## Step 1: Detect the situation
+## Step 1: Detect the situation, then ask the first question
 
 Run both scripts from this skill's folder (Node 18+, no dependencies). If the agent can't run scripts, do the same checks by hand as described in the matching reference file.
 
@@ -41,22 +41,35 @@ node <this-skill-dir>/scripts/scan-project.mjs <project-dir>
 node <this-skill-dir>/scripts/check-companions.mjs <project-dir>
 ```
 
-- **scan-project** reports the framework, auth, ORM, database, user tables, admin routes, payment libraries and red flags. If it finds an existing app, you're in **existing-project mode**: read `references/existing-project.md` before doing anything else. Its core rule is to stop and ask, never merge: two auth systems or two user tables is the classic disaster.
+- **scan-project** reports the framework, auth, ORM, database, user tables, admin routes, payment libraries and red flags.
 - **check-companions** finds which companion skills are installed across every agent's skill folders (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok, Kimi, OpenClaw, Copilot), flags overlaps, and says what to install, skip or replace. Read `references/companion-skills.md` to act on the result. Missing companions are a recommendation, never a blocker.
+
+Then ask **the first question before anything else: how should we start?**
+
+| Start | When | Read |
+| --- | --- | --- |
+| **From scratch** | A brand-new site | continue to Step 2 |
+| **Rebuild my existing site** | The user wants their current site's look recreated on a proper system (needs a URL or export; the site must be theirs or a client's, with permission) | `site-rebuild.md` first, then Step 2 |
+| **Add to a project I already have** | scan-project found an existing app | `existing-project.md` first (stop and ask, never merge: two auth systems or two user tables is the classic disaster), then Step 2 |
+| **A quick demo** | Something to show a client or test an idea, not a live site | `demo-mode.md`, then a short Step 2 |
+
+Record the choice as `start_mode` in `decisions.md`. Rebuild and demo still go through the setup questions and the blueprint; they change how the build runs, not whether it's planned.
 
 ## Step 2: Setup questions
 
 Ask them all in **one message**, numbered, each with a default in brackets, so the user can answer only what matters and say "defaults for the rest". Skip anything they already told you. If they're unavailable or say "you decide", take the defaults and mark each one `(assumed)` in `decisions.md` so it's easy to revisit.
 
 1. **What is the site, and who is it for?** One sentence.
-2. **What does it sell?** Physical goods, digital downloads, services, subscriptions, bookings, course enrolment, or nothing (content only). Pick one or more. Only the chosen product modules get built.
-3. **Where are the customers?** This sets currency, languages, timezone, and whether GDPR tools are core. [inferred from the answer to 1]
-4. **How will you get paid?** [Stripe. In Bangladesh: SSLCommerz or bKash, plus cash on delivery]
-5. **Which optional add-ons do you want now?** Show the short list from `references/addons.md`. [none now; add them in Phase 9]
-6. **Where will it run?** [Vercel plus a managed Postgres such as Neon or Supabase]
-7. **Do you have a brand, and light, dark or both?** Logo, colours, fonts, or a design system. [no brand yet: a neutral theme until Phase 3 sets a direction; light and dark that follow the visitor's device]
-8. **Who is the first super admin**, and roughly how many admins and moderators will there be? [the user's own email; 1 admin, 0 to 3 moderators]
-9. **How big in year one?** Products, orders per day, visitors per month. [under 1,000 products, under 100 orders a day]
+2. **What kind of business is it?** Gym, salon or spa, clinic, coaching centre or school, restaurant, real estate, online shop, SaaS, or something else. If a `references/packs/` pack fits, load it: it adds that industry's tables, features, roles, risks and demo data. No pack? `packs.md` shows how to write one for this site in a few minutes. [inferred from question 1]
+3. **What does it sell or manage?** Physical goods, digital downloads, services, subscriptions, bookings, course enrolment, or content only. Pick one or more; only the chosen modules get built. (The pack usually answers this.)
+4. **One site, or one platform for many clients?** One site is the default. A platform that many businesses log into, each with its own data and branding, is multi-tenant (`multi-tenant.md`); start there only if several clients want the same product. [one site]
+5. **Where are the customers?** Sets currency, languages, timezone, and whether GDPR tools are core. [inferred from question 1]
+6. **How will you get paid?** [Stripe. In Bangladesh: SSLCommerz or bKash, plus cash on delivery]
+7. **Which optional add-ons do you want now?** Show the short list from `references/addons.md`. [none now; add them in Phase 9]
+8. **Where will it run?** [Vercel plus a managed Postgres such as Neon or Supabase]
+9. **Do you have a brand, and light, dark or both?** Logo, colours, fonts, or a design system. [no brand yet: a neutral theme until Phase 3 sets a direction; light and dark that follow the visitor's device]
+10. **Who is the first super admin**, and roughly how many admins and moderators will there be? [the user's own email; 1 admin, 0 to 3 moderators]
+11. **How big in year one?** Products, orders per day, visitors per month. [under 1,000 products, under 100 orders a day]
 
 Add a site-specific question only when its answer changes what gets built (for example "COD for all of Bangladesh or Dhaka only?"), and keep the whole list short enough to answer in a minute.
 
@@ -68,24 +81,24 @@ One phase at a time. Load **only** the reference files listed for the phase you'
 
 | # | Phase | What gets built | Read |
 | --- | --- | --- | --- |
-| 0 | Plan | Setup questions, decisions file, data model, **blueprint** (the visual map of every page and connection). Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `risk-flags.md`, `existing-project.md` (existing sites) |
-| 1 | Foundation | Next.js + Postgres, folders, env validation, migrations, staging deploy, error monitoring | `architecture.md`, `build-phases.md`, `brand-theme.md`, `security.md` (Secrets, Network) |
-| 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator, permission checklist, server-side checks, audit log | `roles-permissions.md`, `security.md` (Auth) |
-| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md` |
-| 4 | Products and orders | Product core, the chosen type modules, categories, orders, customers, coupons | `products-orders.md`, `performance.md` (Back end) |
+| 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (the visual map of every page and connection). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `existing-project.md` or `multi-tenant.md` by start mode |
+| 1 | Foundation | Next.js + Postgres, folders, env validation, migrations, theme file, staging deploy, error monitoring | `architecture.md`, `build-phases.md`, `brand-theme.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
+| 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator (plus the pack's roles), permission checklist, server-side checks, audit log | `roles-permissions.md`, the pack, `security.md` (Auth) |
+| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md`, the pack |
+| 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons | `products-orders.md`, the pack, `performance.md` (Back end) |
 | 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `risk-flags.md` (2, 3) |
-| 6 | Website content | Components, page composer, menus, branding editor with contrast check, drafts, revision history | `content.md`, `ui-patterns.md`, `brand-theme.md` |
+| 6 | Website content | Components, page composer, menus, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `brand-theme.md`; `site-rebuild.md` (rebuild) |
 | 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end) |
-| 8 | Launch check | Security checklist, performance budgets, contrast in both themes, backups, admin manual | `launch-check.md`, `security.md`, `performance.md` |
-| 9 | Add-ons | Only the optional modules the site needs, one at a time | `addons.md` |
+| 8 | Launch and attack check | Security checklist, the attack and API test suite, performance budgets, contrast in both themes, backups, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md` |
+| 9 | Add-ons | Only the optional modules the site needs (including the pack's nice-to-haves), one at a time | `addons.md`, the pack |
 
-All reference files are in `references/`. `build-phases.md` has each phase's task list and its definition of done.
+All reference files are in `references/` (packs in `references/packs/`). `build-phases.md` has each phase's task list and its definition of done. **Demo mode** (`demo-mode.md`) replaces phases 1 to 9 with one fast demo build.
 
 ### The phase loop
 
 1. **Open the phase.** Read its reference files and run `node <this-skill-dir>/scripts/blueprint.mjs slice <project-dir> --phase N`. That's the exact list of pages, actions, permissions and tables this phase builds, with their file paths and every connection to earlier phases. Tell the user what you'll build in 3 to 6 plain bullets, then wait for a go-ahead unless they've told you to run on your own.
 2. **Build it.** Build to the slice and its file paths. If reality differs from the map, update `blueprint.json` first, then the code. Reuse what exists, write reusable components, and keep money, permissions and data access on the server.
-3. **Prove it works.** Typecheck, lint, run the tests (unit tests for permission and pricing logic, end-to-end tests for the main flows), then run the app and look at it in a browser if you can. A phase whose tests fail isn't finished.
+3. **Prove it works.** Typecheck, lint, run the tests (unit tests for permission and pricing logic, end-to-end tests for the main flows), then run the app and look at it in a browser if you can. A phase whose tests fail isn't finished. In a rebuild, also run `scripts/pixel-diff.mjs` on the pages this phase built against their reference screenshots. In Phase 8, run `blueprint.mjs tests <project-dir>` to generate the attack-and-API checklist, then write and run those tests (`attack-tests.md`).
 4. **Record it.** Run `blueprint.mjs check <project-dir> --update` (it marks what's built, and flags staff actions whose file never checks their permission and pages missing from the map). Mark tested items `tested`, then `blueprint.mjs render`. Update `progress.md` with what was done, how it was tested, what's next and any open questions. Then commit: `nodmin: phase N - <name>`.
 5. **Hand back.** Summarise in a few lines, flag anything the user must do themselves, and stop. The next phase starts on their word.
 

@@ -16,6 +16,24 @@ Nodmin plans and builds the system. Companion skills make specific parts better.
 
 These install commands work across agents. Each installer detects Claude Code, Codex, Cursor, Gemini CLI and others. `npx skills add … -g -a <agent>` targets specific agents.
 
+## ECC (Everything Claude Code) skills
+
+[ECC](https://github.com/affaan-m/everything-claude-code) is a large library of agent skills. Many pair well with Nodmin and, when installed, the agent uses them automatically during the matching phase. Nodmin stays the authority on plan, structure and the safety rules; ECC skills do the specialised work inside a phase.
+
+| Phase | ECC skills that help |
+| --- | --- |
+| 1 Foundation | `nextjs-turbopack`, `typescript-patterns`, `docker-patterns`, `deployment-patterns`, `architecture-decision-records` |
+| 2 Auth and roles | `security-review`, `backend-patterns` |
+| 3 Admin shell | `react-patterns`, `frontend-patterns`, `frontend-a11y`, `accessibility`, `dashboard-builder` |
+| 4 Core features | `postgres-patterns`, `prisma-patterns`, `backend-patterns`, `api-design`, `redis-patterns`, `database-migrations` |
+| 5 Payments | `customer-billing-ops`, `error-handling`, `contract-first` |
+| 6 Content | `react-performance`, `i18n-sync`, `bengali-nlp` |
+| 7 Customer side | `seo`, `email-ops`, `mailtrap-email-integration`, `frontend-a11y` |
+| 8 Launch and attack check | `security-review`, `security-scan`, `browser-qa`, `e2e-testing`, `react-testing`, `tdd-workflow`, `verification-loop`, `production-audit` |
+| 9 and demo | `ui-demo` (record a walkthrough), `market-research`, `marketing-campaign`, `content-engine` |
+
+Do **not** install ECC's hooks, rules or its full set of 300+ skills wholesale: the hooks and rules will fight Impeccable's design hook and Nodmin's workflow. Install only the skills you want (`npx skills add affaan-m/everything-claude-code -g -s <names>`). Skip `delivery-gate` and other Stop-hook skills, which conflict with Nodmin's own phase gates. If two skills claim the same job (for example ECC's `taste` vs Impeccable), Impeccable wins for visual design (see the precedence table below).
+
 ## Reading the check result
 
 `check-companions.mjs` prints JSON with `installed`, `missing`, `overlaps` and `otherAdminSkills`. Act on it like this:

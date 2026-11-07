@@ -14,5 +14,7 @@ Read in Phase 0, and re-check the flags named in each phase's checklist (`build-
 | 8 | **Existing-project conflicts** | Two auth systems or two user tables, the classic disaster | Scan first, write the gap report, and **stop and ask** instead of merging (`existing-project.md`) | Phase 0, every phase |
 | 9 | **Companion skills fighting** | Two design skills give opposite advice; the UI flip-flops | Fixed precedence (SKILL.md "When guidance conflicts"), one design source wins, overlaps disabled (`companion-skills.md`) | Phase 0, 3 |
 | 10 | **Analytics vs speed** | Tracking, replay and chat widgets slow the site and break privacy law | Load late (after interactive) and only after consent; mask sensitive fields; measure against the budgets (`addons.md`, `performance.md`) | Phase 9, 8 |
+| 11 | **Tenant data leak** (platforms) | One client sees another client's data | `tenant_id` on every row, filtered in the data access layer, plus Postgres row-level security; cross-tenant tests for every resource (`multi-tenant.md`) | Phase 1, 8 |
+| 12 | **Rebuild from a site that isn't the user's** | Copying a third party's content or brand | Rebuild mode is for the user's own or an authorized site only; for sites they just like, learn patterns and build original (`site-rebuild.md`) | Phase 0 |
 
 When a flag applies to this site, write it in `decisions.md` under "Risks to watch" with one line on how this build avoids it.
