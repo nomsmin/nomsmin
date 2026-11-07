@@ -49,6 +49,11 @@ jobs:
           node skills/nodmin/scripts/blueprint.mjs render examples/rupa-silver
           git diff --exit-code -- examples/rupa-silver || (echo "Run: node skills/nodmin/scripts/blueprint.mjs render examples/rupa-silver" && exit 1)
 
+      - name: Live demo is up to date
+        run: |
+          node skills/nodmin/scripts/blueprint.mjs render skills/nodmin/assets/blueprint-example.json --html-file docs/demo/index.html
+          git diff --exit-code -- docs/demo || (echo "Run: node skills/nodmin/scripts/blueprint.mjs render skills/nodmin/assets/blueprint-example.json --html-file docs/demo/index.html" && exit 1)
+
       - name: Scanner finds the planted problems in the test fixture
         run: |
           out=$(node skills/nodmin/scripts/scan-project.mjs skills/nodmin/evals/existing-site-gap-report/files/project)

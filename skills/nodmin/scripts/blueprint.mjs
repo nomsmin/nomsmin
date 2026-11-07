@@ -2,7 +2,7 @@
 // Nodmin blueprint tool. Node 18+, no dependencies.
 //
 //   node blueprint.mjs validate <project-dir | blueprint.json>
-//   node blueprint.mjs render   <project-dir | blueprint.json> [--out <dir>] [--fragment]
+//   node blueprint.mjs render   <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
 //   node blueprint.mjs slice    <project-dir | blueprint.json> --phase <0-9>
 //   node blueprint.mjs check    <project-dir> [--update]
 //
@@ -842,6 +842,13 @@ if (cmd === "validate") {
   if (v.warnings.length) { console.log(`\n${v.warnings.length} warning(s):`); v.warnings.forEach((w) => console.log("  ! " + w)); }
   process.exit(v.errors.length ? 1 : 0);
 } else if (cmd === "render") {
+  if (opt("html-file")) { // write only the visual map, to an exact path (e.g. a GitHub Pages demo)
+    const file = path.resolve(opt("html-file"));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, renderHtml(BP, v, { fragment: flag("fragment") }));
+    console.log(`Wrote ${file}`);
+    process.exit(0);
+  }
   const outDir = opt("out") ? path.resolve(opt("out")) : path.dirname(jsonPath);
   fs.mkdirSync(outDir, { recursive: true });
   const htmlFile = path.join(outDir, "blueprint.html"), mdFile = path.join(outDir, "blueprint.md");

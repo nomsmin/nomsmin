@@ -2,6 +2,10 @@
 
 Versions follow semver. Sites record the version they were built with as `nodmin_version` in `docs/nodmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 0.3.1 (2026-11-07)
+- `blueprint.mjs render --html-file <path>` writes only the visual map to an exact path (used for the live demo on GitHub Pages).
+- Rendered blueprint pages no longer include a hosting-specific meta tag.
+
 ## 0.3.0 (2026-11-07)
 - **Brand and theme system** (`references/brand-theme.md`): one theme file (`src/styles/theme.css`) holds every colour, font, radius, space and motion token for light and dark; nothing else may contain a raw colour (CI check). Setup question 7 now asks about light/dark. Phase 1 creates the theme, Phase 3 fills it from the brand kit or Impeccable's `DESIGN.md`, Phase 6 adds a branding editor with live preview and a server-side contrast gate, Phase 7 brands emails, icons, social images and invoices, and Phase 8 checks contrast in both themes. The admin uses a neutral base with the brand as accent, and each staff member can switch light or dark. *Applies to existing sites:* yes. Offer the theme file and contrast pass; the branding editor is a separate step.
 - Blueprint: an optional `brand` object shows the palette and fonts at the top of `blueprint.html`, and `validate` warns when a colour pair fails WCAG AA contrast.

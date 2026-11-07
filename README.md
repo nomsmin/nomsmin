@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
+  <a href="https://nomansadi.github.io/nodmin/demo/">Live demo</a> ·
   <a href="#the-blueprint">Blueprint</a> ·
   <a href="skills/nodmin/SKILL.md">The skill</a> ·
   <a href="examples/rupa-silver">Example</a> ·
@@ -13,7 +14,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-2c56c9">
+  <img alt="Version 0.3.1" src="https://img.shields.io/badge/version-0.3.1-2c56c9">
   <img alt="Works with 11 agents" src="https://img.shields.io/badge/works%20with-11%20agents-0d8487">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
@@ -78,7 +79,7 @@ Before any code, Nodmin draws the site's wiring diagram in `docs/nodmin/blueprin
 
 Then the agent builds from it. Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`). The check flags staff actions that never check their permission, pages that aren't on the map, and anything marked built that doesn't exist. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one queryable graph.
 
-See the example: [`examples/rupa-silver`](examples/rupa-silver). Open `docs/nodmin/blueprint.html` in a browser.
+**[Open the live demo →](https://nomansadi.github.io/nodmin/demo/)** (an example jewellery shop's blueprint; click "How it connects", then "Refund order"). The source is in [`examples/rupa-silver`](examples/rupa-silver).
 
 <!-- Screenshot goes here: docs/assets/blueprint.png (the "How it connects" view with an action selected) -->
 

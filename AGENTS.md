@@ -18,6 +18,7 @@ An agent skill. The product is the folder `skills/nodmin/`: `SKILL.md`, `referen
 for f in skills/nodmin/scripts/*.mjs install.mjs; do node --check "$f"; done
 node skills/nodmin/scripts/blueprint.mjs validate skills/nodmin/assets/blueprint-example.json
 node skills/nodmin/scripts/blueprint.mjs render examples/rupa-silver
+node skills/nodmin/scripts/blueprint.mjs render skills/nodmin/assets/blueprint-example.json --html-file docs/demo/index.html
 node skills/nodmin/scripts/scan-project.mjs skills/nodmin/evals/existing-site-gap-report/files/project --md
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)
 ```
@@ -28,7 +29,7 @@ If you changed behaviour, run the test cases in `skills/nodmin/evals/` (`claude 
 skills/nodmin/          the skill (this is what gets installed)
 examples/rupa-silver/   example project: blueprint.json + rendered blueprint.html/.md
 install.mjs             cross-agent installer
-docs/assets/            README images
+docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images)
 .claude-plugin/         Claude Code plugin marketplace manifest
 .github/                CI, issue and PR templates
 ```
