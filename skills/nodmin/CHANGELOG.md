@@ -2,6 +2,12 @@
 
 Versions follow semver. Sites record the version they were built with as `nodmin_version` in `docs/nodmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 0.5.0 (2026-11-07)
+- **SaaS pack** (`packs/saas.md`): the big gap for software products — organizations/workspaces, team invites and seat billing, plans with server-enforced entitlements, usage metering, trials and dunning, the product app shell (distinct from storefront and back-office), self-serve onboarding, and a two-layer role model (your staff vs customer members). Built on multi-tenant mode. *Applies to existing sites:* yes.
+- **Planning review:** if the Elephant-Goldfish Model (EGM) or a goldfish review skill is installed, Nodmin runs a fresh-context review of the blueprint before building (`blueprint.md`).
+- **Rebuild capture:** `site-rebuild.md` now uses REA (reverse-engineer-anything) and Scrapling as optional capture helpers for the user's own/authorized sites, kept out of the zero-dependency scripts.
+- Companion guidance for Ponytail (write-less-code), REA, and UI UX Pro Max (design; precedence: Impeccable stays the authority unless the user switches).
+
 ## 0.4.0 (2026-11-07)
 - **Start flow:** the first question is now how to start — from scratch, rebuild an existing site, add to a current project, or a quick demo (`start_mode` in decisions.md).
 - **Domain packs** (`packs.md` + `packs/`): ready-made packs for gym, salon/spa, clinic, coaching/school, restaurant and real estate, each adding that industry's tables, features, roles, risks, demo data and blueprint starter; plus a template to write a pack for any other industry. Setup question 2 now asks the business type. *Applies to existing sites:* yes (add a pack to an existing Nodmin project).

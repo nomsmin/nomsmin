@@ -81,6 +81,10 @@ Links are `[from, type, to]` triples:
 | `triggers` | event → email/job/action | "order.paid triggers Order confirmation email" |
 | `uses` | action/job/email → service | "Start bKash payment uses bKash" |
 
+## Review the plan before building (if EGM is installed)
+
+If the Elephant-Goldfish Model (EGM) or a "goldfish" review skill is installed, run a fresh-context review of the blueprint before Phase 1: the planning session knows the whole project, so a clean reviewer catches gaps it is blind to (a page with no permission, an event that triggers nothing, a flow with no error path). Feed it `blueprint.md` and fix what it flags, then re-render. Nodmin's own `blueprint.mjs validate` already catches the structural problems; the goldfish review adds judgment. Without EGM, ask the user to read `blueprint.html` instead.
+
 ## Drawing it in Phase 0
 
 1. Start from the decisions: chosen product types, add-ons, roles, the core admin sections (`admin-panel.md`).

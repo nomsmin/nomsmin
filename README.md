@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-2c56c9">
+  <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-2c56c9">
   <img alt="Works with 11 agents" src="https://img.shields.io/badge/works%20with-11%20agents-0d8487">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
@@ -64,7 +64,7 @@ The first thing Nodmin asks is how you want to begin:
 
 Pick your business type and Nodmin loads a **pack** that adds that industry's tables, features, roles, risks, demo data and a blueprint starter — so you get check-ins and memberships for a gym, or a kitchen display and delivery zones for a restaurant, not a generic shell.
 
-Ready-made: **gym and fitness, salon and spa, clinic, coaching and school, restaurant, real estate.** No pack for your niche? Nodmin writes one for your site in a few minutes. Building one product for many clients? It can run as a **multi-tenant platform** with isolated data and per-client branding.
+Ready-made: **SaaS, gym and fitness, salon and spa, clinic, coaching and school, restaurant, real estate.** No pack for your niche? Nodmin writes one for your site in a few minutes. Building one product for many clients? It can run as a **multi-tenant platform** with isolated data and per-client branding.
 
 ## Nodmin is right for you if
 
@@ -270,7 +270,7 @@ See [AGENTS.md](AGENTS.md) for repo rules and [CONTRIBUTING.md](CONTRIBUTING.md)
 - ✅ Companion-skill detection across 11 agents
 - ✅ Visual blueprint with slice and code check
 - ✅ Brand and theme system with light/dark and contrast checks
-- ✅ Industry packs (gym, salon, clinic, school, restaurant, real estate) + write-your-own
+- ✅ Industry packs (SaaS, gym, salon, clinic, school, restaurant, real estate) + write-your-own
 - ✅ Demo mode, multi-client platform mode, and rebuild-from-reference with pixel-diff
 - ✅ Attack-and-API test suite generated from the blueprint
 - 🟡 Demo GIF and recorded example build

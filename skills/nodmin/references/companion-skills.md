@@ -13,6 +13,10 @@ Nodmin plans and builds the system. Companion skills make specific parts better.
 | **Graphify** | github.com/Graphify-Labs/graphify | Turns the codebase, schemas and docs into a searchable knowledge graph; essential in existing-project mode | `uv tool install graphifyy && graphify install` (or `pipx` / `pip`) |
 | **Skill Creator** | github.com/anthropics/skills | Only for improving Nodmin itself, not needed to build sites | Plugin or `npx skills add anthropics/skills` |
 | Taste Skill | github.com/leonxlnx/taste-skill | **Backup only.** Overlaps Impeccable. Use only if Impeccable is removed | — |
+| UI UX Pro Max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | Alternative design library (styles, palettes, fonts, UX rules). **Overlaps Impeccable** — pick one authority, don't run both | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max` |
+| Ponytail | github.com/DietrichGebert/ponytail | "Write less code" discipline; reinforces Nodmin's reuse rule. Safe to run alongside | `npx skills add DietrichGebert/ponytail -s ponytail ponytail-review` |
+| EGM (Elephant-Goldfish) | Google plugin | Fresh-context review of a plan before coding; Nodmin uses it on the blueprint when present | `/plugin marketplace add` then `claude plugin install egm@egm` |
+| REA (Reverse Engineer Anything) | github.com/morluto/rea | Reconstructs a built site; powers rebuild mode for the user's own/authorized sites | `npx skills add morluto/rea -s reverse-engineer-anything` |
 
 These install commands work across agents. Each installer detects Claude Code, Codex, Cursor, Gemini CLI and others. `npx skills add … -g -a <agent>` targets specific agents.
 

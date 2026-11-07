@@ -3,7 +3,7 @@ name: nodmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nodmin/ folder.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   author: Noman Sadi
   homepage: https://github.com/NomanSadi/nodmin
 ---

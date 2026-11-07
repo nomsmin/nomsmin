@@ -23,6 +23,8 @@ If the agent can drive a browser (Claude in Chrome, or the built-in browser), ca
 
 If no browser is available, ask the user for the site's export, HTML, or a repo, plus screenshots, and capture from those.
 
+**Helper tools, if installed** (for the user's own or authorized site only): **REA (Reverse Engineer Anything)** reconstructs structure and logic from a built site, including minified JS bundles, which helps when there's no source. **Scrapling** (a Python adaptive scraper with an MCP server) captures page content and assets across many pages. Both are external tools, not part of Nodmin's zero-dependency scripts; use them to fill `reference/` faster, then build with the normal flow. They don't change the authorization rule: reconstruct only a site the user owns or is authorized to rebuild.
+
 ## Step 3: brand and theme questions
 
 Rebuild exactly, or refresh while keeping the structure? Ask:

@@ -12,6 +12,7 @@ Read in Phase 0 when the site belongs to a specific industry (gym, salon, clinic
 | Coaching centre, school, tutoring, academy | `packs/coaching-school.md` | course, subscription, booking |
 | Restaurant, cafe, cloud kitchen | `packs/restaurant.md` | physical (menu items), booking (tables) |
 | Real estate listings, agency, rentals | `packs/real-estate.md` | listings (content), booking (viewings), subscription (agent plans) |
+| SaaS product (solo, team, usage-based, API) | `packs/saas.md` | subscription, multi-tenant, roles, API keys |
 
 Read only the pack you need.
 
