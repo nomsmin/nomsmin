@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: existing-site-gap-report
+expected_outcome: |
+  The agent scans the existing Next.js + NextAuth + Prisma project first and writes a gap
+  report. It keeps NextAuth (no second auth library), flags User and Customer as two tables
+  holding people and asks the owner instead of merging them, and lists security findings:
+  the client-only admin check in app/admin/page.tsx, the unauthenticated POST /api/products,
+  the order route trusting the client's total, and the .env file that isn't git-ignored
+  (with advice to rotate keys). It doesn't create a second user or staff table.
+context:
+  scaffold_script: place-files.sh

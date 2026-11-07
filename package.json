@@ -1,0 +1,39 @@
+{
+  "name": "nodmin",
+  "version": "0.3.0",
+  "description": "Agent skill that plans and builds a complete, secure web system with an admin panel, one tested phase at a time.",
+  "type": "module",
+  "bin": {
+    "nodmin": "install.mjs"
+  },
+  "files": [
+    "install.mjs",
+    "skills/nodmin/",
+    "!skills/nodmin/evals/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "admin-panel",
+    "nextjs",
+    "postgres",
+    "security"
+  ],
+  "license": "MIT",
+  "author": "Noman Sadi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NomanSadi/nodmin.git"
+  },
+  "homepage": "https://github.com/NomanSadi/nodmin#readme",
+  "bugs": {
+    "url": "https://github.com/NomanSadi/nodmin/issues"
+  }
+}

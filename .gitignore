@@ -1,0 +1,14 @@
+node_modules/
+nodmin-workspace/
+skills/nodmin/evals/results/
+graphify-out/
+.env
+.env.*
+!.env.example
+# the test fixture's .env is fake on purpose (the test checks the agent flags it)
+!skills/nodmin/evals/**/files/**/.env
+.DS_Store
+Thumbs.db
+.claude/launch.json
+# private planning notes
+Nodmin Master Plan.md

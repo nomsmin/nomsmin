@@ -1,0 +1,20 @@
+# Nodmin changelog
+
+Versions follow semver. Sites record the version they were built with as `nodmin_version` in `docs/nodmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
+
+## 0.3.0 (2026-11-07)
+- **Brand and theme system** (`references/brand-theme.md`): one theme file (`src/styles/theme.css`) holds every colour, font, radius, space and motion token for light and dark; nothing else may contain a raw colour (CI check). Setup question 7 now asks about light/dark. Phase 1 creates the theme, Phase 3 fills it from the brand kit or Impeccable's `DESIGN.md`, Phase 6 adds a branding editor with live preview and a server-side contrast gate, Phase 7 brands emails, icons, social images and invoices, and Phase 8 checks contrast in both themes. The admin uses a neutral base with the brand as accent, and each staff member can switch light or dark. *Applies to existing sites:* yes. Offer the theme file and contrast pass; the branding editor is a separate step.
+- Blueprint: an optional `brand` object shows the palette and fonts at the top of `blueprint.html`, and `validate` warns when a colour pair fails WCAG AA contrast.
+
+## 0.2.0 (2026-11-07)
+- **Blueprint: the visual map of the whole site.** Phase 0 now draws `docs/nodmin/blueprint.json`: every page, section, action, permission, table, event and follow-up, with its phase and planned file. `scripts/blueprint.mjs` validates it, renders `blueprint.html` (an interactive site map, connections graph and build plan anyone can read, which works offline) and `blueprint.md` (Graphify ingests it), slices a build brief per phase, and checks the map against the code (missing permission checks, unplanned pages, built-but-missing files). *Applies to existing sites:* yes. Offer to draw a blueprint of the current site, then use slice/check from the next phase on.
+- Example blueprint for a jewellery and pattern shop in `assets/blueprint-example.json`.
+- An open question now blocks only the work that depends on its answer. *Applies to existing sites:* yes (behaviour only).
+- `check-companions.mjs` finds the Graphify CLI in common install folders even when it isn't on PATH yet.
+
+## 0.1.0 (2026-11-07)
+- First release: setup questions, 10-phase build order (0 Plan → 9 Add-ons), safety rules, guidance precedence.
+- References: architecture, build phases, roles and permissions, admin panel, products and orders, payments and events, content, customer side, UI patterns, performance, security, risk flags, existing-project mode, companion skills, add-ons, launch check.
+- Scripts: `scan-project.mjs` (stack, user tables, conflicts, red flags) and `check-companions.mjs` (companion skills across 11 agents).
+- Templates: decisions, progress, gap report, admin manual.
+- Works in any Agent Skills-compatible agent (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok Build, Kimi Code, OpenClaw, Copilot).
