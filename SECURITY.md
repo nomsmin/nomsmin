@@ -1,9 +1,9 @@
 # Security policy
 
-Nodmin tells coding agents how to build secure systems, so a flaw in its guidance can spread to every site built with it. We take reports seriously.
+Nomsmin tells coding agents how to build secure systems, so a flaw in its guidance can spread to every site built with it. We take reports seriously.
 
 ## What to report
-- Guidance in `skills/nodmin/` that leads an agent to write insecure code (for example, a permission check in the wrong place, or unsafe webhook handling).
+- Guidance in `skills/nomsmin/` that leads an agent to write insecure code (for example, a permission check in the wrong place, or unsafe webhook handling).
 - A safety rule that can be bypassed by the skill's own instructions or by a companion skill.
 - A bug in `scripts/` or `install.mjs` that reads, writes or runs anything it shouldn't.
 
@@ -18,4 +18,4 @@ Please don't open a public issue or PR until a fix is released.
 - We credit reporters in the changelog unless you'd rather stay anonymous.
 
 ## Scope notes
-Nodmin's scripts are read-only except `blueprint.mjs render` and `check --update`, which write inside `docs/nodmin/`, and `install.mjs`, which copies the skill into agent skill folders. None of them make network requests.
+Nomsmin's scripts are read-only except `blueprint.mjs render` and `check --update`, which write inside `docs/nomsmin/`, and `install.mjs`, which copies the skill into agent skill folders. None of them make network requests.

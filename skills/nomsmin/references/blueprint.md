@@ -1,0 +1,122 @@
+# Blueprint: the visual map of the whole site
+
+Read in Phase 0 (to draw it), then again at the start and end of every build phase. The blueprint is the site's wiring diagram: every page, what's on it, what each button does, who's allowed to do it, what data it touches, and what happens next. Everyone can read it (owner, designer, developer, agent), and the agent builds from it.
+
+## Files
+
+| File | What it is | Who writes it |
+| --- | --- | --- |
+| `docs/nomsmin/blueprint.json` | The source of truth: nodes and links | You (the agent) |
+| `docs/nomsmin/blueprint.html` | Interactive visual map (site map, connections graph, build plan). Opens by double-click, no internet needed | `blueprint.mjs render` |
+| `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
+
+Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
+
+## Commands
+
+```bash
+node <skill-dir>/scripts/blueprint.mjs validate <project-dir>          # errors + warnings
+node <skill-dir>/scripts/blueprint.mjs render   <project-dir>          # writes blueprint.html + blueprint.md
+node <skill-dir>/scripts/blueprint.mjs slice    <project-dir> --phase 4  # the build brief for one phase
+node <skill-dir>/scripts/blueprint.mjs check    <project-dir> [--update] # compare with the real code
+```
+
+`assets/blueprint-example.json` is a complete example (a jewellery and PDF-pattern shop). Copy its shape.
+
+## Format
+
+```json
+{
+  "nomsmin_blueprint": 1,
+  "site": "Rupa Silver",
+  "updated": "2026-11-07",
+  "nodes": [
+    { "id": "page.product", "type": "page", "label": "Product page", "area": "storefront",
+      "route": "/p/[slug]", "parent": "page.shop", "file": "src/app/(site)/p/[slug]/page.tsx",
+      "phase": 4, "status": "planned", "about": "One piece of jewellery or one pattern, with photos and the buy box." },
+    { "id": "action.order.refund", "type": "action", "label": "Refund order", "area": "admin",
+      "file": "src/modules/payments/actions.ts", "phase": 5, "status": "planned",
+      "about": "Full or partial refund through the payment provider." }
+  ],
+  "links": [
+    ["page.product", "shows", "section.product.buybox"],
+    ["action.order.refund", "requires", "perm.payments:refund"]
+  ]
+}
+```
+
+### Brand (optional, recommended)
+
+A top-level `brand` object shows the palette and fonts at the top of `blueprint.html`, and `validate` warns when a colour pair fails contrast (4.5:1 text, 3:1 accents). Shape: see `brand-theme.md` ("In the blueprint").
+
+### Node types (left to right in the graph)
+
+| type | id prefix | Means | Key fields |
+| --- | --- | --- | --- |
+| `page` | `page.` | A screen with a URL | `route`, `parent` (for the site map tree), `access` |
+| `section` | `section.` | A part of a page (buy box, orders table) | — |
+| `action` | `action.` | Something a person or system does (button, form, webhook) | `access`, `verify` (system actions) |
+| `permission` | `perm.` | A permission from the catalogue (`roles-permissions.md`) | `label` = the permission string |
+| `table` | `table.` | A database table from `data-model.md` | — |
+| `event` | `event.` | A business event (`order.paid`) | — |
+| `email` / `job` / `service` | `email.` / `job.` / `service.` | What happens next: an email, a background job, an outside service | — |
+
+Common fields on every node: `id` (unique), `type`, `label` (plain words a site owner understands), `area` (`storefront`, `account`, `admin` or `system`), `phase` (0 to 9), `status` (`planned`, `building`, `built` or `tested`), `about` (one sentence, plain words), `file` (the planned file path, so code lands where the map says).
+
+`access` for pages and actions: `public` (anyone), `user` (signed-in customer), `staff` (needs a `requires` link to a permission), `system` (webhooks and jobs; needs a `verify` field saying how the request is trusted). Defaults come from `area`: storefront is public, account is user, admin is staff, system is system.
+
+### Link types
+
+Links are `[from, type, to]` triples:
+
+| type | from → to | Reads as |
+| --- | --- | --- |
+| `shows` | page → section | "Checkout shows Payment choice" |
+| `links` | page → page | "Home links to Shop" (navigation, drawn in the site map) |
+| `calls` | page/section → action | "Buy box calls Add to cart" |
+| `requires` | page/action → permission | "Refund order requires payments:refund" |
+| `reads` | page/section/action/job → table | "Product page reads product" |
+| `writes` | action/job → table | "Place order writes order" |
+| `emits` | action/job → event | "Place order emits order.placed" |
+| `triggers` | event → email/job/action | "order.paid triggers Order confirmation email" |
+| `uses` | action/job/email → service | "Start bKash payment uses bKash" |
+
+## Review the plan before building (if EGM is installed)
+
+If the Elephant-Goldfish Model (EGM) or a "goldfish" review skill is installed, run a fresh-context review of the blueprint before Phase 1: the planning session knows the whole project, so a clean reviewer catches gaps it is blind to (a page with no permission, an event that triggers nothing, a flow with no error path). Feed it `blueprint.md` and fix what it flags, then re-render. Nomsmin's own `blueprint.mjs validate` already catches the structural problems; the goldfish review adds judgment. Without EGM, ask the user to read `blueprint.html` instead.
+
+## Drawing it in Phase 0
+
+1. Start from the decisions: chosen product types, add-ons, roles, the core admin sections (`admin-panel.md`).
+2. List the pages per area with routes and parents (Home, then Shop, then Product…). Admin pages come from the sections this site needs.
+3. For each page, add the sections that matter and the actions people take there.
+4. Wire every action: `requires` (staff), `writes`/`reads`, `emits`. Every event `triggers` its effects.
+5. Assign each node the phase that builds it (`build-phases.md`) and its planned `file`.
+6. Run `validate` until there are no errors, then `render`. Show the user `blueprint.html`: it's the clearest way for a non-developer to approve the plan.
+
+Keep it at the level a person would recognise. A page, a meaningful section, a real action. Skip tiny UI bits (individual buttons that only open a menu). For a typical store this is 80 to 200 nodes.
+
+## Using it in each phase
+
+- **Start of phase:** run `slice --phase N`. It lists exactly what this phase builds and every connection to earlier phases. Build to that list and its file paths.
+- **While building:** if reality differs from the plan (a page splits in two, an action needs another permission), update the JSON first, then the code.
+- **End of phase:** run `check --update`. It marks nodes whose files now exist as `built`, flags staff actions whose file never mentions their permission (a likely missing server-side check), lists pages in the code that aren't on the map, and lists planned files that are missing. Mark nodes `tested` once their tests pass. Then re-render and commit the blueprint with the phase.
+
+## Existing projects
+
+Draw the blueprint of what exists first (`status: "built"`, real file paths), then add what Nomsmin will build (`status: "planned"`). Red nodes in the visual map (staff actions with no permission) are the gap report's security findings, drawn.
+
+## What validate enforces
+
+Errors (fix before rendering for the user):
+- Duplicate or missing ids, unknown types, and links to nodes that don't exist.
+- Links that don't fit their types (for example `requires` must point at a permission).
+- A `staff` page or action with no `requires` (for a page, a `requires` on any parent page also counts).
+- A `system` action without `verify`.
+- A section that no page `shows`.
+
+Warnings (fix or accept):
+- An event that triggers nothing.
+- A table nothing reads or writes.
+- A page that can't be reached through `parent` or `links`.
+- A missing `file`, `phase` or `about`.

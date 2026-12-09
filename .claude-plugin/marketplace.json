@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "nodmin",
+  "name": "nomsmin",
   "metadata": {
-    "description": "Nodmin: build the whole system, not just the pretty part."
+    "description": "Nomsmin: build the whole system, not just the pretty part."
   },
   "owner": { "name": "Noman Sadi", "url": "https://github.com/NomanSadi" },
   "plugins": [
     {
-      "name": "nodmin",
+      "name": "nomsmin",
       "description": "Plans and builds a complete, secure web system with an admin panel, roles, 2FA and audit logs, one tested phase at a time, with a visual blueprint of every page and connection.",
-      "version": "0.5.1",
+      "version": "0.6.0",
       "author": { "name": "Noman Sadi", "url": "https://github.com/NomanSadi" },
       "source": "./",
       "category": "development",

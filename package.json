@@ -1,15 +1,15 @@
 {
-  "name": "@nomansadi/nodmin",
-  "version": "0.5.1",
+  "name": "nomsmin",
+  "version": "0.6.0",
   "description": "Agent skill that plans and builds a complete, secure web system with an admin panel, one tested phase at a time.",
   "type": "module",
   "bin": {
-    "nodmin": "install.mjs"
+    "nomsmin": "install.mjs"
   },
   "files": [
     "install.mjs",
-    "skills/nodmin/",
-    "!skills/nodmin/evals/",
+    "skills/nomsmin/",
+    "!skills/nomsmin/evals/",
     "LICENSE",
     "README.md"
   ],
@@ -30,11 +30,11 @@
   "author": "Noman Sadi",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NomanSadi/nodmin.git"
+    "url": "git+https://github.com/NomanSadi/nomsmin.git"
   },
-  "homepage": "https://github.com/NomanSadi/nodmin#readme",
+  "homepage": "https://github.com/NomanSadi/nomsmin#readme",
   "bugs": {
-    "url": "https://github.com/NomanSadi/nodmin/issues"
+    "url": "https://github.com/NomanSadi/nomsmin/issues"
   },
   "publishConfig": {
     "access": "public"

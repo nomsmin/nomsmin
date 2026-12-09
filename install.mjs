@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Nodmin installer. Copies skills/nodmin into the global skills folder of every
+// Nomsmin installer. Copies skills/nomsmin into the global skills folder of every
 // coding agent found on this machine. Node 18+, no dependencies.
 //
 //   node install.mjs                 install for every detected agent
@@ -7,9 +7,9 @@
 //   node install.mjs --all           install for every supported agent, detected or not
 //   node install.mjs --project       install into ./.agents/skills and ./.claude/skills
 //   node install.mjs --dry-run       show what would happen
-//   node install.mjs --uninstall     remove Nodmin from those folders
+//   node install.mjs --uninstall     remove Nomsmin from those folders
 //
-// Alternative: `npx skills add NomanSadi/nodmin -g` (the skills CLI knows 40+ agents).
+// Alternative: `npx skills add NomanSadi/nomsmin -g` (the skills CLI knows 40+ agents).
 
 import fs from "node:fs";
 import os from "node:os";
@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const source = path.join(here, "skills", "nodmin");
+const source = path.join(here, "skills", "nomsmin");
 const home = os.homedir();
 const xdg = process.env.XDG_CONFIG_HOME || path.join(home, ".config");
 const args = process.argv.slice(2);
@@ -46,7 +46,7 @@ const AGENTS = [
 ];
 
 if (!exists(path.join(source, "SKILL.md"))) {
-  console.error(`Can't find ${path.join(source, "SKILL.md")}. Run this from the Nodmin repo.`);
+  console.error(`Can't find ${path.join(source, "SKILL.md")}. Run this from the Nomsmin repo.`);
   process.exit(1);
 }
 const version = (fs.readFileSync(path.join(source, "SKILL.md"), "utf8").match(/version:\s*"?([\w.-]+)/) || [])[1] || "?";
@@ -69,10 +69,12 @@ if (flag("project")) {
 
 const dry = flag("dry-run");
 const uninstall = flag("uninstall");
-console.log(`Nodmin v${version} ${uninstall ? "uninstall" : "install"}${dry ? " (dry run)" : ""}\n`);
+console.log(`Nomsmin v${version} ${uninstall ? "uninstall" : "install"}${dry ? " (dry run)" : ""}\n`);
 
 for (const t of targets) {
-  const dest = path.join(t.target, "nodmin");
+  const dest = path.join(t.target, "nomsmin");
+  const legacy = path.join(t.target, "nodmin"); // the skill was called Nodmin before 0.6.0
+  if (!uninstall && !dry && exists(path.join(legacy, "SKILL.md"))) { fs.rmSync(legacy, { recursive: true, force: true }); console.log(`  -  ${t.label}: removed old "nodmin" copy`); }
   if (uninstall) {
     if (!exists(dest)) { console.log(`  -  ${t.label}: not installed`); continue; }
     if (!dry) fs.rmSync(dest, { recursive: true, force: true });
@@ -96,5 +98,5 @@ for (const t of targets) {
 
 console.log(`
 Restart your agent (or start a new session) so it picks up the skill.
-Then ask: "use nodmin to plan my online store", or type /nodmin (Claude Code) or $nodmin (Codex).
+Then ask: "use nomsmin to plan my online store", or type /nomsmin (Claude Code) or $nomsmin (Codex).
 Recommended companions: npx impeccable install · npx skills add emilkowalski/skills · uv tool install graphifyy && graphify install`);

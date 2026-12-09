@@ -6,8 +6,8 @@
 - ✅ Setup questions with defaults and "assumed" tracking
 - ✅ 10-phase build order with a definition of done per phase
 - ✅ Ten safety rules and guidance precedence
-- ✅ Project memory in `docs/nodmin/` (decisions, progress, data model)
-- ✅ Versioned updates (`nodmin_version` plus changelog entries marked *applies to existing sites*)
+- ✅ Project memory in `docs/nomsmin/` (decisions, progress, data model)
+- ✅ Versioned updates (`nomsmin_version` plus changelog entries marked *applies to existing sites*)
 
 ## Blueprint
 - ✅ `blueprint.json` format: pages, sections, actions, permissions, tables, events, follow-ups
@@ -41,5 +41,5 @@
 
 ## Proof
 - 🟡 Demo GIF and README screenshots
-- ⚪ A full example site built end-to-end with Nodmin, phase by phase, in its own repo
+- ⚪ A full example site built end-to-end with Nomsmin, phase by phase, in its own repo
 - ⚪ Larger eval set (bookings, courses, subscriptions, existing Laravel app)

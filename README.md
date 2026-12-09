@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Nodmin: build the whole system, not just the pretty part" width="100%">
+  <img src="docs/assets/banner.svg" alt="Nomsmin: build the whole system, not just the pretty part" width="100%">
 </p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="https://nomansadi.github.io/nodmin/demo/">Live demo</a> ·
+  <a href="https://nomansadi.github.io/nomsmin/demo/">Live demo</a> ·
   <a href="#the-blueprint">Blueprint</a> ·
-  <a href="skills/nodmin/SKILL.md">The skill</a> ·
+  <a href="skills/nomsmin/SKILL.md">The skill</a> ·
   <a href="examples/rupa-silver">Example</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
@@ -14,20 +14,22 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-2c56c9">
+  <img alt="Version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-2c56c9">
   <img alt="Works with 11 agents" src="https://img.shields.io/badge/works%20with-11%20agents-0d8487">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
 <!-- Demo GIF goes here: record a run from "I want a shop" to the blueprint, save as docs/assets/demo.gif -->
 
-## Nodmin makes your agent build the whole website, not just the homepage.
+## Nomsmin makes your agent build the whole website, not just the homepage.
+
+> Formerly **Nodmin**. Same skill, new name from v0.6.0; old `docs/nodmin/` projects keep working.
 
 Coding agents are great at the pretty part. They're much worse at the parts that make a site work for real: the admin panel, roles and permissions, payments that can't double-charge, and security that holds when someone pokes at it.
 
-**Nodmin is an agent skill that plans and builds the whole system**: a Next.js front end, a Postgres database, the back end, and a real admin panel with roles, moderator permissions, 2FA and audit logs. It works one tested phase at a time, and security is built in from the first phase.
+**Nomsmin is an agent skill that plans and builds the whole system**: a Next.js front end, a Postgres database, the back end, and a real admin panel with roles, moderator permissions, 2FA and audit logs. It works one tested phase at a time, and security is built in from the first phase.
 
-If Impeccable makes your site look right, Nodmin makes it work right.
+If Impeccable makes your site look right, Nomsmin makes it work right.
 
 **From "I want a shop" to a working, secure system.**
 
@@ -47,26 +49,26 @@ If Impeccable makes your site look right, Nodmin makes it work right.
   </tr>
 </table>
 
-<p align="center"><i>If it reads a SKILL.md, it runs Nodmin.</i></p>
+<p align="center"><i>If it reads a SKILL.md, it runs Nomsmin.</i></p>
 
 ## Four ways to start
 
-The first thing Nodmin asks is how you want to begin:
+The first thing Nomsmin asks is how you want to begin:
 
 | Start | What happens |
 | --- | --- |
 | **From scratch** | Answer a few questions, approve the blueprint, build phase by phase. |
-| **Rebuild my site** | Give Nodmin your existing site (yours or a client's). It recaptures the look, layout, CSS and motion across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
+| **Rebuild my site** | Give Nomsmin your existing site (yours or a client's). It recaptures the look, layout, CSS and motion across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
 | **Add to a project** | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
 | **A quick demo** | A convincing, clickable system in hours — seeded data, a role switcher, fake checkout, behind a password — built so it upgrades into the real thing without a rewrite. |
 
 ## Knows your industry
 
-Pick your business type and Nodmin loads a **pack** that adds that industry's tables, features, roles, risks, demo data and a blueprint starter — so you get check-ins and memberships for a gym, or a kitchen display and delivery zones for a restaurant, not a generic shell.
+Pick your business type and Nomsmin loads a **pack** that adds that industry's tables, features, roles, risks, demo data and a blueprint starter — so you get check-ins and memberships for a gym, or a kitchen display and delivery zones for a restaurant, not a generic shell.
 
-Ready-made: **SaaS, gym and fitness, salon and spa, clinic, coaching and school, restaurant, real estate.** No pack for your niche? Nodmin writes one for your site in a few minutes. Building one product for many clients? It can run as a **multi-tenant platform** with isolated data and per-client branding.
+Ready-made: **SaaS, gym and fitness, salon and spa, clinic, coaching and school, restaurant, real estate.** No pack for your niche? Nomsmin writes one for your site in a few minutes. Building one product for many clients? It can run as a **multi-tenant platform** with isolated data and per-client branding.
 
-## Nodmin is right for you if
+## Nomsmin is right for you if
 
 - ✅ You're a **vibe coder or designer** who wants a real product, not a demo
 - ✅ You need an **admin panel** where you and your team manage products, orders and customers
@@ -90,7 +92,7 @@ Ready-made: **SaaS, gym and fitness, salon and spa, clinic, coaching and school,
 
 ## The blueprint
 
-Before any code, Nodmin draws the site's wiring diagram in `docs/nodmin/blueprint.json` and renders it as an **interactive page anyone can read**. It works offline; just double-click it.
+Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/blueprint.json` and renders it as an **interactive page anyone can read**. It works offline; just double-click it.
 
 - **Site map:** every page in the storefront, customer account and admin panel, as a tree with routes and status.
 - **How it connects:** click anything (a page, a button, a table) and its whole chain lights up: the page, the button, who's allowed, the data it changes, and what happens next.
@@ -98,7 +100,7 @@ Before any code, Nodmin draws the site's wiring diagram in `docs/nodmin/blueprin
 
 Then the agent builds from it. Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`). The check flags staff actions that never check their permission, pages that aren't on the map, and anything marked built that doesn't exist. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one queryable graph.
 
-**[Open the live demo →](https://nomansadi.github.io/nodmin/demo/)** (an example jewellery shop's blueprint; click "How it connects", then "Refund order"). The source is in [`examples/rupa-silver`](examples/rupa-silver).
+**[Open the live demo →](https://nomansadi.github.io/nomsmin/demo/)** (an example jewellery shop's blueprint; click "How it connects", then "Refund order"). The source is in [`examples/rupa-silver`](examples/rupa-silver).
 
 <!-- Screenshot goes here: docs/assets/blueprint.png (the "How it connects" view with an action selected) -->
 
@@ -132,9 +134,9 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 </tr>
 </table>
 
-## Problems Nodmin solves
+## Problems Nomsmin solves
 
-| Without Nodmin | With Nodmin |
+| Without Nomsmin | With Nomsmin |
 | --- | --- |
 | ❌ The agent builds a beautiful homepage and a fake admin page | ✅ A real admin with roles, permissions, 2FA and an audit log |
 | ❌ "Admin only" is a hidden button; anyone can call the API | ✅ Every action checks its permission on the server, and the blueprint check flags any that don't |
@@ -142,9 +144,9 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 | ❌ A retried payment webhook charges twice or grants nothing | ✅ Idempotent webhooks plus a reconciliation job |
 | ❌ Adding an admin to an existing app creates a second users table | ✅ Scan first, gap report, stop and ask about conflicts |
 | ❌ Nobody can see how the pieces connect until it's built | ✅ A visual blueprint you approve before any code |
-| ❌ Each new session forgets what was decided | ✅ Project memory in `docs/nodmin/`, readable by any agent |
+| ❌ Each new session forgets what was decided | ✅ Project memory in `docs/nomsmin/`, readable by any agent |
 
-## Why Nodmin is different
+## Why Nomsmin is different
 
 | | |
 | --- | --- |
@@ -153,12 +155,12 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 | **The server decides money** | Prices, discounts, tax and totals come from the database, never from the browser. |
 | **Map and code stay in sync** | The blueprint is checked against the code at the end of every phase. |
 | **Safety rules beat style** | Ten safety rules that no companion skill or shortcut overrides, unless you explicitly accept the risk. |
-| **Updates never break a site** | Each site records its Nodmin version, and only changes marked safe for existing sites are offered. |
+| **Updates never break a site** | Each site records its Nomsmin version, and only changes marked safe for existing sites are offered. |
 
 ## What's under the hood
 
 ```
-┌──────────────────────────── skills/nodmin ────────────────────────────┐
+┌──────────────────────────── skills/nomsmin ────────────────────────────┐
 │                                                                        │
 │  SKILL.md        setup questions · build order · safety rules          │
 │  references/     one file per topic, loaded only in its phase          │
@@ -168,7 +170,7 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ writes and reads
                                     ▼
-┌──────────────────────── your-project/docs/nodmin ─────────────────────┐
+┌──────────────────────── your-project/docs/nomsmin ─────────────────────┐
 │  decisions.md   progress.md   data-model.md   gap-report.md            │
 │  blueprint.json → blueprint.html (visual) + blueprint.md (Graphify)    │
 │  security-report.md   admin-manual.md                                  │
@@ -183,12 +185,12 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 | **`check-companions.mjs`** | Finds companion skills across 11 agents' folders, and flags overlaps and old copies |
 | **`blueprint.mjs`** | `validate` · `render` (HTML + Markdown) · `slice --phase N` · `check --update` |
 
-## What Nodmin is not
+## What Nomsmin is not
 
 | | |
 | --- | --- |
 | **Not a boilerplate** | It plans and builds inside your repo, for your site, one phase at a time. |
-| **Not a design skill** | Impeccable and Emil Kowalski's skills own the look and feel; Nodmin tells them where. |
+| **Not a design skill** | Impeccable and Emil Kowalski's skills own the look and feel; Nomsmin tells them where. |
 | **Not a hosted service** | Everything runs in your agent and your repo. No account, no telemetry. |
 | **Not tied to one agent** | Same skill in Claude Code, Codex, Cursor, Gemini CLI and the rest. |
 | **Not legal or tax advice** | It writes starter policies and tax rules, and tells you to have a professional check them. |
@@ -197,40 +199,40 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 
 ### Just ask your agent
 
-> Install the Nodmin skill from https://github.com/NomanSadi/nodmin
+> Install the Nomsmin skill from https://github.com/NomanSadi/nomsmin
 
 ### Or install it yourself
 
 **One command, every agent on your machine:**
 
 ```bash
-npx @nomansadi/nodmin
+npx nomsmin
 ```
 
 **Any agent (skills CLI):**
 
 ```bash
-npx skills add NomanSadi/nodmin -g
+npx skills add NomanSadi/nomsmin -g
 ```
 
 **Claude Code plugin:**
 
 ```
-/plugin marketplace add NomanSadi/nodmin
-/plugin install nodmin@nodmin
+/plugin marketplace add NomanSadi/nomsmin
+/plugin install nomsmin@nomsmin
 ```
 
 **Installer script** (finds every agent on your machine):
 
 ```bash
-git clone https://github.com/NomanSadi/nodmin && cd nodmin
+git clone https://github.com/NomanSadi/nomsmin && cd nomsmin
 node install.mjs              # every detected agent
 node install.mjs --dry-run    # see where it would go
 node install.mjs --agents=claude-code,cursor
 node install.mjs --project    # only this project
 ```
 
-Restart your agent, then describe your site, or call it directly: `/nodmin` in Claude Code, `$nodmin` in Codex, or "use nodmin" anywhere.
+Restart your agent, then describe your site, or call it directly: `/nomsmin` in Claude Code, `$nomsmin` in Codex, or "use nomsmin" anywhere.
 
 ### Recommended companions
 
@@ -243,28 +245,28 @@ Restart your agent, then describe your site, or call it directly: `/nodmin` in C
 ## FAQ
 
 **Q: Do I need to know how to code?**
-A: No, but you need to be willing to run commands your agent gives you and to answer its questions. Nodmin explains every decision in plain words.
+A: No, but you need to be willing to run commands your agent gives you and to answer its questions. Nomsmin explains every decision in plain words.
 
 **Q: Does it only work with Next.js and Postgres?**
 A: Those are the defaults for new sites. For an existing project on another stack, the plan, permission model, blueprint and checklists still apply, and the code adapts to your stack.
 
 **Q: Can I add an admin panel to a site I already have?**
-A: Yes. Nodmin scans it, writes a gap report, fixes urgent security holes first, and builds on your existing auth and user table.
+A: Yes. Nomsmin scans it, writes a gap report, fixes urgent security holes first, and builds on your existing auth and user table.
 
 **Q: What does the blueprint cost me?**
 A: A few minutes in the planning phase. It pays that back by giving every later phase an exact build list and a check that catches missing permission checks.
 
-**Q: Will updating Nodmin break my site?**
+**Q: Will updating Nomsmin break my site?**
 A: No. Each site records the version it was built with, and only changes marked safe for existing sites are offered, one at a time.
 
 ## Development
 
 ```bash
-node skills/nodmin/scripts/blueprint.mjs validate skills/nodmin/assets/blueprint-example.json
-node skills/nodmin/scripts/blueprint.mjs render examples/rupa-silver
-node skills/nodmin/scripts/scan-project.mjs skills/nodmin/evals/existing-site-gap-report/files/project --md
-node skills/nodmin/scripts/check-companions.mjs --md
-cd skills/nodmin && claude plugin eval . --allow-tools Write,Edit,Bash --scaffold   # test cases (billed runs)
+node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
+node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver
+node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
+node skills/nomsmin/scripts/check-companions.mjs --md
+cd skills/nomsmin && claude plugin eval . --allow-tools Write,Edit,Bash --scaffold   # test cases (billed runs)
 ```
 
 See [AGENTS.md](AGENTS.md) for repo rules and [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose changes.
@@ -293,9 +295,9 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; the sh
 
 ## Community
 
-- [GitHub Discussions](https://github.com/NomanSadi/nodmin/discussions): questions, ideas, and sites you built with Nodmin
-- [GitHub Issues](https://github.com/NomanSadi/nodmin/issues): bugs and feature requests
-- [Security reports](https://github.com/NomanSadi/nodmin/security/advisories/new): private, see [SECURITY.md](SECURITY.md)
+- [GitHub Discussions](https://github.com/NomanSadi/nomsmin/discussions): questions, ideas, and sites you built with Nomsmin
+- [GitHub Issues](https://github.com/NomanSadi/nomsmin/issues): bugs and feature requests
+- [Security reports](https://github.com/NomanSadi/nomsmin/security/advisories/new): private, see [SECURITY.md](SECURITY.md)
 
 ## License
 

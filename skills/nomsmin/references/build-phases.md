@@ -1,0 +1,91 @@
+# Build phases: tasks and definition of done
+
+Each phase lists its tasks, the risk flags to re-check (numbers refer to `risk-flags.md`), and a definition of done. "Done" means every box is true, it's recorded in `docs/nomsmin/progress.md`, and it's committed. Skip tasks for modules the user didn't choose.
+
+## Phase 0: Plan
+- Ask the setup questions (SKILL.md) and write `decisions.md`.
+- Existing project: run the Graphify scan and write `gap-report.md` before anything else (`existing-project.md`).
+- Draw `data-model.md`: the tables for the chosen modules only, as a Mermaid ER diagram, with a one-line purpose per table.
+- List the admin sections this site needs (core plus chosen modules) and the moderator permissions they imply.
+- Draw `blueprint.json` (`blueprint.md` explains how): every page with its route and parent, the sections and actions on it, the permission each staff action needs, the tables it reads and writes, the events it emits and what they trigger. Give each item its phase and planned file. Run `blueprint.mjs validate` until it's clean, then `render`.
+- Risk check: 1, 2, 8, 9. Write any that apply into `decisions.md` under "Risks to watch".
+- **Done when:** the user has seen the decisions, the data model, the phase list and `blueprint.html` (open it in a browser and point them at it), and said go. No app code yet.
+
+Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blueprint.mjs check --update` plus `render`, so the map always shows what's planned, building, built and tested.
+
+## Phase 1: Foundation
+- Create the Next.js app (TypeScript strict, App Router, Tailwind, ESLint) or align the existing one.
+- Folder structure from `architecture.md`. Path aliases.
+- `src/env.ts`: validated env; build fails on missing vars. `.env.example` committed, `.env*` git-ignored.
+- Postgres connection with pooling (pooled URL for the app, direct URL for migrations). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
+- Security headers and HTTPS redirect in `next.config` (see `security.md`, Network).
+- `src/styles/theme.css` with neutral light and dark tokens, `next-themes`, self-hosted fonts, and a CI check that fails on raw colours outside the theme file (`brand-theme.md`).
+- Sentry (or chosen error monitor), `instrumentation.ts` for OpenTelemetry, `/api/health`.
+- CI pipeline: typecheck, lint, test, build.
+- Staging deploy with its own database.
+- **Done when:** the app builds and deploys to staging, `/api/health` returns OK against the staging DB, CI is green, and a deliberately thrown error shows up in error monitoring.
+
+## Phase 2: Auth and roles
+- Better Auth (or the existing auth) with email/password, email verification, password reset links that expire (one hour or less, single-use).
+- Roles: `super_admin`, `admin`, `moderator`, `customer`. Permission catalogue and moderator checklist (`roles-permissions.md`).
+- `requirePermission()` plus the guarded `action` helper. Audit log writer.
+- 2FA (TOTP) enforced for every admin-level account before it can open `/admin`. Backup codes.
+- Admin layout checks the session and role on the server. Rate limiting on login, reset and 2FA endpoints.
+- Seed script: creates the first super admin from `decisions.md`, with a one-time setup link rather than a password in code.
+- Unit tests: every role against every permission (a table-driven test), the admin-cannot-touch-admins rule, and moderator toggles.
+- Risk check: 4, 7.
+- **Done when:** a moderator calling an admin-only action directly (not via the UI) gets 403 in a test, 2FA blocks admin access until it's set up, and audit entries appear for role changes.
+
+## Phase 3: Admin shell
+- Collapsible sidebar (search, notifications and switcher in it), top bar, breadcrumbs, mobile-friendly layout.
+- Command menu (⌘K / Ctrl+K): global search across users, orders and products, filtered by permission on the server.
+- Dashboard overview: today and last 7 days of sales, new users, new orders, alerts; "today" in the site timezone.
+- User list (table-first, filters, saved views) and user profile (details, purchases, activity log, prev/next user, actions: ban, message, grant or remove access, mark special or regular).
+- Design direction: run Impeccable's setup (or follow the brand in `decisions.md`), write the result into `theme.css` for light and dark, then build shared components from the tokens. The admin uses a neutral base with the brand colour as accent, and each staff member can switch light or dark (`brand-theme.md`).
+- UI patterns: skeletons, optimistic updates, undo toasts, shortcut hints (`ui-patterns.md`).
+- Risk check: 4, 9.
+- **Done when:** you can get from anywhere to any user and back via sidebar and command menu, a moderator's search results exclude what they can't see (tested on the server), and the screens pass a quick Impeccable critique or a manual polish pass.
+
+## Phase 4: Products and orders
+- Product core, then only the chosen type modules (`products-orders.md`).
+- Categories and subcategories, product SEO fields, scheduled publish and expiry.
+- Cart and checkout skeleton (no live payments yet), order lifecycle and statuses, customers view, coupons.
+- Inventory and low-stock alerts (physical), download grants (digital), and so on per module.
+- Back-end performance basics: pagination, indexes, no N+1 queries, select only needed columns (`performance.md`).
+- Risk check: 2.
+- **Done when:** an admin can create one product of each chosen type, a test customer can place an order (payment stubbed), coupons apply on the server, and list pages stay fast with 10,000 seeded rows.
+
+## Phase 5: Payments
+- `PaymentProvider` interface and the chosen gateways in test mode (`payments-events.md`).
+- Webhooks: signature verification, idempotency via `webhook_event`, retries safe, out-of-order safe.
+- Refunds (full and partial, permission `payments:refund`), invoices with sequential numbers and PDFs.
+- Event system: `order.paid` leads to an email, stock update, access grant, audit entry and admin notification.
+- Per-type payment timing (subscriptions renew, bookings may take a deposit, courses grant on payment).
+- Risk check: 2, 3.
+- **Done when:** replaying the same webhook twice changes nothing the second time (tested), a failed payment never grants access, a refund reverses access where it should, and every money path has a unit test.
+
+## Phase 6: Website content
+- Component library for site sections, each with a versioned schema (`content.md`).
+- Page composer: build pages from components, drafts, preview, publish, schedule.
+- Revision history with restore. Menus. Redirects and 404 manager.
+- Branding editor in Settings: logo (light/dark), favicon, colours, fonts and mode, with a live preview in both themes and a server-side contrast gate that blocks unreadable colours (`brand-theme.md`).
+- Risk check: 5.
+- **Done when:** the owner can build and publish a page without code, restoring an old revision works, and a component schema change doesn't break existing pages (tested with a migration).
+
+## Phase 7: Customer side
+- Account area: orders, downloads, bookings, courses, subscriptions, addresses, security (password, sessions), data export and delete if GDPR applies.
+- Transactional emails from editable templates, using the brand layout. Favicon set, manifest icons, social share images and the invoice header, all from the brand setting. SPF, DKIM and DMARC instructions for the owner.
+- Legal pages (privacy, terms, refunds, cookies) as editable pages with a clear "have a lawyer review" note.
+- Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images.
+- Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion.
+- Customer site search. Localisation and number/currency formatting for the chosen locales.
+- **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
+
+## Phase 8: Launch check
+- Work through `launch-check.md`: the full security checklist, performance budgets, contrast in both themes, backups with a tested restore, generating the admin manual, and switching to production keys.
+- **Done when:** `security-report.md` has no open high-severity items, budgets are met or explicitly waived, a restore from backup has been tested, and `admin-manual.md` exists.
+
+## Phase 9: Add-ons
+- One add-on at a time from `addons.md`, each as its own mini-phase: plan, build, test, commit.
+- Risk check: 4, 6, 7 and 10, depending on the add-on.
+- **Done when:** each add-on works, respects permissions on the server, and loads without hurting the performance budgets.

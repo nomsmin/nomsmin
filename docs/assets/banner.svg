@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Nodmin: build the whole system, not just the pretty part">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Nomsmin: build the whole system, not just the pretty part">
   <defs>
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M24 0H0V24" fill="none" stroke="#2a3a52" stroke-width="1"/>
@@ -37,7 +37,7 @@
 
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="72" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#98a3b4">AN AGENT SKILL FOR FULL-STACK SITES</text>
-    <text x="68" y="196" font-size="104" font-weight="800" letter-spacing="-3" fill="#e4e9f1">Nodmin</text>
+    <text x="68" y="196" font-size="104" font-weight="800" letter-spacing="-3" fill="#e4e9f1">Nomsmin</text>
     <text x="72" y="254" font-size="30" font-weight="500" fill="#e4e9f1">Build the whole system,</text>
     <text x="72" y="292" font-size="30" font-weight="500" fill="#82a0ff">not just the pretty part.</text>
     <text x="72" y="344" font-size="17" fill="#98a3b4">Front end · back end · database · admin panel · security from day one</text>
