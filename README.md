@@ -201,6 +201,12 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 
 ### Or install it yourself
 
+**One command, every agent on your machine:**
+
+```bash
+npx @nomansadi/nodmin
+```
+
 **Any agent (skills CLI):**
 
 ```bash
