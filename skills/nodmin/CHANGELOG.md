@@ -2,6 +2,9 @@
 
 Versions follow semver. Sites record the version they were built with as `nodmin_version` in `docs/nodmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 0.5.1 (2026-11-14)
+- **Stageshow** (github.com/benjitaylor/skills) joins the recommended companions: faux product UI and animated cursor demos for the marketing site, docs and investor demos (Phases 6 and 9). `check-companions.mjs` reports it as missing with its install command; it never overrides Impeccable for the real product's design. *Applies to existing sites:* yes (companion only, nothing to migrate).
+
 ## 0.5.0 (2026-11-07)
 - **SaaS pack** (`packs/saas.md`): the big gap for software products — organizations/workspaces, team invites and seat billing, plans with server-enforced entitlements, usage metering, trials and dunning, the product app shell (distinct from storefront and back-office), self-serve onboarding, and a two-layer role model (your staff vs customer members). Built on multi-tenant mode. *Applies to existing sites:* yes.
 - **Planning review:** if the Elephant-Goldfish Model (EGM) or a goldfish review skill is installed, Nodmin runs a fresh-context review of the blueprint before building (`blueprint.md`).

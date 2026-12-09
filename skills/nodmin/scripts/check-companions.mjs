@@ -110,6 +110,7 @@ const companions = {
   graphify: where((s) => norm(s.name) === "graphify"),
   "skill-creator": where((s) => norm(s.name) === "skill-creator"),
   "taste-skill": where((s) => /taste/.test(norm(s.name))),
+  stageshow: where((s) => norm(s.name) === "stageshow"),
 };
 const emilCount = new Set(skills.filter((s) => EMIL.has(norm(s.name))).map((s) => norm(s.name))).size;
 
@@ -141,6 +142,7 @@ const INSTALL = {
   impeccable: { why: "Main UI skill: design direction, polish, critique, anti-AI-slop. Owns visual design in Phases 3, 6, 7.", command: "npx impeccable install" },
   "emil-kowalski": { why: "Motion, interaction details, library picks, mobile feel, break-ui stress tests.", command: "npx skills add emilkowalski/skills" },
   graphify: { why: "Turns the codebase into a searchable knowledge graph; essential for existing projects.", command: "uv tool install graphifyy && graphify install   (or: pipx install graphifyy / pip install graphifyy)" },
+  stageshow: { why: "Faux product UI and animated product demos (browser and phone frames, cursor walkthroughs) for the marketing site, docs heroes and investor demos. Phases 6 and 9.", command: "npx skills add benjitaylor/skills -s stageshow" },
 };
 if (graphifyCli) INSTALL.graphify.command = "graphify install   (the CLI is already installed; this registers the skill)";
 const missing = Object.entries(INSTALL)

@@ -10,6 +10,7 @@ Nodmin plans and builds the system. Companion skills make specific parts better.
 | --- | --- | --- | --- |
 | **Impeccable** | github.com/pbakaus/impeccable | Main UI skill: design direction, polish, critique, audit, anti-AI-slop. Owns visual design | `npx impeccable install` |
 | **Emil Kowalski skills** | github.com/emilkowalski/skills | Motion, interaction details, library picks, mobile feel, break-ui stress tests | `npx skills add emilkowalski/skills` |
+| **Stageshow** | github.com/benjitaylor/skills | Product shots for marketing: believable faux product UI and short animated demos with a cursor (browser, app and phone frames, dashboards, bento grids). Use in Phase 6 (website content) and Phase 9 (demo, investor deck) | `npx skills add benjitaylor/skills -s stageshow` |
 | **Graphify** | github.com/Graphify-Labs/graphify | Turns the codebase, schemas and docs into a searchable knowledge graph; essential in existing-project mode | `uv tool install graphifyy && graphify install` (or `pipx` / `pip`) |
 | **Skill Creator** | github.com/anthropics/skills | Only for improving Nodmin itself, not needed to build sites | Plugin or `npx skills add anthropics/skills` |
 | Taste Skill | github.com/leonxlnx/taste-skill | **Backup only.** Overlaps Impeccable. Use only if Impeccable is removed | — |
@@ -58,6 +59,7 @@ Do **not** install ECC's hooks, rules or its full set of 300+ skills wholesale: 
 | Motion, easing, durations, gestures, interaction feel | Emil's skills | Impeccable's animate command defers to Emil's rules when both are present |
 | UI library choice | Emil's `pick-ui-library` (base-ui, cmdk, Sonner, Virtuoso, recharts…) | Keep what the project already uses |
 | Codebase understanding | Graphify when a graph exists | Manual reading otherwise |
+| Product shots and demo animations of the app (marketing site, docs, pitch) | Stageshow | Impeccable still owns the real product's visual direction; Stageshow builds the illustration of it |
 
 When Impeccable sets up design context (its `/impeccable init`, or the equivalent in other agents), it writes design files such as `DESIGN.md` / `PRODUCT.md`. Nodmin treats those as the design source of truth for Phases 3, 6 and 7, and records in `decisions.md` that they exist.
 
