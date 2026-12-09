@@ -1,7 +1,7 @@
 {
   "name": "nomsmin",
   "description": "Plans and builds a complete, secure web system (Next.js, Postgres, admin panel with roles, 2FA and audit logs) one tested phase at a time, with a visual blueprint of every page and connection.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": { "name": "Noman Sadi", "url": "https://github.com/NomanSadi" },
   "license": "MIT",
   "homepage": "https://github.com/nomsmin/nomsmin",

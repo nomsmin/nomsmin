@@ -7,6 +7,7 @@ Nothing new gets built here. This phase proves the site is safe, fast and recove
 - Run: `npm audit` (or pnpm/yarn), `gitleaks detect` over full history, `knip`, a security-header check, and the exposed-files probe (`/.env`, `/.git/config`, `/backup.sql`, `/api/debug`).
 - Run the protection tests (403s, IDOR, rate limits, XSS payloads, upload rejection, webhook replay).
 - If the agent has a built-in security review command or skill, run it over the whole codebase as a second opinion.
+- Record the results in `docs/nomsmin/security-results.json` and run `blueprint.mjs certify`; give the owner `certificate.html` and the README badge if it passes (`attack-tests.md`).
 - Write `docs/nomsmin/security-report.md`: summary, findings table (severity, location, fix, status), dependency audit result, secret scan result, accepted risks.
 
 ## 2. Performance pass

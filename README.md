@@ -14,7 +14,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.6.0" src="https://img.shields.io/badge/version-0.6.0-2c56c9">
+  <img alt="Version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-2c56c9">
   <img alt="Works with 11 agents" src="https://img.shields.io/badge/works%20with-11%20agents-0d8487">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
@@ -92,11 +92,17 @@ Ready-made: **SaaS, gym and fitness, salon and spa, clinic, coaching and school,
 
 ## The blueprint
 
-Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/blueprint.json` and renders it as an **interactive page anyone can read**. It works offline; just double-click it.
+Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/blueprint.json` and renders it as an **interactive workspace anyone can read**, like opening a board in a design tool. It works offline; just double-click it.
 
-- **Site map:** every page in the storefront, customer account and admin panel, as a tree with routes and status.
-- **How it connects:** click anything (a page, a button, a table) and its whole chain lights up: the page, the button, who's allowed, the data it changes, and what happens next.
+- **Map:** a clean mind map of the whole site on a canvas you drag and zoom. Every branch shows a progress ring and how much is done, and folds open when you need detail.
+- **Outline and details panels:** an outline of every section with its progress on the left, plain-English details of whatever you click on the right. Both collapse (`[` and `]`).
+- **Flow:** click anything (a page, a button, a table) and its whole chain lights up: the page, the button, who's allowed, the data it changes, and what happens next.
 - **Build plan:** every phase, what it builds, and how much is done.
+- **Security:** a readiness score, every check in plain words, and the attack-test results.
+
+### Security certificate
+
+When the attack-and-API tests pass, `blueprint.mjs certify` issues a **90-day Nomsmin security certificate**: a shareable certificate page and a README badge, with a fingerprint so anyone can re-check it (`certify --verify`). It's only issued when every test the blueprint requires was run and nothing high or critical fails. It certifies that the site's own automated checklist passed, which is a strong signal for clients, but it isn't an independent audit or penetration test, and it says so.
 
 Then the agent builds from it. Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`). The check flags staff actions that never check their permission, pages that aren't on the map, and anything marked built that doesn't exist. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one queryable graph.
 

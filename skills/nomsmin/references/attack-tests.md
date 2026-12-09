@@ -58,5 +58,19 @@ Nomsmin's job is to build a system that holds up to real abuse, so these tests r
 - Idempotency on all money-moving and "submit once" endpoints.
 - Contract check (`contract-first` / ECC) if there's an OpenAPI or typed contract: responses match it.
 
+## Record results and certify
+
+Record every test result in `docs/nomsmin/security-results.json`, using the ids `blueprint.mjs tests` prints (`authz.<action>`, `verify.<endpoint>`, `idor.<table>`) plus your own ids for the general checks:
+
+```json
+{ "tool": "Nomsmin attack suite", "target": "https://staging.example.com", "ran_at": "2026-12-09T10:00:00Z",
+  "checks": [ { "id": "authz.action.order.refund", "title": "Refund needs payments:refund", "category": "authorization",
+                "severity": "high", "status": "pass", "evidence": "tests/security/authz.spec.ts" } ] }
+```
+
+`category` is one of `auth`, `authorization`, `idor`, `injection`, `payments`, `network`, `secrets`, `api`. `status` is `pass`, `fail`, `accepted` (needs an `accepted_by` naming who signed off) or `todo`. Record only results you actually ran; never mark a test `pass` you didn't run.
+
+Then run `blueprint.mjs certify <project-dir>`. It issues a certificate **only** when the blueprint validates, every staff action has a permission, every required test id passed (or is an accepted risk), every category has a passing test, and nothing high or critical fails. It writes `certificate.json`, a shareable `certificate.html`, and `security-badge.svg` for the README, all valid for 90 days. The certificate carries a fingerprint of the blueprint and the results, so `certify --verify` detects any later edit. Tell the user plainly what it means: their own automated checklist passed, not an independent audit. The rendered `blueprint.html` shows all of this in its Security tab.
+
 ## Verdict and report
 Write `docs/nomsmin/security-report.md`: each finding with severity, location, the failing test, the fix (commit) and status, plus the dependency audit and secret-scan results and any accepted risks (with the user's sign-off). **DO-NOT-SHIP** if any high or critical item is open. Re-run after fixes until clean. These tests live in CI so a later change can't quietly reopen a hole.

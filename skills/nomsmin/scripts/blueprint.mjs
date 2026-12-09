@@ -6,6 +6,7 @@
 //   node blueprint.mjs slice    <project-dir | blueprint.json> --phase <0-9>
 //   node blueprint.mjs check    <project-dir> [--update]
 //   node blueprint.mjs tests    <project-dir | blueprint.json>
+//   node blueprint.mjs certify  <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
 //
 // The blueprint lives at <project>/docs/nomsmin/blueprint.json (see references/blueprint.md).
 // render writes blueprint.html (interactive visual map, works offline) and blueprint.md
@@ -13,6 +14,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 
 const [cmd, target, ...rest] = process.argv.slice(2);
 const opt = (name) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : undefined; };
@@ -41,10 +44,12 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <validate|render|slice|check|tests> <project-dir|blueprint.json> [--phase N] [--update] [--out dir] [--fragment]");
+  console.log("Usage: node blueprint.mjs <validate|render|slice|check|tests|certify> <project-dir|blueprint.json> [--phase N] [--update] [--out dir] [--fragment]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
+
+const NOMSMIN_VERSION = ((() => { try { return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "SKILL.md"), "utf8"); } catch { return ""; } })().match(/version:\s*"?([\d.]+)/) || [])[1] || "?";
 
 // ---------- load + normalise ----------
 const jsonPath = target.endsWith(".json") ? path.resolve(target)
@@ -391,7 +396,7 @@ function check(bp, dir, update) {
 
 // ---------- test checklist (attack suite, generated from the blueprint) ----------
 function renderTestChecklist(bp) {
-  const L = [`# Attack and API test checklist: ${bp.meta.site}`, "", "Generated from blueprint.json. Write real tests for each (see references/attack-tests.md). Run against your own staging deployment.", ""];
+  const L = [`# Attack and API test checklist: ${bp.meta.site}`, "", "Generated from blueprint.json. Write real tests for each (see references/attack-tests.md). Run against your own staging deployment.", "Record each result in docs/nomsmin/security-results.json using the id in backticks, then run `blueprint.mjs certify`.", ""];
   const staffActions = bp.nodes.filter((n) => n.type === "action" && n.access === "staff");
   const systemActions = bp.nodes.filter((n) => n.type === "action" && n.access === "system");
   const gatedPages = bp.nodes.filter((n) => n.type === "page" && (n.access === "staff" || n.access === "user"));
@@ -399,14 +404,14 @@ function renderTestChecklist(bp) {
   const moneyActions = bp.nodes.filter((n) => n.type === "action" && (bp.out.get(n.id) || []).some((l) => l.type === "uses" && bp.byId.get(l.to)?.type === "service") || (bp.out.get(n.id) || []).some((l) => /payment|refund|order/.test(l.to)));
 
   L.push("## Authorization: permission required (server-side, called directly)");
-  for (const n of staffActions) L.push(`- [ ] ${n.label}: a user without \`${outOf(bp, n.id, "requires").map((p) => lbl(bp, p)).join("`/`") || "(no permission set!)"}\` calling it directly gets 403 — \`${n.file || "?"}\``);
+  for (const n of staffActions) L.push(`- [ ] \`authz.${n.id}\` ${n.label}: a user without \`${outOf(bp, n.id, "requires").map((p) => lbl(bp, p)).join("`/`") || "(no permission set!)"}\` calling it directly gets 403 — \`${n.file || "?"}\``);
   L.push("", "## Authorization: pages reject the wrong viewer");
   for (const n of gatedPages) L.push(`- [ ] ${n.label} (${n.route || "?"}): a ${n.access === "staff" ? "signed-out user and a client" : "signed-out user"} is rejected on the server`);
   L.push("", "## IDOR: one user can't reach another's data");
-  for (const n of perUser) L.push(`- [ ] ${n.label}: user A cannot read or change user B's row by changing an id`);
+  for (const n of perUser) L.push(`- [ ] \`idor.${n.id}\` ${n.label}: user A cannot read or change user B's row by changing an id`);
   if (!perUser.length) L.push("- [ ] (no per-user tables detected; still check every id-in-URL resource by hand)");
   L.push("", "## System endpoints (webhooks, callbacks): verified and idempotent");
-  for (const n of systemActions) L.push(`- [ ] ${n.label}: forged request rejected; same event twice changes state once; out-of-order handled — trust: ${n.verify ? "" : "(MISSING verify!)"} ${n.verify || ""}`);
+  for (const n of systemActions) L.push(`- [ ] \`verify.${n.id}\` ${n.label}: forged request rejected; same event twice changes state once; out-of-order handled — trust: ${n.verify ? "" : "(MISSING verify!)"} ${n.verify || ""}`);
   L.push("", "## Money paths");
   for (const n of moneyActions) L.push(`- [ ] ${n.label}: server decides the amount; no double-charge; access granted/revoked correctly`);
   L.push("", "## Always, regardless of blueprint (references/attack-tests.md)",
@@ -426,135 +431,165 @@ function byIdArea(bp, id) { return bp.byId.get(id)?.area; }
 
 // ---------- HTML (visual map) ----------
 const CSS = String.raw`
-/* Layout: a drafting table. One sheet of grid paper, three ways of looking: site map, connections, build plan. */
+/* Layout: a design-tool workspace. Outline panel left, infinite canvas centre, details panel right; both panels collapse. */
 :root {
-  --paper: #eef1f5; --sheet: #ffffff; --ink: #172130; --muted: #5a6577; --line: #d5dbe4; --grid: rgba(43, 86, 160, 0.07);
-  --accent: #2c56c9; --focus: #2c56c9;
-  --t-page: #2f55d4; --t-section: #0d8487; --t-action: #b85f00; --t-permission: #c0334a; --t-table: #4a6b23;
-  --t-event: #7646c4; --t-effect: #2479b0;
-  --ok: #2d8650; --warn: #b7791f; --bad: #c0334a; --planned: #8a94a6;
-  --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --bg: #f4f4f2; --dot: #d6d6d2; --surface: #ffffff; --surface-2: #f9f9f8; --ink: #1d1d1f; --muted: #6b6b6b; --line: #e6e6e3;
+  --accent: #2b3cf5; --accent-ink: #ffffff; --ok: #14995a; --warn: #d99100; --bad: #e0464d; --edge: #c4c4bf;
+  --k-page: #3654d6; --k-section: #0f8a8c; --k-action: #c45f0c; --k-permission: #d23b6e; --k-table: #4a7a1c; --k-event: #6d45e3; --k-effect: #1b78d0;
+  --k-area: #1d1d1f; --shadow: 0 1px 2px rgba(20,20,30,.06), 0 4px 14px rgba(20,20,30,.06);
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #0d141d; --sheet: #151f2b; --ink: #e4e9f1; --muted: #98a3b4; --line: #283445; --grid: rgba(130, 165, 230, 0.07);
-  --accent: #82a0ff; --focus: #82a0ff;
-  --t-page: #7f9cff; --t-section: #3fc2c4; --t-action: #f0a24a; --t-permission: #ff7b8d; --t-table: #9ccc65;
-  --t-event: #b693ff; --t-effect: #5cb8f0; --ok: #5cc98a; --warn: #e3b049; --bad: #ff7b8d; --planned: #7d889a; color-scheme: dark; } }
+  --bg: #141414; --dot: #2a2a2a; --surface: #1c1c1c; --surface-2: #232323; --ink: #ececec; --muted: #9a9a9a; --line: #2d2d2d;
+  --accent: #6e7bff; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #474747;
+  --k-page: #8098ff; --k-section: #3fc6c8; --k-action: #f3a24f; --k-permission: #ff7aa2; --k-table: #9fd068; --k-event: #ab8cff; --k-effect: #5db6f2;
+  --k-area: #ececec; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --paper: #0d141d; --sheet: #151f2b; --ink: #e4e9f1; --muted: #98a3b4; --line: #283445; --grid: rgba(130, 165, 230, 0.07);
-  --accent: #82a0ff; --focus: #82a0ff;
-  --t-page: #7f9cff; --t-section: #3fc2c4; --t-action: #f0a24a; --t-permission: #ff7b8d; --t-table: #9ccc65;
-  --t-event: #b693ff; --t-effect: #5cb8f0; --ok: #5cc98a; --warn: #e3b049; --bad: #ff7b8d; --planned: #7d889a; color-scheme: dark; }
+  --bg: #141414; --dot: #2a2a2a; --surface: #1c1c1c; --surface-2: #232323; --ink: #ececec; --muted: #9a9a9a; --line: #2d2d2d;
+  --accent: #6e7bff; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #474747;
+  --k-page: #8098ff; --k-section: #3fc6c8; --k-action: #f3a24f; --k-permission: #ff7aa2; --k-table: #9fd068; --k-event: #ab8cff; --k-effect: #5db6f2;
+  --k-area: #ececec; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--font-body);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
-.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(24px, 4vw, 34px); font-stretch: 112%; font-weight: 700; letter-spacing: -0.01em; }
-.eyebrow { font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
-.lede { color: var(--muted); max-width: 68ch; margin: 6px 0 0; }
-header.top { display: grid; gap: 14px; margin-bottom: 18px; }
-.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-variant-numeric: tabular-nums; }
-.stat b { font: 600 20px/1 var(--font-display); display: block; }
-.stat span { color: var(--muted); font-size: 12px; }
-.progress { display: grid; gap: 6px; max-width: 560px; }
-.bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--line); }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); overflow: hidden; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, .node:focus-visible, .tree-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; padding-top: env(safe-area-inset-top, 0px); }
+.topbar { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
+.site { display: grid; line-height: 1.15; min-width: 0; margin-right: 6px; }
+.site b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
+.site span { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
+.seg { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+.spacer { flex: 1; }
+.search { width: 220px; max-width: 30vw; min-width: 0; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 14px; color: var(--ink); font: inherit; }
+select.area { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 12px; color: var(--ink); font: inherit; }
+.iconbtn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; flex: none; }
+.iconbtn[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+.iconbtn svg { width: 18px; height: 18px; }
+.overall { display: grid; gap: 4px; min-width: 120px; font-size: 12px; color: var(--muted); }
+.bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; display: flex; }
 .bar i { display: block; height: 100%; }
-.keys { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-  padding: 10px 0; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-.tabs, .chips { display: flex; gap: 4px; overflow-x: auto; max-width: 100%; }
-.tab, .chip { font: 500 13px/1 var(--font-body); border: 1px solid var(--line); background: var(--sheet); color: var(--ink);
-  padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-.tab[aria-selected="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
-.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--sheet)); }
-.search { flex: 1 1 180px; min-width: 0; font: 14px var(--font-body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
-button:focus-visible, input:focus-visible, .node:focus-visible, .card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
-.area h2 { font-size: 15px; font-stretch: 110%; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.area h2 small { font: 400 12px var(--font-mono); color: var(--muted); }
-.tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.tree .tree { margin: 8px 0 0 14px; padding-left: 12px; border-left: 1.5px dashed var(--line); }
-.card { display: grid; gap: 4px; width: 100%; text-align: left; background: var(--sheet); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; }
-.card:hover { border-color: var(--t-page); }
-.card.is-selected { border-color: var(--t-page); box-shadow: 0 0 0 2px color-mix(in srgb, var(--t-page) 30%, transparent); }
-.card.planned { border-style: dashed; }
-.card .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; min-width: 0; }
-.card strong { font: 600 14px var(--font-display); }
-.route { font: 12px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
-.card p { margin: 0; color: var(--muted); font-size: 13px; }
-.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
-.pill { font: 500 11px/1 var(--font-mono); padding: 4px 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
-.s-planned { color: var(--planned); } .s-building { color: var(--warn); } .s-built { color: var(--accent); } .s-tested { color: var(--ok); }
-.lock { color: var(--t-permission); }
-.graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); max-height: 78vh; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-.hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-svg text { font-family: var(--font-body); }
-.colhead { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; fill: var(--muted); }
+.work { position: relative; display: grid; grid-template-columns: 280px 1fr 340px; min-height: 0; }
+.app.no-left .work { grid-template-columns: 0 1fr 340px; }
+.app.no-right .work { grid-template-columns: 280px 1fr 0; }
+.app.no-left.no-right .work { grid-template-columns: 0 1fr 0; }
+.panel { background: var(--surface); min-height: 0; overflow: auto; }
+.panel.left { border-right: 1px solid var(--line); padding: 12px 8px 24px 10px; }
+.panel.right { border-left: 1px solid var(--line); padding: 16px 18px 28px; }
+.app.no-left .panel.left, .app.no-right .panel.right { visibility: hidden; padding: 0; border: 0; }
+.panel h3 { margin: 4px 6px 10px; font-size: 11px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.canvas { position: absolute; inset: 0; cursor: grab; touch-action: none;
+  background-color: var(--bg); background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 22px 22px; }
+.canvas.grabbing { cursor: grabbing; }
+.canvas svg { width: 100%; height: 100%; display: block; }
+.scroll { position: absolute; inset: 0; overflow: auto; padding: 24px clamp(16px, 4vw, 48px) 48px; }
+.zoombar { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.zoombar button { border: 0; background: transparent; min-width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+.zoombar button:hover { background: var(--surface-2); }
+.zoombar .pct { font: 12px var(--mono); color: var(--muted); min-width: 46px; text-align: center; }
+.hintbar { position: absolute; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+/* outline tree */
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree .tree { padding-left: 14px; }
+.tree-row { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 6px; width: 100%; border: 0; background: transparent; text-align: left;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.tree-row:hover { background: var(--surface-2); }
+.tree-row.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.tree-row .tw { width: 16px; height: 16px; display: grid; place-items: center; color: var(--muted); font-size: 10px; border: 0; background: transparent; cursor: pointer; padding: 0; }
+.tree-row .nm { min-width: 0; display: grid; }
+.tree-row .nm b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-row .nm .mini { height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.tree-row .nm .mini i { display: block; height: 100%; background: var(--ok); }
+.tree-row .ct { font: 11px var(--mono); color: var(--muted); }
+.tree-row.area .nm b { font-weight: 700; }
+/* SVG nodes */
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.edge.hot { stroke: var(--accent); stroke-width: 2.2; }
 .node { cursor: pointer; }
-.node rect.box { fill: var(--sheet); stroke-width: 1.5; }
-.node text { font-size: 12px; fill: var(--ink); }
-.node.planned rect.box { stroke-dasharray: 4 3; }
-.node.problem rect.box { stroke: var(--bad) !important; stroke-width: 2.5; }
-.edge { fill: none; stroke-width: 1.2; opacity: 0.32; }
-.dim { opacity: 0.12 !important; }
-.edge.hot { opacity: 0.95; stroke-width: 2; }
-.phases { display: grid; gap: 12px; }
-.phase { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
-.phase header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
-.phase h3 { font-size: 16px; font-stretch: 108%; }
-.phase .bar { max-width: 320px; flex: 1 1 160px; }
-.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; }
-.group h4 { margin: 0 0 6px; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
-.items { display: flex; flex-wrap: wrap; gap: 6px; }
-.item { font: 13px var(--font-body); border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 7px; padding: 4px 8px; cursor: pointer; }
-.item.tested { border-color: var(--ok); } .item.built { border-color: var(--accent); } .item.building { border-color: var(--warn); } .item.planned { border-style: dashed; color: var(--muted); }
-aside.detail { position: fixed; z-index: 20; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(10, 20, 40, 0.22);
-  right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  width: min(380px, calc(100vw - 32px)); border-radius: 14px; padding: 18px; overflow: auto; display: grid; gap: 12px; align-content: start; }
-@media (max-width: 720px) {
-  aside.detail { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62vh; border-radius: 14px 14px 0 0;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
-}
-.detail .close { justify-self: end; margin-bottom: -30px; }
-.detail h2 { font-size: 20px; font-stretch: 108%; padding-right: 60px; }
-.detail .type { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
-.story { display: grid; gap: 8px; }
+.node .p { fill: color-mix(in srgb, var(--c) 9%, var(--surface)); stroke: color-mix(in srgb, var(--c) 40%, var(--line)); stroke-width: 1.2; }
+.node.root .p { fill: var(--ink); stroke: var(--ink); }
+.node.root text { fill: var(--surface); font-weight: 700; }
+.node.area .p { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+.node.area text { font-weight: 700; }
+.node.planned .p { stroke-dasharray: 4 3; }
+.node.problem .p { stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: none; }
+.node.sel .p { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: none; }
+.node text { font: 13px var(--font); fill: var(--ink); }
+.node .ct { font: 11px var(--mono); fill: var(--muted); }
+.node .dot { fill: var(--c); }
+.node .ring-t { fill: none; stroke: var(--line); stroke-width: 3; }
+.node .ring { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; }
+.node .tog { fill: var(--surface); stroke: var(--edge); }
+.node .togt { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
+.node .lock { fill: var(--k-permission); }
+.dim { opacity: .18; }
+.colhead { font: 11px var(--mono); fill: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+/* details */
+.kind { display: inline-flex; align-items: center; gap: 6px; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.kind i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
+.right h2 { margin: 8px 0 6px; font-size: 20px; line-height: 1.2; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.chip { font-size: 12px; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip.s-planned { border-style: dashed; } .chip.s-building { color: var(--warn); border-color: currentColor; } .chip.s-built { color: var(--accent); border-color: currentColor; } .chip.s-tested { color: var(--ok); border-color: currentColor; }
+.chip.mono { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.story { display: grid; gap: 12px; margin-top: 8px; }
 .story p { margin: 0; }
-.story .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); display: block; }
-.ref { font: inherit; border: 0; padding: 0 1px; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.warnbox { border: 1px solid var(--bad); color: var(--bad); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
-.btn { font: 500 13px var(--font-body); border: 1px solid var(--line); background: var(--sheet); color: var(--ink); padding: 8px 12px; border-radius: 8px; cursor: pointer; }
-.brand { display: grid; gap: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; max-width: 820px; }
-.brand-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.brand-row .eyebrow { min-width: 44px; }
-.swatch { display: flex; gap: 8px; align-items: center; font: 12px var(--font-mono); color: var(--muted); }
-.swatch i { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); display: block; }
-.brand-fonts { font-size: 13px; color: var(--muted); }
-.brand-fonts b { color: var(--ink); font-weight: 600; }
-.ratio-bad { color: var(--bad); font-weight: 600; }
-footer.note { margin-top: 28px; color: var(--muted); font-size: 12px; }
-@media (prefers-reduced-motion: no-preference) { .card, .tab, .chip, .edge, .node { transition: opacity .15s, border-color .15s, background-color .15s; } }
+.story .k { display: block; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 2px; }
+.ref { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 2px 9px; margin: 2px 4px 2px 0; cursor: pointer; font-size: 13px; }
+.ref:hover { border-color: var(--accent); color: var(--accent); }
+.warn { border: 1px solid var(--bad); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.legend { display: grid; gap: 8px; font-size: 13px; margin: 12px 0; }
+.legend span { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.legend i { width: 18px; height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--c) 12%, var(--surface)); border: 1.2px solid color-mix(in srgb, var(--c) 45%, var(--line)); }
+.muted { color: var(--muted); }
+/* plan + security pages */
+.page { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 10px; }
+.card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; }
+.card h3 { margin: 0; font-size: 16px; }
+.items { display: flex; flex-wrap: wrap; gap: 6px; }
+.item { font-size: 13px; border-radius: 999px; padding: 4px 11px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+.item.planned { border-style: dashed; }
+.checks { display: grid; gap: 2px; }
+.check { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: start; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: 0; }
+.check .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.ic.pass { background: var(--ok); } .ic.fail { background: var(--bad); } .ic.todo { background: var(--muted); } .ic.acc { background: var(--warn); }
+.check small { color: var(--muted); display: block; }
+.score { display: flex; align-items: center; gap: 16px; }
+.score svg { width: 74px; height: 74px; flex: none; }
+.cert { border: 1.5px solid var(--ok); border-radius: 16px; padding: 16px 18px; display: grid; gap: 6px; }
+.cert.none { border: 1.5px dashed var(--line); }
+.mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .work, .app.no-left .work, .app.no-right .work, .app.no-left.no-right .work { grid-template-columns: 1fr; }
+  .panel.left, .panel.right { position: absolute; top: 0; bottom: 0; z-index: 5; width: min(340px, 88vw); box-shadow: var(--shadow); }
+  .panel.left { left: 0; } .panel.right { right: 0; }
+  .site span, .overall { display: none; }
+  .search { width: 120px; }
+  .hintbar { display: none; }
+}
+@media (max-width: 600px) { .seg button { padding: 6px 9px; } select.area { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .tree-row, .seg button, .ref, .item { transition: background-color .15s, border-color .15s, color .15s; } }
 `;
 
 // Runs in the browser. Embedded via Function.prototype.toString, so it must be self-contained.
 function clientApp(BP) {
-  const PH = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Products and orders", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
-  const TY = { page: [0, "Page", "Pages"], section: [1, "Section", "On the page"], action: [2, "Action", "What people do"], permission: [3, "Permission", "Who's allowed"],
-    table: [4, "Data table", "Data"], event: [5, "Event", "Then"], email: [6, "Email", "What happens next"], job: [6, "Background job", "What happens next"], service: [6, "Outside service", "What happens next"] };
-  const COLOR = { page: "var(--t-page)", section: "var(--t-section)", action: "var(--t-action)", permission: "var(--t-permission)", table: "var(--t-table)", event: "var(--t-event)", email: "var(--t-effect)", job: "var(--t-effect)", service: "var(--t-effect)" };
+  const PH = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Core features", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
+  const KIND = { page: ["Page", "var(--k-page)"], section: ["Section", "var(--k-section)"], action: ["Action", "var(--k-action)"], permission: ["Permission", "var(--k-permission)"],
+    table: ["Data table", "var(--k-table)"], event: ["Event", "var(--k-event)"], email: ["Email", "var(--k-effect)"], job: ["Background job", "var(--k-effect)"], service: ["Outside service", "var(--k-effect)"],
+    area: ["Area", "var(--k-area)"], root: ["Site", "var(--k-area)"], group: ["Group", "var(--k-area)"] };
+  const LAYER = { page: 0, section: 1, action: 2, permission: 3, table: 4, event: 5, email: 6, job: 6, service: 6 };
   const ACCESS = { public: "Anyone", user: "Signed-in customers", staff: "Staff with permission", system: "The system (no person)" };
-  const AREA_NAME = { storefront: "Storefront", account: "Customer account", admin: "Admin panel", system: "Behind the scenes" };
-  const $ = (s, el = document) => el.querySelector(s);
+  const AREA = { storefront: "Storefront", account: "Customer account", admin: "Admin panel", system: "Data and automations" };
+  const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const byId = new Map(BP.nodes.map((n) => [n.id, n]));
   const out = new Map(), inn = new Map();
@@ -563,285 +598,356 @@ function clientApp(BP) {
   const outs = (id, t) => out.get(id).filter((l) => l.type === t).map((l) => byId.get(l.to));
   const ins = (id, t) => inn.get(id).filter((l) => l.type === t).map((l) => byId.get(l.from));
   const problems = new Set(BP.problems || []);
-  const state = { area: "all", q: "", selected: null, view: "sitemap" };
+  const done = (n) => n.status === "built" || n.status === "tested";
+  const store = { get(k, d) { try { const v = localStorage.getItem("nomsmin:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("nomsmin:" + k, JSON.stringify(v)); } catch {} } };
+  const narrow = () => window.matchMedia("(max-width: 900px)").matches;
+  const state = { view: "map", area: "all", q: "", sel: null, collapsed: new Set(store.get("collapsed", [])), cams: {}, fitted: {}, touched: {},
+    left: store.get("left", null) ?? !narrow(), right: store.get("right", null) ?? !narrow() };
+  const firstVisit = store.get("collapsed", null) === null;
 
-  // ----- header -----
-  const count = (t) => BP.nodes.filter((n) => n.type === t).length;
-  const st = { tested: 0, built: 0, building: 0, planned: 0 };
-  BP.nodes.forEach((n) => { st[n.status] = (st[n.status] || 0) + 1; });
+  // ---------- header ----------
+  const counts = { tested: 0, built: 0, building: 0, planned: 0 };
+  BP.nodes.forEach((n) => { counts[n.status] = (counts[n.status] || 0) + 1; });
+  const SC = { tested: "var(--ok)", built: "var(--accent)", building: "var(--warn)", planned: "var(--line)" };
   const total = BP.nodes.length || 1;
-  const SC = { tested: "var(--ok)", built: "var(--accent)", building: "var(--warn)", planned: "var(--planned)" };
-  $("#stats").innerHTML = [["page", "pages"], ["action", "actions"], ["permission", "permissions"], ["table", "data tables"], ["event", "events"]]
-    .map(([t, w]) => `<div class="stat"><b>${count(t)}</b><span>${w}</span></div>`).join("");
-  $("#bar").innerHTML = ["tested", "built", "building", "planned"].map((s) => `<i style="width:${(st[s] / total) * 100}%;background:${SC[s]}" title="${s}: ${st[s]}"></i>`).join("");
-  $("#keys").innerHTML = ["tested", "built", "building", "planned"].map((s) => `<span><i class="dot" style="background:${SC[s]}"></i>${st[s]} ${s}</span>`).join("");
-  $("#legend").innerHTML = Object.entries({ page: "Page", section: "Section", action: "Action", permission: "Permission", table: "Data", event: "Event", email: "Email / job / service" })
-    .map(([t, w]) => `<span><i class="dot" style="background:${COLOR[t]}"></i>${w}</span>`).join("") + `<span>Dashed = planned</span><span style="color:var(--bad)">Red = staff action with no permission</span>`;
+  $("#overall").innerHTML = `<div class="bar">${["tested", "built", "building", "planned"].map((s) => `<i style="width:${(counts[s] / total) * 100}%;background:${SC[s]}"></i>`).join("")}</div><span>${Math.round(((counts.tested + counts.built) / total) * 100)}% built · ${counts.tested} tested</span>`;
 
-  const matches = (n) => !state.q || (n.label + " " + (n.route || "") + " " + n.id + " " + (n.about || "")).toLowerCase().includes(state.q);
-  const inArea = (n) => state.area === "all" || n.area === state.area;
-  const pill = (s) => `<span class="pill s-${s}">${s}</span>`;
-  const ref = (n) => n ? `<button class="ref" data-id="${esc(n.id)}">${esc(n.label)}</button>` : "";
-  const list = (arr) => arr.filter(Boolean).map(ref).join(", ");
-
-  // ----- site map -----
-  function renderSitemap() {
+  // ---------- tree (shared by outline and mind map) ----------
+  function matches(n) { return !state.q || (n.label + " " + (n.route || "") + " " + n.id + " " + (n.about || "")).toLowerCase().includes(state.q); }
+  function buildTree() {
     const pages = BP.nodes.filter((n) => n.type === "page");
     const kids = new Map();
-    pages.forEach((p) => { const k = p.parent && byId.has(p.parent) ? p.parent : "_root_" + p.area; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(p); });
-    kids.forEach((arr) => arr.sort((a, b) => (a.route || "").localeCompare(b.route || "")));
-    const card = (p) => {
-      const sec = outs(p.id, "shows").length, act = outs(p.id, "calls").length + outs(p.id, "shows").reduce((a, s) => a + outs(s.id, "calls").length, 0);
-      const perms = outs(p.id, "requires").map((x) => x.label);
-      const anyMatch = (x) => matches(x) || (kids.get(x.id) || []).some(anyMatch);
-      const children = (kids.get(p.id) || []).map(card).join("");
-      return `<li${anyMatch(p) ? "" : " hidden"}><button class="card ${p.status}${state.selected === p.id ? " is-selected" : ""}" data-id="${esc(p.id)}">
-        <span class="row"><strong>${esc(p.label)}</strong>${pill(p.status)}</span>
-        <span class="route">${esc(p.route || "")}</span>
-        ${p.about ? `<p>${esc(p.about)}</p>` : ""}
-        <span class="meta"><span>${sec} section${sec === 1 ? "" : "s"} · ${act} action${act === 1 ? "" : "s"}</span>${perms.length ? `<span class="lock">🔒 ${esc(perms.join(", "))}</span>` : ""}${p.phase !== undefined ? `<span>phase ${p.phase}</span>` : ""}</span>
-      </button>${children ? `<ul class="tree">${children}</ul>` : ""}</li>`;
+    pages.forEach((p) => { const k = p.parent && byId.has(p.parent) ? p.parent : "__area_" + p.area; if (!kids.has(k)) kids.set(k, []); kids.get(k).push(p); });
+    kids.forEach((a) => a.sort((x, y) => (x.route || "").localeCompare(y.route || "")));
+    const seen = new Set();
+    const leaf = (n) => ({ id: n.id, n, kind: n.type, label: n.label, children: [] });
+    function pageNode(p) {
+      const node = leaf(p);
+      outs(p.id, "shows").forEach((s) => { const sn = leaf(s); outs(s.id, "calls").forEach((a) => { if (!seen.has(sn.id + a.id)) { seen.add(sn.id + a.id); sn.children.push(leaf(a)); } }); node.children.push(sn); });
+      outs(p.id, "calls").forEach((a) => node.children.push(leaf(a)));
+      (kids.get(p.id) || []).forEach((c) => node.children.push(pageNode(c)));
+      return node;
+    }
+    const areas = ["storefront", "account", "admin"].filter((a) => pages.some((p) => p.area === a)).map((a) => ({ id: "__area_" + a, kind: "area", label: AREA[a], area: a, children: (kids.get("__area_" + a) || []).map(pageNode) }));
+    const tables = BP.nodes.filter((n) => n.type === "table").map(leaf);
+    const events = BP.nodes.filter((n) => n.type === "event").map((e) => { const en = leaf(e); outs(e.id, "triggers").forEach((t) => en.children.push(leaf(t))); return en; });
+    const sys = { id: "__area_system", kind: "area", label: AREA.system, area: "system", children: [
+      { id: "__grp_data", kind: "group", label: "Data", children: tables }, { id: "__grp_events", kind: "group", label: "Events and follow-ups", children: events }].filter((g) => g.children.length) };
+    const all = [...areas, ...(sys.children.length ? [sys] : [])];
+    return { id: "__root", kind: "root", label: BP.site, children: state.area === "all" ? all : all.filter((a) => a.area === state.area) };
+  }
+  // progress over real nodes in a subtree
+  function stats(t) {
+    let d = 0, n = 0;
+    (function walk(x) { if (x.n) { n++; if (done(x.n)) d++; } x.children.forEach(walk); })(t);
+    return { d, n };
+  }
+  function anyMatch(t) { return (t.n ? matches(t.n) : !state.q) || t.children.some(anyMatch); }
+
+  // first visit: fold everything below the top pages, like a mind-map app opening a big map
+  if (firstVisit) { (function fold(t, d) { if (d >= 2 && t.children.length) state.collapsed.add(t.id); t.children.forEach((c) => fold(c, d + 1)); })(buildTree(), 0); }
+
+  // ---------- outline (left panel) ----------
+  function renderOutline() {
+    const root = buildTree();
+    const row = (t, depth) => {
+      if (t.kind === "section" || t.kind === "action" || t.kind === "email" || t.kind === "job" || t.kind === "service") return "";
+      if (state.q && !anyMatch(t)) return "";
+      const s = stats(t), branch = t.children.some((c) => c.kind === "page" || c.kind === "area" || c.kind === "group" || c.kind === "table" || c.kind === "event");
+      const open = !state.collapsed.has(t.id);
+      const pct = s.n ? Math.round((s.d / s.n) * 100) : 0;
+      const kidsHtml = branch && open ? `<ul class="tree">${t.children.map((c) => row(c, depth + 1)).join("")}</ul>` : "";
+      return `<li><div class="tree-row ${t.kind}${state.sel === t.id ? " sel" : ""}" role="button" tabindex="0" data-sel="${esc(t.id)}">
+        ${branch ? `<button class="tw" data-tog="${esc(t.id)}" aria-label="${open ? "Collapse" : "Expand"}">${open ? "▾" : "▸"}</button>` : `<span class="tw">·</span>`}
+        <span class="nm"><b>${esc(t.label)}</b>${s.n ? `<span class="mini"><i style="width:${pct}%"></i></span>` : ""}</span>
+        <span class="ct">${s.n ? `${s.d}/${s.n}` : ""}</span></div>${kidsHtml}</li>`;
     };
-    const areas = ["storefront", "account", "admin"].filter((a) => pages.some((p) => p.area === a) && (state.area === "all" || state.area === a));
-    $("#view-sitemap").innerHTML = `<div class="areas">${areas.map((a) => {
-      const roots = [...(kids.get("_root_" + a) || [])];
-      pages.filter((p) => p.area === a && p.parent && byId.get(p.parent)?.area !== a).forEach((p) => roots.push(p));
-      return `<section class="area"><h2>${AREA_NAME[a]} <small>${pages.filter((p) => p.area === a).length} pages</small></h2><ul class="tree">${roots.map(card).join("")}</ul></section>`;
-    }).join("")}</div>`;
+    $("#outline").innerHTML = `<h3>Outline</h3><ul class="tree">${root.children.map((c) => row(c, 0)).join("")}</ul>`;
   }
 
-  // ----- connections graph -----
-  const W = 178, H = 34, GY = 10, GX = 70, TOP = 44, PADX = 16;
-  function graphNodes() {
-    if (state.area === "all") return BP.nodes.slice();
-    const base = new Set(BP.nodes.filter((n) => n.area === state.area).map((n) => n.id));
-    const add = new Set(base);
-    BP.links.forEach((l) => {
-      if (l.type === "links") return;
-      if (base.has(l.from) && byId.get(l.to)?.area === "system") add.add(l.to);
-      if (base.has(l.to) && byId.get(l.from)?.area === "system") add.add(l.from);
-    });
-    for (let i = 0; i < 2; i++) BP.links.forEach((l) => { if (add.has(l.from) && ["triggers", "uses"].includes(l.type)) add.add(l.to); });
-    return BP.nodes.filter((n) => add.has(n.id));
+  // ---------- canvas engine ----------
+  function cam() { return state.cams[state.view] || (state.cams[state.view] = { x: 40, y: 40, k: 1 }); }
+  function applyCam() { const c = cam(); const g = $("#cam"); if (g) g.setAttribute("transform", `translate(${c.x},${c.y}) scale(${c.k})`); const p = $("#pct"); if (p) p.textContent = Math.round(c.k * 100) + "%"; }
+  function fit(w, h) {
+    const el = $("#canvas"); if (!el) return; const vw = el.clientWidth, vh = el.clientHeight; const c = cam();
+    c.k = Math.max(0.2, Math.min(1.15, (vw - 60) / Math.max(w, 1), (vh - 60) / Math.max(h, 1)));
+    c.x = (vw - w * c.k) / 2; c.y = (vh - h * c.k) / 2; applyCam();
   }
+  function zoomBy(f, cx, cy) {
+    state.touched[state.view] = true; const el = $("#canvas"); const c = cam(); const r = el.getBoundingClientRect();
+    const mx = cx ?? r.width / 2, my = cy ?? r.height / 2; const k = Math.max(0.2, Math.min(2.5, c.k * f)); const ff = k / c.k;
+    c.x = mx - (mx - c.x) * ff; c.y = my - (my - c.y) * ff; c.k = k; applyCam();
+  }
+  function centerOn(x, y) { const el = $("#canvas"); if (!el) return; const c = cam(); c.x = el.clientWidth / 2 - x * c.k; c.y = el.clientHeight / 2 - y * c.k; applyCam(); }
+  let layoutSize = { w: 0, h: 0 }, positions = new Map();
+  function mountCanvas(inner, size) {
+    layoutSize = size;
+    $("#stage").innerHTML = `<div class="canvas" id="canvas"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blueprint map"><g id="cam">${inner}</g></svg></div>
+      <div class="hintbar">Drag to move · scroll to zoom · click to see details</div>
+      <div class="zoombar"><button data-z="out" aria-label="Zoom out">−</button><span class="pct" id="pct">100%</span><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit" aria-label="Fit to screen" title="Fit to screen">⤢</button></div>`;
+    if (!state.fitted[state.view]) { state.fitted[state.view] = true; requestAnimationFrame(() => fit(size.w, size.h)); } else applyCam();
+  }
+
+  // ---------- mind map ----------
+  const PH_ = 34, ROW = 46, GAP = 64;
+  const tw = (t) => { const L = Math.min(t.label.length, 30) * 7.6 * (t.kind === "root" || t.kind === "area" ? 1.08 : 1);
+    if (t.children.length) { const s = stats(t); const ct = s.n ? (String(s.d).length + String(s.n).length + 1) * 6.9 : 0; return Math.ceil(31 + L + 12 + ct + 34); }
+    const n = t.n; return Math.ceil(31 + L + 18 + (n && outs(n.id, "requires").length ? 14 : 0)); };
+  function renderMap() {
+    const root = buildTree();
+    let y = 0; const depthW = [];
+    (function measure(t, d) { t.w = tw(t); depthW[d] = Math.max(depthW[d] || 0, t.w); if (!state.collapsed.has(t.id)) t.children.forEach((c) => measure(c, d + 1)); })(root, 0);
+    const colX = [0]; for (let d = 1; d < depthW.length + 1; d++) colX[d] = colX[d - 1] + depthW[d - 1] + GAP;
+    (function place(t, d) { t.x = colX[d]; const open = !state.collapsed.has(t.id) && t.children.length;
+      if (open) { t.children.forEach((c) => place(c, d + 1)); t.y = (t.children[0].y + t.children[t.children.length - 1].y) / 2; } else { t.y = y; y += ROW; } })(root, 0);
+    positions = new Map();
+    const sel = state.sel; const hot = new Set();
+    let edges = "", nodes = "";
+    (function find(t, path) { if (t.id === sel) { path.forEach((p) => hot.add(p)); (function sub(x) { hot.add(x.id); if (!state.collapsed.has(x.id)) x.children.forEach(sub); })(t); } t.children.forEach((c) => find(c, [...path, t.id])); })(root, []);
+    (function draw(t) {
+      positions.set(t.id, { x: t.x + t.w / 2, y: t.y + PH_ / 2 });
+      const open = !state.collapsed.has(t.id);
+      if (open) t.children.forEach((c) => {
+        const x1 = t.x + t.w, y1 = t.y + PH_ / 2, x2 = c.x, y2 = c.y + PH_ / 2, dx = (x2 - x1) * 0.5;
+        const isHot = sel && hot.has(c.id) && hot.has(t.id);
+        edges += `<path class="edge${isHot ? " hot" : ""}${sel && !isHot ? " dim" : ""}" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+        draw(c);
+      });
+      const n = t.n, k = KIND[t.kind] || KIND.group, s = stats(t);
+      const dim = (sel && !hot.has(t.id)) || (state.q && !anyMatch(t));
+      const cls = ["node", t.kind, n ? n.status : "", n && problems.has(n.id) ? "problem" : "", sel === t.id ? "sel" : "", dim ? "dim" : ""].join(" ");
+      const label = t.label.length > 30 ? t.label.slice(0, 29) + "…" : t.label;
+      let lead = "";
+      if (t.children.length && s.n) { const r = 7, C = 2 * Math.PI * r, f = s.d / s.n; lead = `<circle class="ring-t" cx="17" cy="${PH_ / 2}" r="${r}"/><circle class="ring" cx="17" cy="${PH_ / 2}" r="${r}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 17 ${PH_ / 2})"/>`; }
+      else if (n) lead = n.status === "tested" ? `<circle class="dot" cx="17" cy="${PH_ / 2}" r="5" style="fill:var(--ok)"/>` : `<circle class="dot" cx="17" cy="${PH_ / 2}" r="4.5"${done(n) ? "" : ' style="fill:none;stroke:var(--c);stroke-width:1.6"'}/>`;
+      const guarded = n && (outs(n.id, "requires").length > 0);
+      const tail = t.children.length ? `<text class="ct" x="${t.w - 42}" y="${PH_ / 2 + 4}" text-anchor="end">${s.n ? `${s.d}/${s.n}` : ""}</text><g data-tog="${esc(t.id)}"><circle class="tog" cx="${t.w - 16}" cy="${PH_ / 2}" r="9"/><text class="togt" x="${t.w - 16}" y="${PH_ / 2 + 4}">${open ? "−" : "+"}</text></g>`
+        : (guarded ? `<rect class="lock" x="${t.w - 20}" y="${PH_ / 2 - 3}" width="8" height="7" rx="1.5"/><path d="M${t.w - 18.5},${PH_ / 2 - 3} v-2.2 a2.5,2.5 0 0 1 5,0 v2.2" fill="none" stroke="var(--k-permission)" stroke-width="1.4"/>` : "");
+      nodes += `<g class="${cls}" data-sel="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.label)}" transform="translate(${t.x},${t.y})" style="--c:${k[1]}">
+        <rect class="p" width="${t.w}" height="${PH_}" rx="${PH_ / 2}"/>${lead}<text x="31" y="${PH_ / 2 + 4.5}">${esc(label)}</text>${tail}<title>${esc(t.label)}${n && n.about ? " — " + esc(n.about) : ""}</title></g>`;
+    })(root);
+    mountCanvas(edges + nodes, { w: colX[colX.length - 1] + 40, h: y + 10 });
+  }
+
+  // ---------- flow (connections) ----------
+  const FW = 186, FH = 34, FGY = 12, FGX = 74, FTOP = 40;
   function chain(id) {
     const hot = new Set([id]), edges = new Set();
-    const walk = (start, dir) => {
-      const stack = [start];
-      while (stack.length) {
-        const cur = stack.pop();
-        const ls = dir === "down" ? out.get(cur) : inn.get(cur);
-        for (const l of ls) {
-          if (l.type === "links") continue;
-          edges.add(l);
-          const nxt = dir === "down" ? l.to : l.from;
-          if (!hot.has(nxt)) { hot.add(nxt); stack.push(nxt); }
-        }
-      }
-    };
-    walk(id, "down"); walk(id, "up");
-    return { hot, edges };
+    const walk = (start, dir) => { const st = [start]; while (st.length) { const cur = st.pop(); for (const l of (dir === "d" ? out.get(cur) : inn.get(cur))) { if (l.type === "links") continue; edges.add(l); const nx = dir === "d" ? l.to : l.from; if (!hot.has(nx)) { hot.add(nx); st.push(nx); } } } };
+    walk(id, "d"); walk(id, "u"); return { hot, edges };
   }
-  function renderGraph() {
-    const nodes = graphNodes();
-    const set = new Set(nodes.map((n) => n.id));
-    const cols = [[], [], [], [], [], [], []];
-    const areaRank = { storefront: 0, account: 1, admin: 2, system: 3 };
-    nodes.sort((a, b) => (areaRank[a.area] - areaRank[b.area]) || ((a.phase ?? 9) - (b.phase ?? 9)) || a.label.localeCompare(b.label))
-      .forEach((n) => cols[TY[n.type][0]].push(n));
+  function renderFlow() {
+    let nodesList = BP.nodes.slice();
+    if (state.area !== "all") { const base = new Set(BP.nodes.filter((n) => n.area === state.area).map((n) => n.id)); const add = new Set(base);
+      BP.links.forEach((l) => { if (l.type === "links") return; if (base.has(l.from) && byId.get(l.to)?.area === "system") add.add(l.to); if (base.has(l.to) && byId.get(l.from)?.area === "system") add.add(l.from); });
+      for (let i = 0; i < 2; i++) BP.links.forEach((l) => { if (add.has(l.from) && ["triggers", "uses"].includes(l.type)) add.add(l.to); });
+      nodesList = BP.nodes.filter((n) => add.has(n.id)); }
+    const set = new Set(nodesList.map((n) => n.id)); const cols = [[], [], [], [], [], [], []];
+    const rank = { storefront: 0, account: 1, admin: 2, system: 3 };
+    nodesList.sort((a, b) => (rank[a.area] - rank[b.area]) || ((a.phase ?? 9) - (b.phase ?? 9)) || a.label.localeCompare(b.label)).forEach((n) => cols[LAYER[n.type]].push(n));
     const links = BP.links.filter((l) => l.type !== "links" && set.has(l.from) && set.has(l.to));
-    const pos = new Map();
-    const place = () => cols.forEach((c, ci) => c.forEach((n, i) => pos.set(n.id, { x: PADX + ci * (W + GX), y: TOP + i * (H + GY), c: ci, i })));
+    const pos = new Map(); const place = () => cols.forEach((c, ci) => c.forEach((n, i) => pos.set(n.id, { x: ci * (FW + FGX), y: FTOP + i * (FH + FGY), c: ci, i })));
     place();
-    for (let sweep = 0; sweep < 6; sweep++) {
-      const order = sweep % 2 === 0 ? [1, 2, 3, 4, 5, 6] : [5, 4, 3, 2, 1, 0];
-      for (const ci of order) {
-        const bary = (n) => {
-          const nb = links.filter((l) => l.from === n.id || l.to === n.id).map((l) => pos.get(l.from === n.id ? l.to : l.from)).filter((p) => p && p.c !== ci);
-          return nb.length ? nb.reduce((a, p) => a + p.i, 0) / nb.length : pos.get(n.id).i;
-        };
-        cols[ci].sort((a, b) => bary(a) - bary(b));
-        place();
-      }
-    }
+    for (let s = 0; s < 6; s++) for (const ci of (s % 2 ? [5, 4, 3, 2, 1, 0] : [1, 2, 3, 4, 5, 6])) {
+      const bary = (n) => { const nb = links.filter((l) => l.from === n.id || l.to === n.id).map((l) => pos.get(l.from === n.id ? l.to : l.from)).filter((p) => p && p.c !== ci); return nb.length ? nb.reduce((a, p) => a + p.i, 0) / nb.length : pos.get(n.id).i; };
+      cols[ci].sort((a, b) => bary(a) - bary(b)); place(); }
     const maxRows = Math.max(...cols.map((c) => c.length), 1);
-    const width = PADX * 2 + 7 * W + 6 * GX, height = TOP + maxRows * (H + GY) + 16;
-    const sel = state.selected && set.has(state.selected) ? chain(state.selected) : null;
+    const sel = state.sel && set.has(state.sel) ? chain(state.sel) : null;
     const heads = ["Pages", "On the page", "What people do", "Who's allowed", "Data", "Then", "What happens next"];
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="How the site connects">`;
-    svg += heads.map((h, i) => `<text class="colhead" x="${PADX + i * (W + GX)}" y="24">${h}</text>`).join("");
-    for (const l of links) {
-      const a = pos.get(l.from), b = pos.get(l.to);
-      const color = COLOR[byId.get(l.from).type];
-      let d;
-      if (b.c > a.c) { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, dx = (x2 - x1) / 2; d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`; }
-      else { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x + W, y2 = b.y + H / 2; d = `M${x1},${y1} C${x1 + 70},${y1} ${x2 + 70},${y2} ${x2},${y2}`; }
-      const cls = sel ? (sel.edges.has(l) ? "edge hot" : "edge dim") : "edge";
-      svg += `<path class="${cls}" d="${d}" stroke="${color}"${b.c <= a.c ? ' stroke-dasharray="5 4"' : ""}><title>${esc(byId.get(l.from).label)} ${l.type} ${esc(byId.get(l.to).label)}</title></path>`;
-    }
-    for (const n of nodes) {
-      const p = pos.get(n.id);
+    let g = heads.map((h, i) => `<text class="colhead" x="${i * (FW + FGX) + 4}" y="20">${h}</text>`).join("");
+    positions = new Map();
+    for (const l of links) { const a = pos.get(l.from), b = pos.get(l.to); let d;
+      if (b.c > a.c) { const x1 = a.x + FW, y1 = a.y + FH / 2, x2 = b.x, y2 = b.y + FH / 2, dx = (x2 - x1) / 2; d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`; }
+      else { const x1 = a.x + FW, y1 = a.y + FH / 2, x2 = b.x + FW, y2 = b.y + FH / 2; d = `M${x1},${y1} C${x1 + 70},${y1} ${x2 + 70},${y2} ${x2},${y2}`; }
+      g += `<path class="edge${sel ? (sel.edges.has(l) ? " hot" : " dim") : ""}" d="${d}"${b.c <= a.c ? ' stroke-dasharray="5 4"' : ""}/>`; }
+    for (const n of nodesList) { const p = pos.get(n.id); positions.set(n.id, { x: p.x + FW / 2, y: p.y + FH / 2 }); const k = KIND[n.type];
       const dim = (sel && !sel.hot.has(n.id)) || (state.q && !matches(n));
       const label = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
-      const mark = n.status === "tested" ? "✓" : n.status === "built" ? "●" : n.status === "building" ? "◐" : "";
-      svg += `<g class="node ${n.status}${problems.has(n.id) ? " problem" : ""}${dim ? " dim" : ""}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}" transform="translate(${p.x},${p.y})">
-        <rect class="box" width="${W}" height="${H}" rx="7" stroke="${COLOR[n.type]}" ${state.selected === n.id ? 'style="stroke-width:3"' : ""}></rect>
-        <circle cx="12" cy="${H / 2}" r="4" fill="${COLOR[n.type]}"></circle>
-        <text x="22" y="${H / 2 + 4}">${esc(label)}</text>
-        ${mark ? `<text x="${W - 14}" y="${H / 2 + 4}" text-anchor="middle" style="fill:${n.status === "tested" ? "var(--ok)" : n.status === "building" ? "var(--warn)" : "var(--accent)"}">${mark}</text>` : ""}
-        <title>${esc(n.label)}${n.about ? " — " + esc(n.about) : ""}</title></g>`;
-    }
-    svg += "</svg>";
-    $("#graph").innerHTML = svg;
+      g += `<g class="node ${n.status}${problems.has(n.id) ? " problem" : ""}${state.sel === n.id ? " sel" : ""}${dim ? " dim" : ""}" data-sel="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}" transform="translate(${p.x},${p.y})" style="--c:${k[1]}">
+        <rect class="p" width="${FW}" height="${FH}" rx="${FH / 2}"/><circle class="dot" cx="16" cy="${FH / 2}" r="4.5"${done(n) ? "" : ' style="fill:none;stroke:var(--c);stroke-width:1.6"'}/><text x="29" y="${FH / 2 + 4.5}">${esc(label)}</text><title>${esc(n.label)}</title></g>`; }
+    mountCanvas(g, { w: 7 * FW + 6 * FGX, h: FTOP + maxRows * (FH + FGY) });
   }
 
-  // ----- build plan -----
+  // ---------- build plan ----------
   function renderPlan() {
     let html = "";
     for (let ph = 0; ph <= 9; ph++) {
-      const items = BP.nodes.filter((n) => n.phase === ph && inArea(n) && matches(n));
-      if (!items.length) continue;
-      const c = { tested: 0, built: 0, building: 0, planned: 0 };
-      items.forEach((n) => c[n.status]++);
-      const groups = Object.keys(TY).map((t) => [t, items.filter((n) => n.type === t)]).filter(([, a]) => a.length);
-      html += `<article class="phase"><header><h3>Phase ${ph} · ${PH[ph]}</h3>
-        <div class="bar">${["tested", "built", "building", "planned"].map((s) => `<i style="width:${(c[s] / items.length) * 100}%;background:${SC[s]}"></i>`).join("")}</div>
-        <span class="keys">${c.tested + c.built}/${items.length} done${c.building ? ` · ${c.building} building` : ""}</span></header>
-        <div class="groups">${groups.map(([t, a]) => `<div class="group"><h4>${TY[t][1]}s</h4><div class="items">${a.map((n) => `<button class="item ${n.status}" data-id="${esc(n.id)}">${esc(n.label)}</button>`).join("")}</div></div>`).join("")}</div></article>`;
+      const items = BP.nodes.filter((n) => n.phase === ph && (state.area === "all" || n.area === state.area) && matches(n)); if (!items.length) continue;
+      const d = items.filter(done).length, pct = Math.round((d / items.length) * 100);
+      const groups = Object.keys(LAYER).map((t) => [t, items.filter((n) => n.type === t)]).filter(([, a]) => a.length);
+      html += `<article class="card"><header><h3>Phase ${ph} · ${PH[ph]}</h3><span class="muted">${d}/${items.length} done · ${pct}%</span></header>
+        <div class="bar"><i style="width:${pct}%;background:var(--ok)"></i></div>
+        ${groups.map(([t, a]) => `<div><div class="kind" style="--c:${KIND[t][1]}"><i></i>${KIND[t][0]}s</div><div class="items" style="margin-top:6px">${a.map((n) => `<button class="item ${n.status}" style="--c:${KIND[t][1]}" data-sel="${esc(n.id)}">${esc(n.label)}</button>`).join("")}</div></div>`).join("")}</article>`;
     }
-    $("#view-plan").innerHTML = `<div class="phases">${html || "<p class='hint'>Nothing matches.</p>"}</div>`;
+    $("#stage").innerHTML = `<div class="scroll"><div class="page">${html || '<p class="muted">Nothing matches.</p>'}</div></div>`;
   }
 
-  // ----- story panel -----
+  // ---------- security ----------
+  function securityChecks() {
+    const staffA = BP.nodes.filter((n) => n.type === "action" && n.access === "staff");
+    const staffP = BP.nodes.filter((n) => n.type === "page" && n.access === "staff");
+    const guardedUp = (p) => { let c = p; while (c) { if (outs(c.id, "requires").length) return true; c = byId.get(c.parent); } return false; };
+    const sys = BP.nodes.filter((n) => n.type === "action" && n.access === "system");
+    const res = BP.security; const fails = res ? res.checks.filter((c) => c.status === "fail") : [];
+    const bad = fails.filter((c) => ["critical", "high"].includes(c.severity));
+    const req = BP.required || [];
+    const ran = res ? new Set(res.checks.filter((c) => c.status !== "todo").map((c) => c.id)) : new Set();
+    const missing = req.filter((id) => !ran.has(id));
+    return [
+      { t: "Every staff action checks a permission on the server", ok: staffA.every((n) => outs(n.id, "requires").length), d: `${staffA.filter((n) => outs(n.id, "requires").length).length}/${staffA.length} actions` },
+      { t: "Every staff page is guarded", ok: staffP.every(guardedUp), d: `${staffP.filter(guardedUp).length}/${staffP.length} pages` },
+      { t: "Every webhook and system endpoint verifies its requests", ok: sys.every((n) => n.verify), d: `${sys.filter((n) => n.verify).length}/${sys.length} endpoints` },
+      { t: "Attack and API tests have been run", ok: !!res, d: res ? `${res.checks.length} tests on ${String(res.ran_at || "").slice(0, 10)}` : "Run the attack suite in Phase 8" },
+      { t: "Every required test from the blueprint was run", ok: !!res && !missing.length, d: res ? (missing.length ? `${missing.length} not run yet` : `all ${req.length} run`) : `${req.length} required` },
+      { t: "No failing high or critical tests", ok: !!res && !bad.length, d: res ? (bad.length ? `${bad.length} failing` : "none failing") : "—" },
+      { t: "Security certificate issued", ok: !!BP.certificate && !BP.certificate.expired, d: BP.certificate ? (BP.certificate.expired ? "expired, re-run certify" : `valid until ${BP.certificate.valid_until.slice(0, 10)}`) : "not yet" },
+    ];
+  }
+  function renderSecurity() {
+    const checks = securityChecks(); const ok = checks.filter((c) => c.ok).length; const pct = Math.round((ok / checks.length) * 100);
+    const r = 30, C = 2 * Math.PI * r;
+    const res = BP.security, cert = BP.certificate;
+    const rows = res ? res.checks.slice().sort((a, b) => ({ fail: 0, todo: 1, accepted: 2, pass: 3 }[a.status] - { fail: 0, todo: 1, accepted: 2, pass: 3 }[b.status])).map((c) =>
+      `<div class="check"><span class="ic ${c.status === "pass" ? "pass" : c.status === "fail" ? "fail" : c.status === "accepted" ? "acc" : "todo"}">${c.status === "pass" ? "✓" : c.status === "fail" ? "!" : c.status === "accepted" ? "~" : "·"}</span>
+       <span>${esc(c.title || c.id)}<small>${esc(c.category || "")}${c.evidence ? " · " + esc(c.evidence) : ""}</small></span><span class="chip">${esc(c.severity || "")}</span></div>`).join("") : "";
+    $("#stage").innerHTML = `<div class="scroll"><div class="page">
+      <article class="card"><div class="score"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="37" cy="37" r="${r}" fill="none" stroke="${pct === 100 ? "var(--ok)" : "var(--accent)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct) / 100} ${C}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" style="font:700 15px var(--font);fill:var(--ink)">${pct}%</text></svg>
+        <div><h3 style="margin:0">Security readiness</h3><p class="muted" style="margin:4px 0 0">${ok} of ${checks.length} checks pass. Built from the blueprint and the attack-suite results.</p></div></div>
+        <div class="checks">${checks.map((c) => `<div class="check"><span class="ic ${c.ok ? "pass" : "todo"}">${c.ok ? "✓" : "·"}</span><span>${esc(c.t)}<small>${esc(c.d)}</small></span><span></span></div>`).join("")}</div></article>
+      ${cert ? `<article class="cert"><span class="kind" style="--c:var(--ok)"><i></i>Certificate</span><h3 style="margin:2px 0">${cert.expired ? "Expired: re-run the checks" : "Passed the Nomsmin security checklist"}</h3>
+        <span class="muted">Issued ${esc(cert.issued_at.slice(0, 10))} · valid until ${esc(cert.valid_until.slice(0, 10))} · ${esc(String(cert.stats.tests))} tests</span><span class="mono">Fingerprint ${esc(cert.fingerprint)}</span><small class="muted">${esc(cert.disclaimer)}</small></article>`
+        : `<article class="cert none"><h3 style="margin:0">No certificate yet</h3><span class="muted">After Phase 8, record the attack-suite results in <code>security-results.json</code>, then run <code>blueprint.mjs certify</code>. It issues a certificate only if every required test was run and nothing high or critical fails.</span></article>`}
+      ${res ? `<article class="card"><header><h3>Test results</h3><span class="muted">${esc(res.target || "")}</span></header><div class="checks">${rows}</div></article>` : ""}
+    </div></div>`;
+  }
+
+  // ---------- details (right panel) ----------
   function story(n) {
-    const p = [];
-    const line = (k, v) => v ? p.push(`<p><span class="k">${k}</span>${v}</p>`) : null;
-    if (n.type === "page") {
-      line("Where", `${AREA_NAME[n.area]}${n.route ? ` at <span class="route">${esc(n.route)}</span>` : ""}${n.parent ? `, inside ${ref(byId.get(n.parent))}` : ""}`);
-      line("Who can open it", ACCESS[n.access] + (outs(n.id, "requires").length ? `: ${list(outs(n.id, "requires"))}` : ""));
-      line("Shows", list(outs(n.id, "shows")));
-      const acts = [...outs(n.id, "calls"), ...outs(n.id, "shows").flatMap((s) => outs(s.id, "calls"))];
-      line("People can", list(acts));
-      line("Uses data from", list(outs(n.id, "reads")));
-      line("Goes to", list(outs(n.id, "links")));
-      line("Inside it", list(BP.nodes.filter((x) => x.parent === n.id)));
-    } else if (n.type === "section") {
-      line("Part of", list(ins(n.id, "shows")));
-      line("People can", list(outs(n.id, "calls")));
-      line("Uses data from", list(outs(n.id, "reads")));
-    } else if (n.type === "action") {
-      const from = ins(n.id, "calls");
-      line("Started from", from.length ? from.map((s) => ref(s) + (ins(s.id, "shows")[0] ? ` on ${ref(ins(s.id, "shows")[0])}` : "")).join(", ") : "");
-      line("Who can do it", ACCESS[n.access] + (outs(n.id, "requires").length ? `: ${list(outs(n.id, "requires"))}` : ""));
-      if (n.verify) line("Why it's trusted", esc(n.verify));
-      line("Looks at", list(outs(n.id, "reads")));
-      line("Changes", list(outs(n.id, "writes")));
-      line("Then", list(outs(n.id, "emits")));
-      line("Talks to", list(outs(n.id, "uses")));
-    } else if (n.type === "permission") {
-      line("Lets staff", list(ins(n.id, "requires").filter((x) => x.type === "action")));
-      line("Opens pages", list(ins(n.id, "requires").filter((x) => x.type === "page")));
-    } else if (n.type === "table") {
-      line("Changed by", list(ins(n.id, "writes")));
-      line("Shown or used by", list(ins(n.id, "reads")));
-    } else if (n.type === "event") {
-      line("Happens when", list(ins(n.id, "emits")));
-      line("Then", list(outs(n.id, "triggers")));
-    } else {
-      line("Triggered by", list(ins(n.id, "triggers")));
-      line("Changes", list(outs(n.id, "writes")));
-      line("Looks at", list(outs(n.id, "reads")));
-      line("Then", list(outs(n.id, "emits")));
-      line("Talks to", list(outs(n.id, "uses")));
-      line("Used by", list(ins(n.id, "uses")));
-    }
+    const p = []; const line = (k, v) => { if (v) p.push(`<p><span class="k">${k}</span>${v}</p>`); };
+    const ref = (x) => x ? `<button class="ref" data-sel="${esc(x.id)}">${esc(x.label)}</button>` : ""; const list = (a) => a.filter(Boolean).map(ref).join("");
+    if (n.type === "page") { line("Where", `${AREA[n.area]}${n.route ? ` at <span class="mono">${esc(n.route)}</span>` : ""}`); if (n.parent) line("Inside", ref(byId.get(n.parent)));
+      line("Who can open it", ACCESS[n.access] + (outs(n.id, "requires").length ? "<br>" + list(outs(n.id, "requires")) : "")); line("Shows", list(outs(n.id, "shows")));
+      line("People can", list([...outs(n.id, "calls"), ...outs(n.id, "shows").flatMap((s) => outs(s.id, "calls"))])); line("Uses data from", list(outs(n.id, "reads"))); line("Goes to", list(outs(n.id, "links"))); }
+    else if (n.type === "section") { line("Part of", list(ins(n.id, "shows"))); line("People can", list(outs(n.id, "calls"))); line("Uses data from", list(outs(n.id, "reads"))); }
+    else if (n.type === "action") { line("Started from", list(ins(n.id, "calls"))); line("Who can do it", ACCESS[n.access] + (outs(n.id, "requires").length ? "<br>" + list(outs(n.id, "requires")) : ""));
+      if (n.verify) line("Why it's trusted", esc(n.verify)); line("Looks at", list(outs(n.id, "reads"))); line("Changes", list(outs(n.id, "writes"))); line("Then", list(outs(n.id, "emits"))); line("Talks to", list(outs(n.id, "uses"))); }
+    else if (n.type === "permission") { line("Lets staff", list(ins(n.id, "requires").filter((x) => x.type === "action"))); line("Opens pages", list(ins(n.id, "requires").filter((x) => x.type === "page"))); }
+    else if (n.type === "table") { line("Changed by", list(ins(n.id, "writes"))); line("Shown or used by", list(ins(n.id, "reads"))); }
+    else if (n.type === "event") { line("Happens when", list(ins(n.id, "emits"))); line("Then", list(outs(n.id, "triggers"))); }
+    else { line("Triggered by", list(ins(n.id, "triggers"))); line("Changes", list(outs(n.id, "writes"))); line("Talks to", list(outs(n.id, "uses"))); line("Used by", list(ins(n.id, "uses"))); }
     return p.join("");
   }
-  function openDetail(id) {
-    const n = byId.get(id);
-    if (!n) return;
-    state.selected = id;
-    const d = $("#detail");
-    d.innerHTML = `<button class="btn close" id="close" aria-label="Close details">Close</button>
-      <span class="type" style="color:${COLOR[n.type]}">${TY[n.type][1]}${n.phase !== undefined ? ` · phase ${n.phase} (${PH[n.phase]})` : ""}</span>
-      <h2>${esc(n.label)}</h2>
-      <div class="meta">${pill(n.status)}${n.file ? `<span class="route">${esc(n.file)}</span>` : ""}</div>
-      ${problems.has(id) ? `<div class="warnbox">Staff action with no permission. Anyone signed in as staff could call it. Add a "requires" link and a server-side check.</div>` : ""}
-      ${n.about ? `<p>${esc(n.about)}</p>` : ""}
-      <div class="story">${story(n)}</div>
-      ${state.view !== "connections" ? `<button class="btn" id="show-graph">Show its connections</button>` : `<p class="hint">Everything lit up in the graph is connected to this.</p>`}`;
-    d.hidden = false;
-    render();
+  function renderDetails() {
+    const el = $("#details"); const n = byId.get(state.sel);
+    if (n) { const k = KIND[n.type];
+      el.innerHTML = `<span class="kind" style="--c:${k[1]}"><i></i>${k[0]}</span><h2>${esc(n.label)}</h2>
+        <div class="chips"><span class="chip s-${n.status}">${n.status}</span>${n.phase !== undefined ? `<span class="chip">Phase ${n.phase} · ${PH[n.phase]}</span>` : ""}${n.file ? `<span class="chip mono">${esc(n.file)}</span>` : ""}</div>
+        ${problems.has(n.id) ? `<div class="warn">Staff action with no permission. Anyone signed in as staff could call it. Add a "requires" link and a server-side check.</div>` : ""}
+        ${n.about ? `<p>${esc(n.about)}</p>` : ""}<div class="story">${story(n)}</div>
+        <div class="chips" style="margin-top:16px">${state.view !== "map" ? `<button class="btn" data-go="map">Show on the map</button>` : ""}${state.view !== "flow" ? `<button class="btn" data-go="flow">Show its connections</button>` : ""}<button class="btn" data-clear="1">Clear</button></div>`;
+      return; }
+    const sec = securityChecks(); const okc = sec.filter((c) => c.ok).length;
+    const area = (id) => { const t = buildTree().children.find((a) => a.id === id); return t ? stats(t) : null; };
+    el.innerHTML = `<span class="kind" style="--c:var(--accent)"><i></i>Overview</span><h2>${esc(BP.site)}</h2>${BP.description ? `<p class="muted">${esc(BP.description)}</p>` : ""}
+      <div class="story">${["__area_storefront", "__area_account", "__area_admin", "__area_system"].map((id) => { const s = area(id); if (!s || !s.n) return ""; const pct = Math.round((s.d / s.n) * 100);
+        return `<div><span class="k">${AREA[id.replace("__area_", "")]}</span><div class="bar" style="margin:4px 0"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="muted" style="font-size:12px">${s.d}/${s.n} built · ${pct}%</span></div>`; }).join("")}
+        <div><span class="k">Security readiness</span>${okc}/${sec.length} checks pass · <button class="ref" data-go="security">Open</button></div></div>
+      <div class="legend">${["page", "section", "action", "permission", "table", "event", "email"].map((t) => `<span style="--c:${KIND[t][1]}"><i></i>${t === "email" ? "Email, job or service" : KIND[t][0]}</span>`).join("")}
+        <span><i style="--c:var(--muted);border-style:dashed"></i>Dashed = planned</span><span><i style="--c:var(--bad);border-color:var(--bad)"></i>Red = staff action with no permission</span></div>
+      <p class="muted" style="font-size:13px">Click anything on the map to see what it does, who's allowed, what data it touches and what happens next. Use <b>[</b> and <b>]</b> to show or hide the side panels.</p>`;
   }
-  function closeDetail() { state.selected = null; $("#detail").hidden = true; render(); }
 
+  // ---------- render + events ----------
   function render() {
-    ["sitemap", "connections", "plan"].forEach((v) => { $("#view-" + v).hidden = state.view !== v; $("#tab-" + v).setAttribute("aria-selected", String(state.view === v)); });
-    document.querySelectorAll("[data-area]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.area === state.area)));
-    if (state.view === "sitemap") renderSitemap();
-    if (state.view === "connections") renderGraph();
-    if (state.view === "plan") renderPlan();
+    const app = $("#app"); app.classList.toggle("no-left", !state.left); app.classList.toggle("no-right", !state.right);
+    $("#tg-left").setAttribute("aria-pressed", String(state.left)); $("#tg-right").setAttribute("aria-pressed", String(state.right));
+    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
+    renderOutline(); renderDetails();
+    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "plan") renderPlan(); else renderSecurity();
   }
+  function select(id, fly) {
+    state.sel = id; if (!state.right) { state.right = true; store.set("right", true); }
+    if (state.view === "plan" || state.view === "security") { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) ? state.view : "map"; }
+    // expand ancestors on the map so the node is visible
+    if (state.view === "map") { const root = buildTree(); (function find(t, path) { if (t.id === id) path.forEach((p) => state.collapsed.delete(p)); t.children.forEach((c) => find(c, [...path, t.id])); })(root, []); }
+    render(); if (fly && positions.has(id)) { const p = positions.get(id); centerOn(p.x, p.y); }
+  }
+  function toggle(id) { state.collapsed.has(id) ? state.collapsed.delete(id) : state.collapsed.add(id); store.set("collapsed", [...state.collapsed]); render(); }
+  function setPanel(which, v) { state[which] = v; store.set(which, v); render(); if (!state.touched[state.view]) requestAnimationFrame(() => fit(layoutSize.w, layoutSize.h)); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-id], #close, #show-graph, [data-area], .tab");
-    if (!t) return;
-    if (t.id === "close") return closeDetail();
-    if (t.id === "show-graph") { location.hash = "connections"; return; }
-    if (t.dataset.area) { state.area = t.dataset.area; return render(); }
-    if (t.classList.contains("tab")) { location.hash = t.dataset.view; return; }
-    if (t.dataset.id) openDetail(t.dataset.id);
+    const t = e.target.closest("[data-tog],[data-sel],[data-view],[data-go],[data-clear],[data-z],#tg-left,#tg-right"); if (!t) return;
+    if (t.id === "tg-left") return setPanel("left", !state.left);
+    if (t.id === "tg-right") return setPanel("right", !state.right);
+    if (t.dataset.z) { if (t.dataset.z === "fit") fit(layoutSize.w, layoutSize.h); else zoomBy(t.dataset.z === "in" ? 1.2 : 1 / 1.2); return; }
+    if (t.dataset.tog) { e.stopPropagation(); return toggle(t.dataset.tog); }
+    if (t.dataset.view) { state.view = t.dataset.view; location.hash = state.view; return render(); }
+    if (t.dataset.go) { state.view = t.dataset.go; location.hash = state.view; render(); if (state.sel && positions.has(state.sel)) { const p = positions.get(state.sel); centerOn(p.x, p.y); } return; }
+    if (t.dataset.clear) { state.sel = null; return render(); }
+    if (t.dataset.sel) { if (narrow() && t.closest("#outline")) state.left = false; return select(t.dataset.sel, !t.closest("#canvas")); }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.selected) closeDetail();
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("node")) { e.preventDefault(); openDetail(e.target.dataset.id); }
+    if (e.target.matches("input,select,textarea")) return;
+    if (e.key === "[") return setPanel("left", !state.left);
+    if (e.key === "]") return setPanel("right", !state.right);
+    if (e.key === "Escape" && state.sel) { state.sel = null; return render(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.sel) { e.preventDefault(); select(e.target.dataset.sel, true); }
   });
   $("#q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); render(); });
-  const route = () => { const h = location.hash.slice(1); state.view = ["sitemap", "connections", "plan"].includes(h) ? h : "sitemap"; render(); if (state.selected) openDetail(state.selected); };
+  $("#area").addEventListener("change", (e) => { state.area = e.target.value; state.fitted = {}; render(); });
+  // pan + pinch + wheel on the canvas
+  const pts = new Map(); let pan = null, pinch = null;
+  const stage = $("#stage");
+  stage.addEventListener("pointerdown", (e) => { const cv = e.target.closest("#canvas"); if (!cv || e.target.closest(".node")) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { const c = cam(); pan = { x: e.clientX, y: e.clientY, cx: c.x, cy: c.y }; cv.classList.add("grabbing"); }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: cam().k }; pan = null; } });
+  stage.addEventListener("pointermove", (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const r = $("#canvas").getBoundingClientRect(); const d = Math.hypot(a.x - b.x, a.y - b.y); zoomBy((pinch.k * d / pinch.d) / cam().k, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); return; }
+    if (pan) { state.touched[state.view] = true; const c = cam(); c.x = pan.cx + e.clientX - pan.x; c.y = pan.cy + e.clientY - pan.y; applyCam(); } });
+  const end = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { pan = null; const cv = $("#canvas"); if (cv) cv.classList.remove("grabbing"); } };
+  stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+  stage.addEventListener("wheel", (e) => { if (!e.target.closest("#canvas")) return; e.preventDefault(); const r = $("#canvas").getBoundingClientRect();
+    if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5 && !e.shiftKey && e.deltaMode === 0 && Math.abs(e.deltaY) >= 40) zoomBy(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
+    else { state.touched[state.view] = true; const c = cam(); c.x -= e.deltaX; c.y -= e.deltaY; applyCam(); } }, { passive: false });
+  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "plan", "security"].includes(h)) state.view = h; render(); };
   window.addEventListener("hashchange", route);
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
+    let changed = false;
+    if (store.get("left", null) === null && state.left !== !narrow()) { state.left = !narrow(); changed = true; }
+    if (store.get("right", null) === null && state.right !== !narrow()) { state.right = !narrow(); changed = true; }
+    if (changed) render();
+    if ((state.view === "map" || state.view === "flow") && !state.touched[state.view]) fit(layoutSize.w, layoutSize.h);
+  }, 120); });
   route();
 }
 
-function renderHtml(bp, v, { fragment }) {
-  const data = { site: bp.meta.site, updated: bp.meta.updated, nodes: bp.nodes, links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp) };
+function renderHtml(bp, v, { fragment, security, certificate }) {
+  const data = { site: bp.meta.site, updated: bp.meta.updated, description: bp.meta.description, nodes: bp.nodes,
+    links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
+    security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">`;
+  const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono:wght@400;500&display=swap">`;
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const body = `<title>${esc(bp.meta.site)} Blueprint</title>
 ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${fonts}
 <style>${CSS}</style>
-<div class="wrap">
-  <header class="top">
-    <span class="eyebrow">Nomsmin blueprint${bp.meta.updated ? ` · updated ${esc(bp.meta.updated)}` : ""}</span>
-    <h1>${esc(bp.meta.site)}</h1>
-    ${bp.meta.description ? `<p class="lede">${esc(bp.meta.description)}</p>` : `<p class="lede">Every page, what's on it, what each button does, who's allowed, and what happens next.</p>`}
-    ${brandStrip(bp.meta.brand)}
-    <div class="stats" id="stats"></div>
-    <div class="progress"><div class="bar" id="bar"></div><div class="keys" id="keys"></div></div>
-    ${v.errors.length ? `<div class="warnbox">${v.errors.length} problem(s) in blueprint.json. Run <code>blueprint.mjs validate</code>.</div>` : ""}
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
+    <div class="site"><b>${esc(bp.meta.site)}</b><span>Nomsmin blueprint${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
+    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="plan">Build plan</button><button data-view="security">Security</button></nav>
+    <span class="spacer"></span>
+    <div class="overall" id="overall"></div>
+    <select class="area" id="area" aria-label="Filter by area"><option value="all">Everything</option><option value="storefront">Storefront</option><option value="account">Account</option><option value="admin">Admin</option><option value="system">Data and automations</option></select>
+    <input class="search" id="q" type="search" placeholder="Search…" aria-label="Search the blueprint">
+    <button class="iconbtn" id="tg-right" aria-label="Show or hide details" title="Details  ]">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>')}</button>
   </header>
-  <div class="toolbar">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-sitemap" data-view="sitemap">Site map</button>
-      <button class="tab" role="tab" id="tab-connections" data-view="connections">How it connects</button>
-      <button class="tab" role="tab" id="tab-plan" data-view="plan">Build plan</button>
-    </div>
-    <div class="chips" aria-label="Filter by area">
-      <button class="chip" data-area="all">Everything</button><button class="chip" data-area="storefront">Storefront</button>
-      <button class="chip" data-area="account">Account</button><button class="chip" data-area="admin">Admin</button>
-    </div>
-    <input class="search" id="q" type="search" placeholder="Search pages, actions, data…" aria-label="Search the blueprint">
+  <div class="work">
+    <aside class="panel left" id="outline" aria-label="Outline"></aside>
+    <main class="stage" id="stage"></main>
+    <aside class="panel right" id="details" aria-label="Details" aria-live="polite"></aside>
   </div>
-  <main>
-    <section id="view-sitemap"></section>
-    <section id="view-connections" hidden>
-      <div class="legend" id="legend"></div>
-      <p class="hint">Click anything to light up its whole chain: the page, the button, who's allowed, the data it changes, and what happens next. Scroll sideways on small screens.</p>
-      <div class="graph-wrap" id="graph"></div>
-    </section>
-    <section id="view-plan" hidden></section>
-  </main>
-  <footer class="note">Generated by Nomsmin from docs/nomsmin/blueprint.json. Edit the JSON and run <code>blueprint.mjs render</code> to update this page.</footer>
 </div>
-<aside class="detail" id="detail" hidden aria-live="polite"></aside>
+${v.errors.length ? `<div style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px">${v.errors.length} problem(s) in blueprint.json. Run blueprint.mjs validate.</div>` : ""}
 <script>(${clientApp.toString()})(${json});</script>`;
   if (fragment) return body;
   return `<!doctype html>
@@ -856,19 +962,104 @@ ${body}
 </html>
 `;
 }
-function brandStrip(brand) {
-  if (!brand || !brand.colors) return "";
-  const checks = brandChecks(brand);
-  const fails = checks.filter((r) => !r.ok);
-  const row = (label, palette) => palette ? `<div class="brand-row"><span class="eyebrow">${label}</span>${["background", "text", "muted", "primary", "accent"].filter((k) => palette[k]).map((k) =>
-    `<span class="swatch"><i style="background:${esc(palette[k])}"></i>${k} ${esc(palette[k])}</span>`).join("")}</div>` : "";
-  return `<div class="brand" aria-label="Brand">
-    ${row("Light", brand.colors)}${row("Dark", brand.dark)}
-    <div class="brand-fonts">${brand.fonts ? `Display <b>${esc(brand.fonts.display || "?")}</b> · Body <b>${esc(brand.fonts.body || "?")}</b> · ` : ""}Mode <b>${esc(brand.mode || "auto")}</b> ·
-      ${fails.length ? `<span class="ratio-bad">${fails.length} colour pair(s) fail contrast: ${fails.map((r) => esc(`${r.theme} ${r.name} ${r.ratio ? r.ratio.toFixed(1) + ":1" : ""}`)).join("; ")}</span>` : `All ${checks.length} colour pairs pass contrast`}</div>
-  </div>`;
-}
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// ---------- security certificate ----------
+function perUserTables(bp) {
+  return bp.nodes.filter((n) => n.type === "table" && (bp.inn.get(n.id) || []).some((l) => ["reads", "writes"].includes(l.type) && bp.byId.get(l.from)?.area === "account"));
+}
+function moneyActions(bp) {
+  return bp.nodes.filter((n) => n.type === "action" && (bp.out.get(n.id) || []).some((l) => (l.type === "writes" && /payment|refund|order|invoice|subscription/.test(l.to)) || (l.type === "uses" && /pay|bkash|stripe|sslcommerz/.test(l.to))));
+}
+// The tests the blueprint says must exist, by id, plus the categories every site must cover.
+function requiredChecks(bp) {
+  const ids = [
+    ...bp.nodes.filter((n) => n.type === "action" && n.access === "staff").map((n) => `authz.${n.id}`),
+    ...bp.nodes.filter((n) => n.type === "action" && n.access === "system").map((n) => `verify.${n.id}`),
+    ...perUserTables(bp).map((n) => `idor.${n.id}`),
+  ];
+  const categories = ["auth", "authorization", "idor", "injection", "network", "secrets", "api", ...(moneyActions(bp).length ? ["payments"] : [])];
+  return { ids, categories };
+}
+function readJsonIf(p) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } }
+function certify(bp, v, jsonPath, verifyOnly) {
+  const dir = path.dirname(jsonPath);
+  const resPath = path.join(dir, "security-results.json"), certPath = path.join(dir, "certificate.json");
+  const res = readJsonIf(resPath);
+  const hash = (s) => crypto.createHash("sha256").update(s).digest("hex");
+  const canonical = (o) => JSON.stringify(o, Object.keys(o).sort());
+  const bpHash = hash(fs.readFileSync(jsonPath, "utf8").replace(/\r\n/g, "\n"));
+  if (verifyOnly) {
+    const cert = readJsonIf(certPath);
+    if (!cert) { console.log("No certificate.json. Run: blueprint.mjs certify <project>"); return 1; }
+    if (!res) { console.log("✗ security-results.json is missing, so the certificate can't be checked."); return 2; }
+    const fp = hash(bpHash + hash(JSON.stringify(res.checks.map((c) => canonical(c)))));
+    const expired = Date.parse(cert.valid_until) < Date.now();
+    if (fp !== cert.fingerprint) { console.log("✗ Fingerprint mismatch: the blueprint or the test results changed after the certificate was issued. Re-run the tests and certify again."); return 2; }
+    console.log(expired ? `✗ Certificate expired on ${cert.valid_until.slice(0, 10)}. Re-run the tests and certify again.` : `✓ Certificate valid until ${cert.valid_until.slice(0, 10)} (fingerprint matches).`);
+    return expired ? 2 : 0;
+  }
+  const problems = [];
+  if (v.errors.length) problems.push(`blueprint.json has ${v.errors.length} validation error(s)`);
+  const noPerm = problemIds(bp); if (noPerm.length) problems.push(`${noPerm.length} staff action(s) have no permission: ${noPerm.slice(0, 5).join(", ")}`);
+  if (!res || !Array.isArray(res.checks)) problems.push(`no test results: write ${path.relative(process.cwd(), resPath)} (see references/attack-tests.md)`);
+  const req = requiredChecks(bp);
+  if (res && Array.isArray(res.checks)) {
+    const byId = new Map(res.checks.map((c) => [c.id, c]));
+    const missing = req.ids.filter((id) => !byId.has(id) || !["pass", "accepted"].includes(byId.get(id).status));
+    if (missing.length) problems.push(`${missing.length} required test(s) not passing or not run: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? "…" : ""}`);
+    const cats = new Set(res.checks.filter((c) => c.status === "pass").map((c) => c.category));
+    const missCat = req.categories.filter((c) => !cats.has(c)); if (missCat.length) problems.push(`no passing tests in: ${missCat.join(", ")}`);
+    const bad = res.checks.filter((c) => c.status === "fail" && ["critical", "high"].includes(c.severity)); if (bad.length) problems.push(`${bad.length} high/critical test(s) failing: ${bad.slice(0, 5).map((c) => c.id).join(", ")}`);
+    const acc = res.checks.filter((c) => c.status === "accepted" && !c.accepted_by); if (acc.length) problems.push(`${acc.length} accepted risk(s) without "accepted_by" (who signed off)`);
+  }
+  if (problems.length) { console.log("Not certified. Fix these, re-run the tests, then certify again:"); problems.forEach((p) => console.log("  ✗ " + p)); return 2; }
+  const now = new Date(), until = new Date(now.getTime() + 90 * 86400000);
+  const fingerprint = hash(bpHash + hash(JSON.stringify(res.checks.map((c) => canonical(c)))));
+  const cert = {
+    site: bp.meta.site, issued_at: now.toISOString(), valid_until: until.toISOString(), nomsmin_version: NOMSMIN_VERSION,
+    target: res.target || "", ran_at: res.ran_at || "", level: "passed",
+    stats: { tests: res.checks.length, passed: res.checks.filter((c) => c.status === "pass").length, accepted: res.checks.filter((c) => c.status === "accepted").length, required: req.ids.length, categories: req.categories },
+    fingerprint,
+    statement: `${bp.meta.site} passed the Nomsmin security checklist: every required test from its blueprint was run, and no high or critical test failed.`,
+    disclaimer: "This records that the site's own automated Nomsmin security checklist passed on the date shown. It is not an independent audit or penetration test, and it doesn't guarantee the site is free of vulnerabilities. Re-run the checks after significant changes and before it expires.",
+  };
+  fs.writeFileSync(certPath, JSON.stringify(cert, null, 2) + "\n");
+  fs.writeFileSync(path.join(dir, "certificate.html"), certificateHtml(cert));
+  fs.writeFileSync(path.join(dir, "security-badge.svg"), badgeSvg(cert));
+  console.log(`✓ Certified until ${cert.valid_until.slice(0, 10)}. Wrote certificate.json, certificate.html and security-badge.svg in ${path.relative(process.cwd(), dir) || "."}.`);
+  console.log(`  Fingerprint ${fingerprint}`);
+  console.log(`  README badge: ![Nomsmin security checked](${path.relative(process.cwd(), path.join(dir, "security-badge.svg")).split(path.sep).join("/")})`);
+  console.log("  Anyone can re-check it with: blueprint.mjs certify <project> --verify");
+  return 0;
+}
+function certificateHtml(c) {
+  const d = (s) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(c.site)} Security Certificate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono&display=swap">
+<style>:root{--bg:#f4f4f2;--paper:#fff;--ink:#1d1d1f;--muted:#6b6b6b;--line:#e6e6e3;--ok:#14995a}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--paper:#1c1c1c;--ink:#ececec;--muted:#9a9a9a;--line:#2d2d2d;--ok:#3ccf87;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px 16px}
+.c{background:var(--paper);border:1px solid var(--line);border-radius:24px;max-width:720px;width:100%;padding:clamp(24px,5vw,48px);display:grid;gap:18px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.k{font:12px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.1;text-wrap:balance}
+.seal{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--ok);color:var(--ok);border-radius:999px;padding:6px 14px;font-weight:600;width:max-content}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.g div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.g b{display:block;font-size:18px}
+.m{font:12px "DM Mono",monospace;overflow-wrap:anywhere;color:var(--muted)}small{color:var(--muted)}</style></head>
+<body><main class="c"><span class="k">Nomsmin security checklist</span><span class="seal">✓ Passed</span><h1>${esc(c.site)}</h1><p>${esc(c.statement)}</p>
+<div class="g"><div><span class="k">Issued</span><b>${d(c.issued_at)}</b></div><div><span class="k">Valid until</span><b>${d(c.valid_until)}</b></div><div><span class="k">Tests</span><b>${c.stats.passed} passed</b><small>${c.stats.tests} total · ${c.stats.accepted} accepted risk</small></div><div><span class="k">Covers</span><b>${c.stats.categories.length} areas</b><small>${esc(c.stats.categories.join(", "))}</small></div></div>
+${c.target ? `<p><span class="k">Tested target</span><br>${esc(c.target)}</p>` : ""}<p class="m">Fingerprint ${esc(c.fingerprint)} · Nomsmin ${esc(c.nomsmin_version)}</p>
+<small>${esc(c.disclaimer)} Verify with <code>blueprint.mjs certify &lt;project&gt; --verify</code>.</small></main></body></html>
+`;
+}
+function badgeSvg(c) {
+  const right = `passed ${c.issued_at.slice(0, 7)}`, lw = 122, rw = 8 + right.length * 6.6, w = lw + rw;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="Nomsmin security: ${right}"><title>Nomsmin security checklist: ${right} (valid until ${c.valid_until.slice(0, 10)})</title>
+<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+<clipPath id="r"><rect width="${w}" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r)"><rect width="${lw}" height="20" fill="#24292f"/><rect x="${lw}" width="${rw}" height="20" fill="#1f883d"/><rect width="${w}" height="20" fill="url(#s)"/></g>
+<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${lw / 2}" y="14">nomsmin security</text><text x="${lw + rw / 2}" y="14">${right}</text></g></svg>
+`;
+}
 
 // ---------- main ----------
 const v = validate(BP);
@@ -879,17 +1070,18 @@ if (cmd === "validate") {
   if (v.warnings.length) { console.log(`\n${v.warnings.length} warning(s):`); v.warnings.forEach((w) => console.log("  ! " + w)); }
   process.exit(v.errors.length ? 1 : 0);
 } else if (cmd === "render") {
+  const extra = { security: readJsonIf(path.join(path.dirname(jsonPath), "security-results.json")), certificate: readJsonIf(path.join(path.dirname(jsonPath), "certificate.json")) };
   if (opt("html-file")) { // write only the visual map, to an exact path (e.g. a GitHub Pages demo)
     const file = path.resolve(opt("html-file"));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, renderHtml(BP, v, { fragment: flag("fragment") }));
+    fs.writeFileSync(file, renderHtml(BP, v, { fragment: flag("fragment"), ...extra }));
     console.log(`Wrote ${file}`);
     process.exit(0);
   }
   const outDir = opt("out") ? path.resolve(opt("out")) : path.dirname(jsonPath);
   fs.mkdirSync(outDir, { recursive: true });
   const htmlFile = path.join(outDir, "blueprint.html"), mdFile = path.join(outDir, "blueprint.md");
-  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: flag("fragment") }));
+  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: flag("fragment"), ...extra }));
   fs.writeFileSync(mdFile, renderMarkdown(BP, v));
   console.log(`Wrote ${htmlFile}\nWrote ${mdFile}`);
   if (v.errors.length) console.log(`(${v.errors.length} validation error(s) are shown as a warning on the page. Run validate.)`);
@@ -903,6 +1095,8 @@ if (cmd === "validate") {
   process.exit(report.missingPermissionCheck.length || report.builtButMissing.length ? 2 : 0);
 } else if (cmd === "tests") {
   console.log(renderTestChecklist(BP));
+} else if (cmd === "certify") {
+  process.exit(certify(BP, v, jsonPath, flag("verify")));
 } else {
   usage();
 }

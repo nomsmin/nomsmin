@@ -18,7 +18,7 @@ An agent skill. The product is the folder `skills/nomsmin/`: `SKILL.md`, `refere
 for f in skills/nomsmin/scripts/*.mjs install.mjs; do node --check "$f"; done
 node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
 node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver
-node skills/nomsmin/scripts/blueprint.mjs render skills/nomsmin/assets/blueprint-example.json --html-file docs/demo/index.html
+node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver --html-file docs/demo/index.html
 node skills/nomsmin/scripts/blueprint.mjs tests skills/nomsmin/assets/blueprint-example.json
 node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)

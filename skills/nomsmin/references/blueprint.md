@@ -7,7 +7,7 @@ Read in Phase 0 (to draw it), then again at the start and end of every build pha
 | File | What it is | Who writes it |
 | --- | --- | --- |
 | `docs/nomsmin/blueprint.json` | The source of truth: nodes and links | You (the agent) |
-| `docs/nomsmin/blueprint.html` | Interactive visual map (site map, connections graph, build plan). Opens by double-click, no internet needed | `blueprint.mjs render` |
+| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, the build plan and a Security tab, with a collapsible outline (left) and details panel (right). Opens by double-click | `blueprint.mjs render` |
 | `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
 
 Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
@@ -19,6 +19,8 @@ node <skill-dir>/scripts/blueprint.mjs validate <project-dir>          # errors 
 node <skill-dir>/scripts/blueprint.mjs render   <project-dir>          # writes blueprint.html + blueprint.md
 node <skill-dir>/scripts/blueprint.mjs slice    <project-dir> --phase 4  # the build brief for one phase
 node <skill-dir>/scripts/blueprint.mjs check    <project-dir> [--update] # compare with the real code
+node <skill-dir>/scripts/blueprint.mjs tests    <project-dir>            # the attack-test checklist, with ids
+node <skill-dir>/scripts/blueprint.mjs certify  <project-dir> [--verify] # security certificate from the test results
 ```
 
 `assets/blueprint-example.json` is a complete example (a jewellery and PDF-pattern shop). Copy its shape.

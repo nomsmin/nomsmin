@@ -2,6 +2,11 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 0.7.0 (2026-12-09)
+- **Redesigned blueprint workspace:** a clean mind map with pill-shaped nodes on a pan-and-zoom canvas (drag, scroll or pinch, fit to screen), a progress ring and done/total count on every branch, branches that fold, a collapsible **Outline** panel (left) with per-section progress bars and a collapsible **Details** panel (right); `[` and `]` toggle them. Views: Map, Flow, Build plan, Security. *Applies to existing sites:* yes (re-render).
+- **Security tab:** a readiness score from the blueprint and the attack-suite results, every check in plain words, and the full results list.
+- **Security certificate:** `blueprint.mjs certify` issues a 90-day certificate (`certificate.json`, `certificate.html`, `security-badge.svg`) only when every required test passed and nothing high or critical fails; `--verify` checks its fingerprint and expiry. Clearly worded as an automated checklist, not an audit. `blueprint.mjs tests` now gives each required test an id. *Applies to existing sites:* yes.
+
 ## 0.6.0 (2026-12-09)
 - **Renamed from Nodmin to Nomsmin.** The skill, command (`/nomsmin`, `$nomsmin`), project folder (`docs/nomsmin/`), repo (github.com/nomsmin/nomsmin) and npm package (`npx nomsmin`) all use the new name. The scripts still read `docs/nodmin/` in older projects, the installer removes old `nodmin` copies, and the companion check flags them. *Applies to existing sites:* yes. Offer to rename `docs/nodmin/` to `docs/nomsmin/` and `nodmin_version` to `nomsmin_version`; nothing else changes.
 

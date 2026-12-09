@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder.
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -89,7 +89,7 @@ One phase at a time. Load **only** the reference files listed for the phase you'
 | 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `risk-flags.md` (2, 3) |
 | 6 | Website content | Components, page composer, menus, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `brand-theme.md`; `site-rebuild.md` (rebuild) |
 | 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end) |
-| 8 | Launch and attack check | Security checklist, the attack and API test suite, performance budgets, contrast in both themes, backups, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md` |
+| 8 | Launch and attack check | Security checklist, the attack and API test suite and the security certificate, performance budgets, contrast in both themes, backups, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md` |
 | 9 | Add-ons | Only the optional modules the site needs (including the pack's nice-to-haves), one at a time | `addons.md`, the pack |
 
 All reference files are in `references/` (packs in `references/packs/`). `build-phases.md` has each phase's task list and its definition of done. **Demo mode** (`demo-mode.md`) replaces phases 1 to 9 with one fast demo build.
@@ -98,7 +98,7 @@ All reference files are in `references/` (packs in `references/packs/`). `build-
 
 1. **Open the phase.** Read its reference files and run `node <this-skill-dir>/scripts/blueprint.mjs slice <project-dir> --phase N`. That's the exact list of pages, actions, permissions and tables this phase builds, with their file paths and every connection to earlier phases. Tell the user what you'll build in 3 to 6 plain bullets, then wait for a go-ahead unless they've told you to run on your own.
 2. **Build it.** Build to the slice and its file paths. If reality differs from the map, update `blueprint.json` first, then the code. Reuse what exists, write reusable components, and keep money, permissions and data access on the server.
-3. **Prove it works.** Typecheck, lint, run the tests (unit tests for permission and pricing logic, end-to-end tests for the main flows), then run the app and look at it in a browser if you can. A phase whose tests fail isn't finished. In a rebuild, also run `scripts/pixel-diff.mjs` on the pages this phase built against their reference screenshots. In Phase 8, run `blueprint.mjs tests <project-dir>` to generate the attack-and-API checklist, then write and run those tests (`attack-tests.md`).
+3. **Prove it works.** Typecheck, lint, run the tests (unit tests for permission and pricing logic, end-to-end tests for the main flows), then run the app and look at it in a browser if you can. A phase whose tests fail isn't finished. In a rebuild, also run `scripts/pixel-diff.mjs` on the pages this phase built against their reference screenshots. In Phase 8, run `blueprint.mjs tests <project-dir>` to generate the attack-and-API checklist, then write and run those tests, record them in `security-results.json`, and run `blueprint.mjs certify` (`attack-tests.md`).
 4. **Record it.** Run `blueprint.mjs check <project-dir> --update` (it marks what's built, and flags staff actions whose file never checks their permission and pages missing from the map). Mark tested items `tested`, then `blueprint.mjs render`. Update `progress.md` with what was done, how it was tested, what's next and any open questions. Then commit: `nomsmin: phase N - <name>`.
 5. **Hand back.** Summarise in a few lines, flag anything the user must do themselves, and stop. The next phase starts on their word.
 

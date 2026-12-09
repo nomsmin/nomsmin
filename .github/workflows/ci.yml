@@ -51,8 +51,13 @@ jobs:
 
       - name: Live demo is up to date
         run: |
-          node skills/nomsmin/scripts/blueprint.mjs render skills/nomsmin/assets/blueprint-example.json --html-file docs/demo/index.html
-          git diff --exit-code -- docs/demo || (echo "Run: node skills/nomsmin/scripts/blueprint.mjs render skills/nomsmin/assets/blueprint-example.json --html-file docs/demo/index.html" && exit 1)
+          node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver --html-file docs/demo/index.html
+          git diff --exit-code -- docs/demo || (echo "Run: node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver --html-file docs/demo/index.html" && exit 1)
+
+      - name: Certify refuses the unfinished example
+        run: |
+          set +e; node skills/nomsmin/scripts/blueprint.mjs certify examples/rupa-silver; code=$?; set -e
+          test "$code" = 2
 
       - name: Scanner finds the planted problems in the test fixture
         run: |

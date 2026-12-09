@@ -1,0 +1,247 @@
+{
+  "tool": "Nomsmin attack suite",
+  "target": "https://staging.rupasilver.example (example data)",
+  "ran_at": "2026-12-08T10:00:00Z",
+  "checks": [
+    {
+      "id": "authz.action.search.global",
+      "title": "Permission enforced: search.global",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.order.confirm-cod",
+      "title": "Permission enforced: order.confirm-cod",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.order.mark-shipped",
+      "title": "Permission enforced: order.mark-shipped",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.order.mark-cash-collected",
+      "title": "Permission enforced: order.mark-cash-collected",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.order.refund",
+      "title": "Permission enforced: order.refund",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.product.save",
+      "title": "Permission enforced: product.save",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.product.publish",
+      "title": "Permission enforced: product.publish",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.stock.adjust",
+      "title": "Permission enforced: stock.adjust",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.asset.upload",
+      "title": "Permission enforced: asset.upload",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.category.save",
+      "title": "Permission enforced: category.save",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.coupon.save",
+      "title": "Permission enforced: coupon.save",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.customer.ban",
+      "title": "Permission enforced: customer.ban",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.staff.set-permissions",
+      "title": "Permission enforced: staff.set-permissions",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "authz.action.settings.save",
+      "title": "Permission enforced: settings.save",
+      "category": "authorization",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/authz.spec.ts"
+    },
+    {
+      "id": "idor.table.user",
+      "title": "Ownership enforced on user",
+      "category": "idor",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/idor.spec.ts"
+    },
+    {
+      "id": "idor.table.session",
+      "title": "Ownership enforced on session",
+      "category": "idor",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/idor.spec.ts"
+    },
+    {
+      "id": "idor.table.digital_asset",
+      "title": "Ownership enforced on digital_asset",
+      "category": "idor",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "idor.table.download_grant",
+      "title": "Ownership enforced on download_grant",
+      "category": "idor",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "idor.table.order",
+      "title": "Ownership enforced on order",
+      "category": "idor",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "idor.table.order_item",
+      "title": "Ownership enforced on order_item",
+      "category": "idor",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "idor.table.payment",
+      "title": "Ownership enforced on payment",
+      "category": "idor",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "verify.action.payment.bkash-callback",
+      "title": "Forged and replayed requests rejected: payment.bkash-callback",
+      "category": "payments",
+      "severity": "critical",
+      "status": "pass",
+      "evidence": "tests/security/webhooks.spec.ts"
+    },
+    {
+      "id": "auth.login-rate-limit",
+      "title": "Login is rate-limited (11th try in a minute gets 429)",
+      "category": "auth",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/auth.spec.ts"
+    },
+    {
+      "id": "auth.reset-token",
+      "title": "Password reset links are single-use and expire",
+      "category": "auth",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/auth.spec.ts"
+    },
+    {
+      "id": "injection.xss",
+      "title": "Stored XSS payloads in product, review and profile fields are inert",
+      "category": "injection",
+      "severity": "high",
+      "status": "pass",
+      "evidence": "tests/security/xss.spec.ts"
+    },
+    {
+      "id": "injection.sql",
+      "title": "SQL injection payloads in search and filters change nothing",
+      "category": "injection",
+      "severity": "critical",
+      "status": "pass",
+      "evidence": "tests/security/sqli.spec.ts"
+    },
+    {
+      "id": "network.headers",
+      "title": "Security headers present (HSTS, nosniff, referrer policy)",
+      "category": "network",
+      "severity": "medium",
+      "status": "pass",
+      "evidence": "curl -I staging"
+    },
+    {
+      "id": "network.csp",
+      "title": "Content-Security-Policy enforced (currently report-only)",
+      "category": "network",
+      "severity": "medium",
+      "status": "fail",
+      "evidence": "CSP header is Content-Security-Policy-Report-Only"
+    },
+    {
+      "id": "secrets.history-scan",
+      "title": "No secrets in git history (gitleaks)",
+      "category": "secrets",
+      "severity": "high",
+      "status": "todo",
+      "evidence": ""
+    },
+    {
+      "id": "api.validation",
+      "title": "Every endpoint rejects unknown fields and bad types",
+      "category": "api",
+      "severity": "medium",
+      "status": "pass",
+      "evidence": "tests/security/api.spec.ts"
+    }
+  ]
+}
