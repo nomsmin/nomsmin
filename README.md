@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
-  <a href="https://nomansadi.github.io/nomsmin/demo/">Live demo</a> ·
+  <a href="https://nomsmin.github.io/nomsmin/demo/">Live demo</a> ·
   <a href="#the-blueprint">Blueprint</a> ·
   <a href="skills/nomsmin/SKILL.md">The skill</a> ·
   <a href="examples/rupa-silver">Example</a> ·
@@ -100,7 +100,7 @@ Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/bluepr
 
 Then the agent builds from it. Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`). The check flags staff actions that never check their permission, pages that aren't on the map, and anything marked built that doesn't exist. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one queryable graph.
 
-**[Open the live demo →](https://nomansadi.github.io/nomsmin/demo/)** (an example jewellery shop's blueprint; click "How it connects", then "Refund order"). The source is in [`examples/rupa-silver`](examples/rupa-silver).
+**[Open the live demo →](https://nomsmin.github.io/nomsmin/demo/)** (an example jewellery shop's blueprint; click "How it connects", then "Refund order"). The source is in [`examples/rupa-silver`](examples/rupa-silver).
 
 <!-- Screenshot goes here: docs/assets/blueprint.png (the "How it connects" view with an action selected) -->
 
@@ -199,7 +199,7 @@ Then the agent builds from it. Each phase starts with a build brief cut from the
 
 ### Just ask your agent
 
-> Install the Nomsmin skill from https://github.com/NomanSadi/nomsmin
+> Install the Nomsmin skill from https://github.com/nomsmin/nomsmin
 
 ### Or install it yourself
 
@@ -212,20 +212,20 @@ npx nomsmin
 **Any agent (skills CLI):**
 
 ```bash
-npx skills add NomanSadi/nomsmin -g
+npx skills add nomsmin/nomsmin -g
 ```
 
 **Claude Code plugin:**
 
 ```
-/plugin marketplace add NomanSadi/nomsmin
+/plugin marketplace add nomsmin/nomsmin
 /plugin install nomsmin@nomsmin
 ```
 
 **Installer script** (finds every agent on your machine):
 
 ```bash
-git clone https://github.com/NomanSadi/nomsmin && cd nomsmin
+git clone https://github.com/nomsmin/nomsmin && cd nomsmin
 node install.mjs              # every detected agent
 node install.mjs --dry-run    # see where it would go
 node install.mjs --agents=claude-code,cursor
@@ -295,9 +295,9 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; the sh
 
 ## Community
 
-- [GitHub Discussions](https://github.com/NomanSadi/nomsmin/discussions): questions, ideas, and sites you built with Nomsmin
-- [GitHub Issues](https://github.com/NomanSadi/nomsmin/issues): bugs and feature requests
-- [Security reports](https://github.com/NomanSadi/nomsmin/security/advisories/new): private, see [SECURITY.md](SECURITY.md)
+- [GitHub Discussions](https://github.com/nomsmin/nomsmin/discussions): questions, ideas, and sites you built with Nomsmin
+- [GitHub Issues](https://github.com/nomsmin/nomsmin/issues): bugs and feature requests
+- [Security reports](https://github.com/nomsmin/nomsmin/security/advisories/new): private, see [SECURITY.md](SECURITY.md)
 
 ## License
 

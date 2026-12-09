@@ -30,11 +30,11 @@
   "author": "Noman Sadi",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NomanSadi/nomsmin.git"
+    "url": "git+https://github.com/nomsmin/nomsmin.git"
   },
-  "homepage": "https://github.com/NomanSadi/nomsmin#readme",
+  "homepage": "https://github.com/nomsmin/nomsmin#readme",
   "bugs": {
-    "url": "https://github.com/NomanSadi/nomsmin/issues"
+    "url": "https://github.com/nomsmin/nomsmin/issues"
   },
   "publishConfig": {
     "access": "public"

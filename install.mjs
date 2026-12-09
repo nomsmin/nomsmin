@@ -9,7 +9,7 @@
 //   node install.mjs --dry-run       show what would happen
 //   node install.mjs --uninstall     remove Nomsmin from those folders
 //
-// Alternative: `npx skills add NomanSadi/nomsmin -g` (the skills CLI knows 40+ agents).
+// Alternative: `npx skills add nomsmin/nomsmin -g` (the skills CLI knows 40+ agents).
 
 import fs from "node:fs";
 import os from "node:os";

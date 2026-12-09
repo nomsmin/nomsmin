@@ -4,8 +4,8 @@
   "version": "0.6.0",
   "author": { "name": "Noman Sadi", "url": "https://github.com/NomanSadi" },
   "license": "MIT",
-  "homepage": "https://github.com/NomanSadi/nomsmin",
-  "repository": "https://github.com/NomanSadi/nomsmin",
+  "homepage": "https://github.com/nomsmin/nomsmin",
+  "repository": "https://github.com/nomsmin/nomsmin",
   "keywords": ["admin-panel", "fullstack", "nextjs", "postgres", "security", "rbac", "blueprint", "agent-skills"],
   "skills": "./skills/"
 }

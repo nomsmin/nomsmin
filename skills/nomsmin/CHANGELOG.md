@@ -3,7 +3,7 @@
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
 ## 0.6.0 (2026-12-09)
-- **Renamed from Nodmin to Nomsmin.** The skill, command (`/nomsmin`, `$nomsmin`), project folder (`docs/nomsmin/`), repo (github.com/NomanSadi/nomsmin) and npm package (`npx nomsmin`) all use the new name. The scripts still read `docs/nodmin/` in older projects, the installer removes old `nodmin` copies, and the companion check flags them. *Applies to existing sites:* yes. Offer to rename `docs/nodmin/` to `docs/nomsmin/` and `nodmin_version` to `nomsmin_version`; nothing else changes.
+- **Renamed from Nodmin to Nomsmin.** The skill, command (`/nomsmin`, `$nomsmin`), project folder (`docs/nomsmin/`), repo (github.com/nomsmin/nomsmin) and npm package (`npx nomsmin`) all use the new name. The scripts still read `docs/nodmin/` in older projects, the installer removes old `nodmin` copies, and the companion check flags them. *Applies to existing sites:* yes. Offer to rename `docs/nodmin/` to `docs/nomsmin/` and `nodmin_version` to `nomsmin_version`; nothing else changes.
 
 ## 0.5.1 (2026-11-14)
 - **Stageshow** (github.com/benjitaylor/skills) joins the recommended companions: faux product UI and animated cursor demos for the marketing site, docs and investor demos (Phases 6 and 9). `check-companions.mjs` reports it as missing with its install command; it never overrides Impeccable for the real product's design. *Applies to existing sites:* yes (companion only, nothing to migrate).

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   version: "0.6.0"
   author: Noman Sadi
-  homepage: https://github.com/NomanSadi/nomsmin
+  homepage: https://github.com/nomsmin/nomsmin
 ---
 
 # Nomsmin

@@ -15,7 +15,7 @@ Thanks for helping. Nomsmin is an agent skill, so most contributions are writing
 - One change per PR. Behaviour changes need a test case or a before/after run.
 
 ## How to propose a change
-1. Open an issue (or a [discussion](https://github.com/NomanSadi/nomsmin/discussions) for open-ended ideas) first for anything bigger than a typo, so we can agree on the direction.
+1. Open an issue (or a [discussion](https://github.com/nomsmin/nomsmin/discussions) for open-ended ideas) first for anything bigger than a typo, so we can agree on the direction.
 2. Fork, branch, make the change.
 3. Run the checks in [AGENTS.md](AGENTS.md#checks-to-run-before-finishing).
 4. If behaviour changed, run the relevant test cases with and without your change and paste the difference in the PR.
