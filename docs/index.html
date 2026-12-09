@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nomsmin</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Nomsmin is an agent skill that builds the whole website, not just the pretty part: Next.js, Postgres and a secure admin panel, planned as a visual blueprint and built one tested phase at a time.">
 <meta property="og:title" content="Nomsmin">
 <meta property="og:description" content="Build the whole system, not just the pretty part.">
@@ -26,6 +27,7 @@ body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font-di
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 24px 56px;
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 13px var(--font-mono); color: var(--muted); }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
 nav a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 8px; }
 nav a:hover { border-color: var(--accent); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; padding-block: 64px 48px; }
@@ -60,7 +62,7 @@ footer a { color: var(--muted); }
 <body>
 <div class="wrap">
   <nav>
-    <span>NomanSadi / nomsmin · an agent skill for full-stack sites</span>
+    <span class="brand"><img src="assets/logo-light.svg" alt="" width="22" height="23"> NomanSadi / nomsmin · an agent skill for full-stack sites</span>
     <a href="https://github.com/NomanSadi/nomsmin">GitHub</a>
   </nav>
 

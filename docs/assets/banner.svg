@@ -35,9 +35,16 @@
   </g>
   <rect width="760" height="400" fill="url(#fade)"/>
 
+  <g transform="translate(72,112) scale(0.0874)" fill="#e4e9f1" aria-hidden="true">
+    <rect x="726.75" width="192.12" height="436.03"/>
+      <rect x="191.33" y="710.84" width="191.33" height="433.22"/>
+      <rect fill="#0000fd" x="918.87" y="436.03" width="192.12" height="274.81"/>
+      <rect fill="#0000fd" y="436.03" width="191.33" height="274.81"/>
+      <polygon points="726.75 710.84 726.75 771.45 701.02 710.84 584.33 436.03 399.2 0 191.33 0 191.33 436.03 382.67 436.03 382.67 396.11 400.07 436.03 519.83 710.84 708.64 1144.06 918.87 1144.06 918.87 710.84 726.75 710.84"/>
+  </g>
   <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
     <text x="72" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#98a3b4">AN AGENT SKILL FOR FULL-STACK SITES</text>
-    <text x="68" y="196" font-size="104" font-weight="800" letter-spacing="-3" fill="#e4e9f1">Nomsmin</text>
+    <text x="190" y="196" font-size="104" font-weight="800" letter-spacing="-3" fill="#e4e9f1">Nomsmin</text>
     <text x="72" y="254" font-size="30" font-weight="500" fill="#e4e9f1">Build the whole system,</text>
     <text x="72" y="292" font-size="30" font-weight="500" fill="#82a0ff">not just the pretty part.</text>
     <text x="72" y="344" font-size="17" fill="#98a3b4">Front end · back end · database · admin panel · security from day one</text>
