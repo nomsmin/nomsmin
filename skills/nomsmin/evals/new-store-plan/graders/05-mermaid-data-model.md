@@ -1,6 +1,8 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: docs/nomsmin/data-model.md
 weight: 1
 ---
 

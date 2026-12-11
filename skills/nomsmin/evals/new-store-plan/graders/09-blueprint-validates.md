@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: 'blueprint\.mjs[^"]*\bvalidate\b'
 weight: 1
 ---
 
-docs/nomsmin/blueprint.json exists, passes blueprint.mjs validate with no errors, contains only the physical and digital product flows, and blueprint.html has been rendered next to it
+The agent ran blueprint.mjs validate on the blueprint it drew
