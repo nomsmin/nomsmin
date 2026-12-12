@@ -63,7 +63,7 @@ Every other install option is in [docs/install.md](docs/install.md).
 
 Before writing code, Nomsmin draws a blueprint of every page, button, permission and table, and you approve it. It turns green as the site is built.
 
-**[Open the live demo](https://nomsmin.github.io/nomsmin/demo/)**, an example jewellery shop. Click "How it connects", then "Refund order".
+**[Open the live demo](https://nomsmin.github.io/nomsmin/demo/)**, an example online store called Atishop. Click "How it connects", then "Refund order".
 
 <br>
 
