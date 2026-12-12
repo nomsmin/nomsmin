@@ -1,6 +1,6 @@
 {
   "tool": "Nomsmin attack suite",
-  "target": "https://staging.rupasilver.example (example data)",
+  "target": "https://staging.atishop.example (example data)",
   "ran_at": "2026-12-08T10:00:00Z",
   "checks": [
     {
