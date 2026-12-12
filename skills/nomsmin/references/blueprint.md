@@ -7,7 +7,7 @@ Read in Phase 0 (to draw it), then again at the start and end of every build pha
 | File | What it is | Who writes it |
 | --- | --- | --- |
 | `docs/nomsmin/blueprint.json` | The source of truth: nodes and links | You (the agent) |
-| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, the build plan and a Security tab, with a collapsible outline (left) and details panel (right). Opens by double-click | `blueprint.mjs render` |
+| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, an interactive **Brand** studio (logos, light/dark colours, fonts, full type scale and live preview), the build plan and a Security tab, with a collapsible outline (left) and details panel (right). Opens by double-click | `blueprint.mjs render` |
 | `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
 
 Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
@@ -15,15 +15,16 @@ Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
 ## Commands
 
 ```bash
-node <skill-dir>/scripts/blueprint.mjs validate <project-dir>          # errors + warnings
-node <skill-dir>/scripts/blueprint.mjs render   <project-dir>          # writes blueprint.html + blueprint.md
-node <skill-dir>/scripts/blueprint.mjs slice    <project-dir> --phase 4  # the build brief for one phase
-node <skill-dir>/scripts/blueprint.mjs check    <project-dir> [--update] # compare with the real code
-node <skill-dir>/scripts/blueprint.mjs tests    <project-dir>            # the attack-test checklist, with ids
-node <skill-dir>/scripts/blueprint.mjs certify  <project-dir> [--verify] # security certificate from the test results
+node <skill-dir>/scripts/blueprint.mjs validate  <project-dir>          # errors + warnings
+node <skill-dir>/scripts/blueprint.mjs render    <project-dir>          # writes blueprint.html + blueprint.md
+node <skill-dir>/scripts/blueprint.mjs slice     <project-dir> --phase 4  # the build brief for one phase
+node <skill-dir>/scripts/blueprint.mjs check     <project-dir> [--update] # compare with the real code (pages, API routes, permissions)
+node <skill-dir>/scripts/blueprint.mjs theme-css <project-dir> --out src/styles/theme.css # generate theme.css from brand
+node <skill-dir>/scripts/blueprint.mjs tests     <project-dir>            # the attack-test checklist, with ids
+node <skill-dir>/scripts/blueprint.mjs certify   <project-dir> [--verify] # security certificate from the test results
 ```
 
-`assets/blueprint-example.json` is a complete example (a jewellery and PDF-pattern shop). Copy its shape.
+`assets/blueprint-example.json` is a complete example (Atishop, an online store selling everyday goods and digital downloads). Copy its shape.
 
 ## Format
 
@@ -47,9 +48,9 @@ node <skill-dir>/scripts/blueprint.mjs certify  <project-dir> [--verify] # secur
 }
 ```
 
-### Brand (optional, recommended)
+### Brand (recommended)
 
-A top-level `brand` object shows the palette and fonts at the top of `blueprint.html`, and `validate` warns when a colour pair fails contrast (4.5:1 text, 3:1 accents). Shape: see `brand-theme.md` ("In the blueprint").
+A top-level `brand` object powers the interactive **Brand** tab in `blueprint.html` (logos for light/dark/favicon, full light & dark + status colour system, Display/Body/Mono font pickers, granular type scale for Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph and Caption, shape/motion tokens, live preview, and JSON/`theme.css` export). `validate` checks every colour pair for WCAG 2.2 AA contrast, and `theme-css` writes `src/styles/theme.css` directly from it. Shape: see `brand-theme.md` ("In the blueprint").
 
 ### Node types (left to right in the graph)
 
@@ -102,7 +103,7 @@ Keep it at the level a person would recognise. A page, a meaningful section, a r
 
 - **Start of phase:** run `slice --phase N`. It lists exactly what this phase builds and every connection to earlier phases. Build to that list and its file paths.
 - **While building:** if reality differs from the plan (a page splits in two, an action needs another permission), update the JSON first, then the code.
-- **End of phase:** run `check --update`. It marks nodes whose files now exist as `built`, flags staff actions whose file never mentions their permission (a likely missing server-side check), lists pages in the code that aren't on the map, and lists planned files that are missing. Mark nodes `tested` once their tests pass. Then re-render and commit the blueprint with the phase.
+- **End of phase:** run `check --update`. It marks nodes whose files now exist as `built`, flags staff actions whose code never checks their permission (ignoring comments), lists pages and API routes (`route.ts`) in the code that aren't on the map, and lists planned files that are missing. Mark nodes `tested` once their tests pass. Then re-render and commit the blueprint with the phase.
 
 ## Existing projects
 

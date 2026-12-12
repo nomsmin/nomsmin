@@ -4,10 +4,26 @@
   "updated": "2026-11-07",
   "description": "Example: Atishop, an online store selling everyday products and a few digital downloads. bKash and cash on delivery, owner plus two helpers.",
   "brand": {
-    "name": "Atishop", "mode": "auto",
-    "fonts": { "display": "Fraunces", "body": "Hind Siliguri" },
-    "colors": { "background": "#faf7f2", "text": "#1f1b16", "muted": "#675e55", "primary": "#2f5d50", "accent": "#99682a" },
-    "dark": { "background": "#14110e", "text": "#efe9e1", "muted": "#a89d90", "primary": "#7fb8a6", "accent": "#d9a55a" }
+    "name": "Atishop",
+    "tagline": "Everyday essentials and digital downloads, delivered across Bangladesh.",
+    "mode": "auto",
+    "adminTheme": "neutral-accent",
+    "logo": { "light": "", "dark": "", "favicon": "", "alt": "Atishop" },
+    "fonts": { "display": "Fraunces", "body": "Hind Siliguri", "mono": "DM Mono" },
+    "typography": {
+      "h1": { "label": "Heading", "font": "display", "size": "2.5rem", "weight": 700, "lineHeight": 1.15, "letterSpacing": "-0.02em" },
+      "h2": { "label": "Medium heading", "font": "display", "size": "1.75rem", "weight": 600, "lineHeight": 1.22, "letterSpacing": "-0.015em" },
+      "h3": { "label": "Small heading", "font": "display", "size": "1.25rem", "weight": 600, "lineHeight": 1.3, "letterSpacing": "-0.01em" },
+      "body1": { "label": "Body 1", "font": "body", "size": "1.125rem", "weight": 400, "lineHeight": 1.6, "letterSpacing": "0em" },
+      "body2": { "label": "Body 2", "font": "body", "size": "0.9375rem", "weight": 400, "lineHeight": 1.55, "letterSpacing": "0em" },
+      "paragraph": { "label": "Paragraph", "font": "body", "size": "1rem", "weight": 400, "lineHeight": 1.65, "letterSpacing": "0em" },
+      "caption": { "label": "Caption / Label", "font": "body", "size": "0.8125rem", "weight": 500, "lineHeight": 1.4, "letterSpacing": "0.01em" }
+    },
+    "colors": { "background": "#faf7f2", "surface": "#ffffff", "surface2": "#f2ede4", "text": "#1f1b16", "muted": "#675e55", "border": "#e4ddd2", "primary": "#2f5d50", "accent": "#99682a", "focus": "#2f5d50" },
+    "dark": { "background": "#14110e", "surface": "#1c1814", "surface2": "#25201b", "text": "#efe9e1", "muted": "#a89d90", "border": "#312a24", "primary": "#7fb8a6", "accent": "#d9a55a", "focus": "#7fb8a6" },
+    "status": { "success": "#1f884d", "warning": "#b7791f", "danger": "#c53030", "info": "#2563eb" },
+    "shape": { "radiusSm": "6px", "radiusMd": "10px", "radiusLg": "16px", "borderWidth": "1px", "spaceBase": "4px" },
+    "motion": { "preset": "crisp" }
   },
   "nodes": [
     { "id": "page.home", "type": "page", "label": "Home", "area": "storefront", "route": "/", "file": "src/app/(site)/page.tsx", "phase": 6, "status": "planned", "about": "First thing visitors see: new arrivals, deals and why to trust the shop." },

@@ -14,7 +14,7 @@ What this mode reproduces for the user's own site: layout, spacing, type scale, 
 
 The user provides access to their own site: a URL, or an export or repo. Capture it into `docs/nomsmin/reference/` as plain data to build from.
 
-If the agent can drive a browser (Claude in Chrome, or the built-in browser), capture across the three breakpoints (about 390, 820 and 1280 px), in light and dark if the site has both:
+If the agent can drive a browser (via its built-in browser or a browser automation extension/MCP), capture across the three breakpoints (about 390, 820 and 1280 px), in light and dark if the site has both:
 - **Full-page screenshots** per page and breakpoint, the visual source of truth.
 - **The computed design system**, pulled with a small script in the page: font families, the type scale actually used, the colour palette (grouped and counted), spacing values, border radii, shadows, and container widths. Save as `reference/design-tokens.json`.
 - **Structure** per page: a readable outline of sections and components (hero, nav, card grid, footer), with the real text and image URLs. Save as `reference/<page>.md`.

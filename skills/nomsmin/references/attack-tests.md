@@ -6,7 +6,7 @@ Nomsmin's job is to build a system that holds up to real abuse, so these tests r
 
 ## How it's driven
 - Generate most cases **from the blueprint**: every `action` with a `requires` link becomes "a user without that permission is rejected"; every page with `access: user` or `staff` becomes "a signed-out or wrong-role request is rejected"; every `reads`/`writes` on a per-user resource becomes an ownership (IDOR) test. A helper can emit a checklist from `blueprint.json`; the agent writes the actual tests.
-- Use the installed skills where they fit: **security-review** and **security-scan** (ECC) for reading the code and the `.claude` config, **browser-qa** and **e2e-testing** for driving the app, **verification-loop** for the build/type/lint/test/secret gate. Nomsmin's safety rules decide pass or fail.
+- Use the installed skills where they fit: **security-review** and **security-scan** (ECC) for reading the code and the agent config, **browser-qa** and **e2e-testing** for driving the app, **verification-loop** for the build/type/lint/test/secret gate. Nomsmin's safety rules decide pass or fail.
 - If the agent can run subagents, run the sections in parallel.
 
 ## 1. Authentication
@@ -50,7 +50,7 @@ Nomsmin's job is to build a system that holds up to real abuse, so these tests r
 - `gitleaks`/trufflehog over full history: clean, or every hit rotated.
 - No secret in the client bundle (grep built `.next/static` for key prefixes and the DB URL).
 - `npm audit` (or pnpm/yarn): no unfixed high/critical; `knip` for unused packages.
-- `security-scan` (ECC) over the `.claude` config: no risky hooks or MCP config.
+- `security-scan` (ECC) over the agent config folder (if present): no risky hooks or MCP config.
 
 ## 7. API pass (for every endpoint and public API)
 - Each endpoint: authn required where it should be, authz enforced, input validated (reject unknown fields, wrong types, huge payloads), correct status codes, pagination capped, errors don't leak internals.

@@ -8,20 +8,41 @@ Example: Atishop, an online store selling everyday products and a few digital do
 
 ## Brand
 
-- Fonts: display **Fraunces**, body **Hind Siliguri**
-- Theme mode: auto
+- Tagline: Everyday essentials and digital downloads, delivered across Bangladesh.
+- Fonts: display **Fraunces**, body **Hind Siliguri**, mono **DM Mono**
+- Theme mode: auto · Admin theme: neutral-accent
+
+### Type scale
+
+| Role | Font | Size | Weight | Line height | Tracking |
+| --- | --- | --- | --- | --- | --- |
+| Heading (`h1`) | display | `2.5rem` | 700 | 1.15 | `-0.02em` |
+| Medium heading (`h2`) | display | `1.75rem` | 600 | 1.22 | `-0.015em` |
+| Small heading (`h3`) | display | `1.25rem` | 600 | 1.3 | `-0.01em` |
+| Body 1 (`body1`) | body | `1.125rem` | 400 | 1.6 | `0em` |
+| Body 2 (`body2`) | body | `0.9375rem` | 400 | 1.55 | `0em` |
+| Paragraph (`paragraph`) | body | `1rem` | 400 | 1.65 | `0em` |
+| Caption / Label (`caption`) | body | `0.8125rem` | 500 | 1.4 | `0.01em` |
+
+### Contrast
 
 | Theme | Pair | Colours | Contrast | Needs |
 | --- | --- | --- | --- | --- |
 | light | body text | `#1f1b16` on `#faf7f2` | 16.02:1 ✓ | 4.5:1 |
 | light | secondary text | `#675e55` on `#faf7f2` | 5.94:1 ✓ | 4.5:1 |
+| light | body text on surface | `#1f1b16` on `#ffffff` | 17.12:1 ✓ | 4.5:1 |
+| light | secondary text on surface | `#675e55` on `#ffffff` | 6.35:1 ✓ | 4.5:1 |
 | light | primary colour (links, buttons, focus) | `#2f5d50` on `#faf7f2` | 7.01:1 ✓ | 3:1 |
 | light | accent colour | `#99682a` on `#faf7f2` | 4.50:1 ✓ | 3:1 |
+| light | focus ring | `#2f5d50` on `#faf7f2` | 7.01:1 ✓ | 3:1 |
 | light | button text on primary (white) | `#ffffff` on `#2f5d50` | 7.49:1 ✓ | 4.5:1 |
 | dark | body text | `#efe9e1` on `#14110e` | 15.60:1 ✓ | 4.5:1 |
 | dark | secondary text | `#a89d90` on `#14110e` | 7.07:1 ✓ | 4.5:1 |
+| dark | body text on surface | `#efe9e1` on `#1c1814` | 14.63:1 ✓ | 4.5:1 |
+| dark | secondary text on surface | `#a89d90` on `#1c1814` | 6.63:1 ✓ | 4.5:1 |
 | dark | primary colour (links, buttons, focus) | `#7fb8a6` on `#14110e` | 8.34:1 ✓ | 3:1 |
 | dark | accent colour | `#d9a55a` on `#14110e` | 8.49:1 ✓ | 3:1 |
+| dark | focus ring | `#7fb8a6` on `#14110e` | 8.34:1 ✓ | 3:1 |
 | dark | button text on primary (near-black) | `#111111` on `#7fb8a6` | 8.37:1 ✓ | 4.5:1 |
 
 ## Site map

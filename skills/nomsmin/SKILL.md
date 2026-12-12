@@ -1,9 +1,9 @@
 ---
 name: nomsmin
-description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder.
+description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -24,7 +24,7 @@ Everything Nomsmin decides lives in the user's project under `docs/nomsmin/`, so
 | `progress.md` | Phase status, how each phase was tested, what's next, open questions |
 | `data-model.md` | Tables, relations and a Mermaid ER diagram |
 | `blueprint.json` | The site's wiring map: every page, section, action, permission, table, event and what happens next, with the phase and file each one belongs to |
-| `blueprint.html` | The same map as an interactive picture anyone can read (site map, connections graph, build plan). Generated, never hand-edited |
+| `blueprint.html` | The same map as an interactive picture anyone can read (site map, connections graph, **Brand** studio for logos/colours/fonts/type scale, build plan and security tab). Generated, never hand-edited |
 | `blueprint.md` | Readable version of the map. Graphify ingests it, so the plan and the code end up in one graph |
 | `gap-report.md` | Existing projects only: what exists vs what Nomsmin expects |
 | `security-report.md` | A plain-language summary with a security score, then the findings, fixes, retests and steps only the user can do (`assets/security-report-template.md`) |
@@ -67,7 +67,7 @@ Ask them all in **one message**, numbered, each with a default in brackets, so t
 6. **How will you get paid?** [Stripe. In Bangladesh: SSLCommerz or bKash, plus cash on delivery]
 7. **Which optional add-ons do you want now?** Show the short list from `references/addons.md`. [none now; add them in Phase 9]
 8. **Where will it run?** [Vercel plus a managed Postgres such as Neon or Supabase]
-9. **Do you have a brand, and light, dark or both?** Logo, colours, fonts, or a design system. [no brand yet: a neutral theme until Phase 3 sets a direction; light and dark that follow the visitor's device]
+9. **Do you have a brand, and light, dark or both?** Logo (light/dark/favicon), colours, fonts and type scale (headings, body 1, body 2, paragraph), or a design system. [no brand yet: a neutral theme editable in the Blueprint's **Brand** tab; light and dark that follow the visitor's device]
 10. **Who is the first super admin**, and roughly how many admins and moderators will there be? [the user's own email; 1 admin, 0 to 3 moderators]
 11. **How big in year one?** Products, orders per day, visitors per month. [under 1,000 products, under 100 orders a day]
 
@@ -81,15 +81,15 @@ One phase at a time. Load **only** the reference files listed for the phase you'
 
 | # | Phase | What gets built | Read |
 | --- | --- | --- | --- |
-| 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (the visual map of every page and connection). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `existing-project.md` or `multi-tenant.md` by start mode |
-| 1 | Foundation | Next.js + Postgres, folders, env validation, migrations, theme file, staging deploy, error monitoring | `architecture.md`, `build-phases.md`, `brand-theme.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
+| 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (visual map + Brand studio for logos, colours, fonts & type scale). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `brand-theme.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `design-reference.md`, `existing-project.md` or `multi-tenant.md` by start mode |
+| 1 | Foundation | Next.js + Postgres, local Docker stack, folders, env validation, migrations, generated `theme.css`, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md`, `build-phases.md`, `brand-theme.md`, `forms-errors-media.md`, `deployment-ops.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
 | 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator (plus the pack's roles), permission checklist, server-side checks, audit log | `roles-permissions.md`, the pack, `security.md` (Auth) |
-| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md`, the pack |
-| 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons | `products-orders.md`, the pack, `performance.md` (Back end) |
-| 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `risk-flags.md` (2, 3) |
-| 6 | Website content | Components, page composer, menus, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `brand-theme.md`; `site-rebuild.md` (rebuild) |
+| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md`, `forms-errors-media.md`, the pack |
+| 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons, presigned uploads | `products-orders.md`, `forms-errors-media.md`, the pack, `performance.md` (Back end) |
+| 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `deployment-ops.md` (Jobs), `risk-flags.md` (2, 3) |
+| 6 | Website content | Components, page composer, menus, media library, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `brand-theme.md`, `forms-errors-media.md`; `site-rebuild.md` (rebuild) |
 | 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end), `ui-patterns.md` (Reduced motion) |
-| 8 | Launch and attack check | Security checklist, the attack and API test suite, fixing and retesting every high and critical finding, the security report and certificate, performance budgets, contrast in both themes, backups, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md` |
+| 8 | Launch and attack check | Security checklist, the attack and API test suite, fixing and retesting every high and critical finding, the security report and certificate, performance budgets, contrast in both themes, backups, domain cutover & rollback runbook, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md`, `deployment-ops.md` |
 | 9 | Add-ons | Only the optional modules the site needs (including the pack's nice-to-haves), one at a time | `addons.md`, the pack |
 
 All reference files are in `references/` (packs in `references/packs/`). `build-phases.md` has each phase's task list and its definition of done. **Demo mode** (`demo-mode.md`) replaces phases 1 to 9 with one fast demo build.

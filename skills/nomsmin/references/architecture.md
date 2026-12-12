@@ -25,10 +25,10 @@ Pick boring, well-documented tools. A vibe coder will need to search for help, a
 | Tables | TanStack Table + Virtuoso for long lists | Table-first admin screens (the Stripe pattern) |
 | Command menu / toasts / OTP | cmdk / Sonner / input-otp | Emil's picks |
 | Charts | recharts. Liveline for live streams | Emil's picks |
-| Theme | CSS variables in `src/styles/theme.css`, light and dark via `next-themes` | One file for every colour, font, radius and space token (`brand-theme.md`) |
+| Theme | CSS variables in `src/styles/theme.css` (generated via `blueprint.mjs theme-css`), light and dark via `next-themes` | One file for every colour, font, full type scale, radius, space and motion token (`brand-theme.md`) |
 | Motion | CSS transitions first, `motion` for springs and layout | Emil's skills decide the details |
 | Client state / server state | zustand (rarely needed) / TanStack Query or server components | Prefer server components plus server actions |
-| Background jobs | pg-boss (queues inside Postgres) | No extra infra. Inngest or Trigger.dev if serverless-only hosting needs it |
+| Background jobs | Serverless (Vercel): DB `event_outbox` + authenticated Cron route, or Inngest / Trigger.dev. VPS / Docker: `pg-boss` | `pg-boss` needs a persistent Node worker process; pick the option that matches your host (`deployment-ops.md`) |
 | Email | Resend + React Email | Any SMTP provider works. Templates live in the DB (editable in admin) |
 | File storage | S3-compatible (Cloudflare R2, S3, Supabase Storage) with signed uploads | Never store uploads on the app server's disk |
 | Payments | Stripe. Bangladesh: SSLCommerz, bKash; cash on delivery as a manual method | Behind a single `PaymentProvider` interface |
@@ -96,6 +96,13 @@ Build that small `action` helper in Phase 2 (or use `next-safe-action` with a pe
 
 **Reusable components.** Admin screens are assembled from shared pieces (`DataTable`, `EntityHeader`, `ActionBar`, `FormSection`, `EmptyState`, `StatTile`), not copy-pasted.
 
+**Modern Next.js & Tailwind v4 guardrails.**
+- In Next.js 15/16 App Router, `params`, `searchParams`, `cookies()`, and `headers()` are **async** — always `await` them.
+- Next.js 16 uses `proxy.ts` (renamed from `middleware.ts`); either way, treat it only as a routing/redirect helper and never as the sole auth boundary.
+- Import `"server-only"` in DB clients, payment SDKs, and secret helpers so a client component can never accidentally bundle them.
+- In Tailwind CSS v4, map CSS variables from `src/styles/theme.css` inside `@theme inline { ... }` so utility classes (`bg-primary`, `text-text-muted`) stay synced with light/dark mode automatically.
+- Standardise action/API results, error boundaries, form handling, and presigned media uploads using `forms-errors-media.md`.
+
 ## 4. Core data model
 
 Draw this in `docs/nomsmin/data-model.md` as a Mermaid `erDiagram`, trimmed to what the site needs. Product-type tables appear only for the chosen types.
@@ -132,14 +139,16 @@ Index every foreign key and every column used in a `WHERE` or `ORDER BY` on admi
 
 ## 5. Event system
 
-Business events (`order.placed`, `order.paid`, `order.shipped`, `user.banned`, `stock.low`) are written to `event_outbox` **in the same transaction** as the change that caused them. A pg-boss worker reads the outbox and fans out to handlers: send email, adjust stock, notify admins, call outgoing webhooks, post to WhatsApp (add-on). Handlers are idempotent (they record which events they've already handled), so retries are safe.
+Business events (`order.placed`, `order.paid`, `order.shipped`, `user.banned`, `stock.low`) are written to `event_outbox` **in the same transaction** as the change that caused them. On serverless hosts (Vercel), an authenticated cron route or Inngest/Trigger.dev drains the outbox with `FOR UPDATE SKIP LOCKED`; on a VPS/container, a `pg-boss` worker does the same. Handlers fan out to send email, adjust stock, notify admins, call outgoing webhooks, or post to WhatsApp (add-on). Handlers are idempotent (they record which events they've already handled), so retries are safe.
 
 Why: if you send the email inside the request and the transaction rolls back, the customer gets a confirmation for an order that doesn't exist. The outbox makes "change + event" atomic.
 
 ## 6. Environments, CI/CD, monitoring
 
+See `deployment-ops.md` for the full local Docker setup (`docker-compose.yml` with Postgres + Mailpit), environment isolation, expand–contract zero-downtime migrations, structured logging, health checks, rollback runbook, and domain cutover checklist.
+
 - **Environments:** local, staging, production, each with its own database and keys. Staging uses payment test mode.
-- **CI** (GitHub Actions or the host's CI): install, typecheck, lint, unit tests, build, Playwright smoke tests, `drizzle-kit check`. Block merging on red.
+- **CI** (GitHub Actions or the host's CI): install, typecheck, lint, raw-colour check, unit tests, build, Playwright smoke tests, `drizzle-kit check`. Block merging on red.
 - **Migrations** run as a deploy step, never by hand on production. Each one is reviewed for data loss.
 - **Error monitoring:** Sentry in client, server and edge runtimes. Alerts go to the owner's email.
 - **Health:** `/api/health` checks DB connectivity. Uptime monitoring pings it.

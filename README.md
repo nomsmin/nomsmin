@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-2c56c9">
+  <img alt="Version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -71,7 +71,7 @@ Before writing code, Nomsmin draws a blueprint of every page, button, permission
 - **An admin that runs the business.** Products, orders and customers, with super admin, admin and moderator roles, 2FA and an audit log.
 - **Only what you sell.** Physical goods, downloads, services, subscriptions, bookings or courses.
 - **Payments that can't double-charge.** Server-side totals and verified, idempotent webhooks. Stripe, SSLCommerz, bKash and cash on delivery.
-- **Your brand, light and dark.** One theme file, contrast-checked.
+- **Your brand, light and dark.** Interactive **Brand** tab in the blueprint for logos, colours, fonts and full type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph), contrast-checked and exported straight to `theme.css`.
 - **Your industry.** Packs for SaaS, gyms, salons, clinics, schools, restaurants and real estate.
 - **Your existing project.** It scans, writes a gap report, and builds on the auth you already have.
 

@@ -107,10 +107,14 @@ const where = (pred) => skills.filter(pred).map((s) => `${s.path}${s.version ? `
 const companions = {
   impeccable: where((s) => norm(s.name) === "impeccable"),
   "emil-kowalski": where((s) => norm(s.name) === "emil-design-eng"),
+  ponytail: where((s) => norm(s.name) === "ponytail" || norm(s.name) === "ponytail-review"),
+  rea: where((s) => norm(s.name) === "reverse-engineer-anything" || norm(s.name) === "rea"),
   graphify: where((s) => norm(s.name) === "graphify"),
+  stageshow: where((s) => norm(s.name) === "stageshow"),
+  "ui-ux-pro-max": where((s) => norm(s.name) === "ui-ux-pro-max"),
+  egm: where((s) => /(^|[-_ ])(egm|goldfish)([-_ ]|$)/.test(norm(s.name))),
   "skill-creator": where((s) => norm(s.name) === "skill-creator"),
   "taste-skill": where((s) => /taste/.test(norm(s.name))),
-  stageshow: where((s) => norm(s.name) === "stageshow"),
 };
 const emilCount = new Set(skills.filter((s) => EMIL.has(norm(s.name))).map((s) => norm(s.name))).size;
 
@@ -141,6 +145,8 @@ let graphifyCli = null;
 const INSTALL = {
   impeccable: { why: "Main UI skill: design direction, polish, critique, anti-AI-slop. Owns visual design in Phases 3, 6, 7.", command: "npx impeccable install" },
   "emil-kowalski": { why: "Motion, interaction details, library picks, mobile feel, break-ui stress tests.", command: "npx skills add emilkowalski/skills" },
+  ponytail: { why: "Write-less-code discipline and focused reviews; reinforces Nomsmin's reuse rule.", command: "npx skills add DietrichGebert/ponytail -s ponytail ponytail-review" },
+  rea: { why: "Reconstructs built sites; powers rebuild mode for sites the user owns or is authorized to rebuild.", command: "npx skills add morluto/rea -s reverse-engineer-anything" },
   graphify: { why: "Turns the codebase into a searchable knowledge graph; essential for existing projects.", command: "uv tool install graphifyy && graphify install   (or: pipx install graphifyy / pip install graphifyy)" },
   stageshow: { why: "Faux product UI and animated product demos (browser and phone frames, cursor walkthroughs) for the marketing site, docs heroes and investor demos. Phases 6 and 9.", command: "npx skills add benjitaylor/skills -s stageshow" },
 };

@@ -10,12 +10,19 @@ Read in Phase 1 (create the theme file), Phase 3 (fill it from the brand), Phase
 
 | Group | Tokens |
 | --- | --- |
-| Colour | `--bg` `--surface` `--surface-2` `--text` `--text-muted` `--border` `--primary` `--primary-contrast` (text on primary) `--accent` `--focus` |
+| Colour | `--bg` `--surface` `--surface-2` `--text` `--text-muted` `--border` `--primary` `--primary-contrast` (text on primary) `--accent` `--accent-contrast` `--focus` |
 | Status (fixed, never the brand colour) | `--success` `--warning` `--danger` `--info` |
-| Type | `--font-display` `--font-body` `--font-mono`, a fluid scale `--text-xs` … `--text-3xl` (`clamp()`), line heights |
+| Type families | `--font-display` `--font-body` `--font-mono` |
+| Type scale (with `.type-*` helpers) | `h1` (Heading), `h2` (Medium heading), `h3` (Small heading), `body1` (Body 1), `body2` (Body 2), `paragraph` (Paragraph), `caption` (Caption / Label) — each with font, size, weight, line-height and letter-spacing tokens |
 | Shape | `--radius-sm` `--radius-md` `--radius-lg` `--radius-full`, `--shadow-1` … `--shadow-3`, `--border-width` |
 | Space | `--space-1` … `--space-12` on a 4px base |
 | Motion | `--duration-instant` `--duration-fast` `--duration-normal` `--duration-slow` `--duration-sheet`, `--ease-out` `--ease-in-out` `--ease-drawer`, `--enter-distance` (Emil Kowalski's skills pick the values when installed; otherwise the defaults in `ui-patterns.md`, Motion defaults, including reduced motion) |
+
+Generate `src/styles/theme.css` directly from the blueprint's `brand` object instead of hand-writing tokens:
+
+```bash
+node <skill-dir>/scripts/blueprint.mjs theme-css <project-dir> --out src/styles/theme.css
+```
 
 ## Where the values come from
 
@@ -88,17 +95,32 @@ Every one of these reads the brand setting or tokens, and none is hard-coded:
 - [ ] Maintenance page and 404 page
 - [ ] Admin sidebar logo and login screen
 
-## In the blueprint
+## In the blueprint (and the Brand tab)
 
-Record the brand in `blueprint.json` so the visual map shows it and `blueprint.mjs validate` checks its contrast:
+Record the brand in `blueprint.json` so the **Brand** tab in `blueprint.html` lets the owner upload logos (light, dark, favicon), pick every light/dark and status colour with live WCAG 2.2 AA contrast checks, choose fonts, tune the full type scale (`h1` Heading, `h2` Medium heading, `h3` Small heading, `body1` Body 1, `body2` Body 2, `paragraph` Paragraph, `caption` Caption), preview storefront + admin UI in both themes, and export updated `blueprint.json` or `theme.css`. `blueprint.mjs validate` checks every colour pair, and `blueprint.mjs theme-css` generates `src/styles/theme.css` directly from it:
 
 ```json
 "brand": {
-  "name": "Rupa Silver",
+  "name": "Atishop",
+  "tagline": "Everyday essentials and digital downloads.",
   "mode": "auto",
-  "fonts": { "display": "Fraunces", "body": "Hind Siliguri" },
-  "colors": { "background": "#faf7f2", "text": "#1f1b16", "muted": "#6b6259", "primary": "#2f5d50", "accent": "#a8742a" },
-  "dark":   { "background": "#14110e", "text": "#efe9e1", "muted": "#a89d90", "primary": "#7fb8a6", "accent": "#d9a55a" }
+  "adminTheme": "neutral-accent",
+  "logo": { "light": "/brand/logo-light.svg", "dark": "/brand/logo-dark.svg", "favicon": "/brand/favicon.svg", "alt": "Atishop" },
+  "fonts": { "display": "Fraunces", "body": "Hind Siliguri", "mono": "DM Mono" },
+  "typography": {
+    "h1":        { "label": "Heading",         "font": "display", "size": "2.5rem",    "weight": 700, "lineHeight": 1.15, "letterSpacing": "-0.02em" },
+    "h2":        { "label": "Medium heading",  "font": "display", "size": "1.75rem",   "weight": 600, "lineHeight": 1.22, "letterSpacing": "-0.015em" },
+    "h3":        { "label": "Small heading",   "font": "display", "size": "1.25rem",   "weight": 600, "lineHeight": 1.3,  "letterSpacing": "-0.01em" },
+    "body1":     { "label": "Body 1",          "font": "body",    "size": "1.125rem",  "weight": 400, "lineHeight": 1.6,  "letterSpacing": "0em" },
+    "body2":     { "label": "Body 2",          "font": "body",    "size": "0.9375rem", "weight": 400, "lineHeight": 1.55, "letterSpacing": "0em" },
+    "paragraph": { "label": "Paragraph",       "font": "body",    "size": "1rem",      "weight": 400, "lineHeight": 1.65, "letterSpacing": "0em" },
+    "caption":   { "label": "Caption / Label", "font": "body",    "size": "0.8125rem", "weight": 500, "lineHeight": 1.4,  "letterSpacing": "0.01em" }
+  },
+  "colors": { "background": "#faf7f2", "surface": "#ffffff", "surface2": "#f2ede4", "text": "#1f1b16", "muted": "#675e55", "border": "#e4ddd2", "primary": "#2f5d50", "accent": "#99682a", "focus": "#2f5d50" },
+  "dark":   { "background": "#14110e", "surface": "#1c1814", "surface2": "#25201b", "text": "#efe9e1", "muted": "#a89d90", "border": "#312a24", "primary": "#7fb8a6", "accent": "#d9a55a", "focus": "#7fb8a6" },
+  "status": { "success": "#1f884d", "warning": "#b7791f", "danger": "#c53030", "info": "#2563eb" },
+  "shape":  { "radiusSm": "6px", "radiusMd": "10px", "radiusLg": "16px", "borderWidth": "1px", "spaceBase": "4px" },
+  "motion": { "preset": "crisp" }
 }
 ```
 

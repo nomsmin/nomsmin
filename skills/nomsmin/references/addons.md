@@ -1,6 +1,6 @@
 # Optional add-ons
 
-Read in Phase 9, and show the short list in setup question 5. Build each chosen add-on as a mini-phase (plan, build, test, commit), one at a time. Every add-on checks permissions on the server and must not break the performance budgets.
+Read in Phase 9, and show the short list in setup question 7. Build each chosen add-on as a mini-phase (plan, build, test, commit), one at a time. Every add-on checks permissions on the server and must not break the performance budgets.
 
 ## Short list (for the setup question)
 Live activity graph · Behaviour analytics · Support chat and unified inbox · Integrations hub (WhatsApp, Messenger, Instagram) · Reviews · Abandoned cart · Bulk actions and copy-as-rule · Log in as user · CSV import/export · Multi-language and multi-currency · GDPR tools (core for EU audiences) · Webhooks and API keys · Feature flags · Approval workflow · PWA and push · Marketing, referral and affiliate · Loyalty points and tiers
