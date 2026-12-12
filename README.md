@@ -51,6 +51,8 @@ Or, in Claude Code, as a plugin:
 /plugin install nomsmin@nomsmin
 ```
 
+It then offers the recommended companion skills (design, motion, write-less-code, rebuild). It asks first; say no and nothing else is installed.
+
 **2. Restart your agent.**
 
 **3. Describe your site.** For example: *"I sell handmade jewellery in Dhaka. Me and two helpers will run it."* Or call it directly with `/nomsmin` in Claude Code or `$nomsmin` in Codex.

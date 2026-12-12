@@ -2,6 +2,9 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## Unreleased
+- **Installer offers companion skills:** after installing Nomsmin, `install.mjs` (and `npx nomsmin`) asks once whether to install the recommended companions, ticking the safe, non-overlapping set (Impeccable, Emil Kowalski skills, Ponytail, REA) and offering Stageshow, Graphify and UI UX Pro Max unticked. `--with-companions`, `--with-companions=<ids>` and `--no-companions` for scripts. Never installs without a yes or a flag; a failed companion is reported and skipped, and Nomsmin's own install still succeeds. *Applies to existing sites:* no (installer only).
+
 ## 0.8.0 (2026-12-11)
 - **Find, fix and retest:** the Phase 8 security pass no longer stops at a list of problems. For every critical and high finding the agent writes a failing test, makes a small fix in its own commit, then reruns that test and the whole suite, repeating until nothing critical or high is open (at most three tries per finding before asking). Fixes that change owner-chosen behaviour need the user's OK, and anything only the user can do (rotating a leaked key at the provider, 2FA on their accounts, DNS records) stays a clear manual step until they confirm it (`security.md`, `launch-check.md`). *Applies to existing sites:* yes. Offer to rerun the launch check with the loop.
 - **Plain-language security report:** `security-report.md` now opens with a summary a non-coder can read, a score out of 100 with a Green, Amber or Red light and a verdict, and a checklist of "Things only you can do", followed by the technical findings table with retest results. New template: `assets/security-report-template.md`. *Applies to existing sites:* yes. Offer to rewrite the existing report in the new format.
