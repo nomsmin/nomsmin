@@ -42,12 +42,13 @@ Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/bluepr
 
 - **Map:** a mind map of the whole site you can drag and zoom, with progress on every branch.
 - **Flow:** click a page, button or table and its whole chain lights up: who's allowed, the data it changes and what happens next.
+- **Brand:** an interactive brand studio to upload light/dark logos and favicon, pick light, dark and status colours with live WCAG 2.2 AA contrast checks, choose fonts, tune the full type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption), preview storefront + admin UI in both themes, and export `blueprint.json` or `theme.css`.
 - **Build plan:** every phase, what it builds and how much is done.
 - **Security:** a readiness score, every check in plain words, and the attack-test results.
 
 Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`), which flags staff actions that never check their permission and pages missing from the map. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one graph.
 
-[Open the live demo](https://nomsmin.github.io/nomsmin/demo/), an example jewellery shop. Its source is in [`examples/rupa-silver`](../examples/rupa-silver).
+[Open the live demo](https://nomsmin.github.io/nomsmin/demo/), an example online store called Atishop. Its source is in [`examples/rupa-silver`](../examples/rupa-silver).
 
 ## Security
 

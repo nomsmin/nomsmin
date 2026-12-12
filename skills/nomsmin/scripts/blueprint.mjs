@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Nomsmin blueprint tool. Node 18+, no dependencies.
 //
-//   node blueprint.mjs validate <project-dir | blueprint.json>
-//   node blueprint.mjs render   <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
-//   node blueprint.mjs slice    <project-dir | blueprint.json> --phase <0-9>
-//   node blueprint.mjs check    <project-dir> [--update]
-//   node blueprint.mjs tests    <project-dir | blueprint.json>
-//   node blueprint.mjs certify  <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
+//   node blueprint.mjs validate  <project-dir | blueprint.json>
+//   node blueprint.mjs render    <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
+//   node blueprint.mjs slice     <project-dir | blueprint.json> --phase <0-9>
+//   node blueprint.mjs check     <project-dir> [--update]
+//   node blueprint.mjs theme-css <project-dir | blueprint.json> [--out <file>]
+//   node blueprint.mjs tests     <project-dir | blueprint.json>
+//   node blueprint.mjs certify   <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
 //
 // The blueprint lives at <project>/docs/nomsmin/blueprint.json (see references/blueprint.md).
 // render writes blueprint.html (interactive visual map, works offline) and blueprint.md
@@ -44,7 +45,7 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <validate|render|slice|check|tests|certify> <project-dir|blueprint.json> [--phase N] [--update] [--out dir] [--fragment]");
+  console.log("Usage: node blueprint.mjs <validate|render|slice|check|theme-css|tests|certify> <project-dir|blueprint.json> [--phase N] [--update] [--out dir|file] [--fragment]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
@@ -83,7 +84,52 @@ function normalise(bp) {
 }
 const BP = normalise(raw);
 
-// ---------- brand contrast ----------
+// ---------- brand defaults, contrast & theme.css ----------
+const DEFAULT_TYPOGRAPHY = {
+  h1:        { label: "Heading",         font: "display", size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+  h2:        { label: "Medium heading",  font: "display", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
+  h3:        { label: "Small heading",   font: "display", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
+  body1:     { label: "Body 1",          font: "body",    size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
+  body2:     { label: "Body 2",          font: "body",    size: "0.9375rem", weight: 400, lineHeight: 1.55, letterSpacing: "0em" },
+  paragraph: { label: "Paragraph",       font: "body",    size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
+  caption:   { label: "Caption / Label", font: "body",    size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
+};
+const DEFAULT_BRAND = {
+  name: "", tagline: "", mode: "auto", adminTheme: "neutral-accent",
+  logo: { light: "", dark: "", favicon: "", alt: "" },
+  fonts: { display: "Inter", body: "Inter", mono: "DM Mono" },
+  typography: DEFAULT_TYPOGRAPHY,
+  colors: { background: "#ffffff", surface: "#f8f8f7", surface2: "#f0f0ee", text: "#141414", muted: "#5c5c57", border: "#e4e4e0", primary: "#2c56c9", accent: "#0f766e", focus: "#2c56c9" },
+  dark:   { background: "#111112", surface: "#1a1a1c", surface2: "#242428", text: "#ededed", muted: "#a0a0a6", border: "#2f2f35", primary: "#7ea2ff", accent: "#38bdf8", focus: "#7ea2ff" },
+  status: { success: "#1f884d", warning: "#b7791f", danger: "#c53030", info: "#2563eb" },
+  shape:  { radiusSm: "6px", radiusMd: "10px", radiusLg: "16px", borderWidth: "1px", spaceBase: "4px" },
+  motion: { preset: "crisp" },
+};
+function normaliseBrand(b, siteName) {
+  const src = b || {};
+  const typography = {};
+  for (const [k, def] of Object.entries(DEFAULT_TYPOGRAPHY)) {
+    typography[k] = { ...def, ...(src.typography?.[k] || {}) };
+  }
+  const colors = { ...DEFAULT_BRAND.colors, ...(src.colors || {}) };
+  if (!src.colors?.focus && src.colors?.primary) colors.focus = src.colors.primary;
+  const dark = { ...DEFAULT_BRAND.dark, ...(src.dark || {}) };
+  if (!src.dark?.focus && src.dark?.primary) dark.focus = src.dark.primary;
+  return {
+    name: src.name || siteName || "Untitled site",
+    tagline: src.tagline || "",
+    mode: src.mode || "auto",
+    adminTheme: src.adminTheme || "neutral-accent",
+    logo: { ...DEFAULT_BRAND.logo, alt: src.name || siteName || "", ...(src.logo || {}) },
+    fonts: { ...DEFAULT_BRAND.fonts, ...(src.fonts || {}) },
+    typography,
+    colors,
+    dark,
+    status: { ...DEFAULT_BRAND.status, ...(src.status || {}) },
+    shape: { ...DEFAULT_BRAND.shape, ...(src.shape || {}) },
+    motion: { ...DEFAULT_BRAND.motion, ...(src.motion || {}) },
+  };
+}
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function luminance(hex) {
   let h = hex.slice(1);
@@ -92,8 +138,17 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 function contrast(a, b) { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }
+function onColor(hex) { return HEX.test(hex) ? (contrast("#ffffff", hex) >= contrast("#111111", hex) ? "#ffffff" : "#111111") : "#ffffff"; }
 // pairs: [foreground key, background key, minimum ratio, plain-words name]
-const BRAND_PAIRS = [["text", "background", 4.5, "body text"], ["muted", "background", 4.5, "secondary text"], ["primary", "background", 3, "primary colour (links, buttons, focus)"], ["accent", "background", 3, "accent colour"]];
+const BRAND_PAIRS = [
+  ["text", "background", 4.5, "body text"],
+  ["muted", "background", 4.5, "secondary text"],
+  ["text", "surface", 4.5, "body text on surface"],
+  ["muted", "surface", 4.5, "secondary text on surface"],
+  ["primary", "background", 3, "primary colour (links, buttons, focus)"],
+  ["accent", "background", 3, "accent colour"],
+  ["focus", "background", 3, "focus ring"],
+];
 function brandChecks(brand) {
   if (!brand) return [];
   const rows = [];
@@ -106,12 +161,158 @@ function brandChecks(brand) {
       rows.push({ theme: themeName, name, fg: palette[fg], bg: palette[bg], ratio, min, ok: ratio >= min });
     }
     if (palette.primary && HEX.test(palette.primary)) {
-      const onPrimary = contrast("#ffffff", palette.primary) >= contrast("#111111", palette.primary) ? "#ffffff" : "#111111";
+      const onPrimary = onColor(palette.primary);
       const ratio = contrast(onPrimary, palette.primary);
       rows.push({ theme: themeName, name: `button text on primary (${onPrimary === "#ffffff" ? "white" : "near-black"})`, fg: onPrimary, bg: palette.primary, ratio, min: 4.5, ok: ratio >= 4.5 });
     }
   }
+  if (brand.status) {
+    for (const [k, val] of Object.entries(brand.status)) {
+      if (val && !HEX.test(val)) rows.push({ theme: "status", name: `status.${k}`, fg: val, bg: "#ffffff", ratio: null, min: 3, ok: false, bad: true });
+    }
+  }
   return rows;
+}
+function renderThemeCss(bp) {
+  const b = normaliseBrand(bp.meta.brand, bp.meta.site);
+  const c = b.colors, d = b.dark, st = b.status, sh = b.shape, f = b.fonts, ty = b.typography;
+  const basePx = parseFloat(sh.spaceBase) || 4;
+  const preset = b.motion?.preset || "crisp";
+  const dur = preset === "smooth" ? ["120ms", "180ms", "240ms", "340ms", "440ms"] : preset === "reduced" ? ["0.01ms", "0.01ms", "120ms", "150ms", "180ms"] : ["100ms", "150ms", "200ms", "300ms", "400ms"];
+  const fontVar = (role) => role === "display" ? "var(--font-display)" : role === "mono" ? "var(--font-mono)" : "var(--font-body)";
+  const lines = [
+    `/* Generated by Nomsmin from docs/nomsmin/blueprint.json (${b.name}).`,
+    `   Single source of truth for design tokens. No raw hex colours outside this file. */`,
+    "",
+    ":root {",
+    "  /* Brand and surface colours (light) */",
+    `  --bg: ${c.background};`,
+    `  --surface: ${c.surface};`,
+    `  --surface-2: ${c.surface2};`,
+    `  --text: ${c.text};`,
+    `  --text-muted: ${c.muted};`,
+    `  --border: ${c.border};`,
+    `  --primary: ${c.primary};`,
+    `  --primary-contrast: ${onColor(c.primary)};`,
+    `  --accent: ${c.accent};`,
+    `  --accent-contrast: ${onColor(c.accent)};`,
+    `  --focus: ${c.focus || c.primary};`,
+    "",
+    "  /* Semantic status colours (fixed, never brand-coloured) */",
+    `  --success: ${st.success};`,
+    `  --warning: ${st.warning};`,
+    `  --danger: ${st.danger};`,
+    `  --info: ${st.info};`,
+    "",
+    "  /* Font families (load via next/font in layout.tsx) */",
+    `  --font-display: "${f.display}", system-ui, sans-serif;`,
+    `  --font-body: "${f.body}", system-ui, sans-serif;`,
+    `  --font-mono: "${f.mono}", ui-monospace, SFMono-Regular, Menlo, monospace;`,
+    "",
+    "  /* Type scale: Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption */",
+    ...Object.entries(ty).flatMap(([k, t]) => [
+      `  --type-${k}-font: ${fontVar(t.font)};`,
+      `  --type-${k}-size: ${t.size};`,
+      `  --type-${k}-weight: ${t.weight};`,
+      `  --type-${k}-leading: ${t.lineHeight};`,
+      `  --type-${k}-tracking: ${t.letterSpacing};`,
+    ]),
+    "",
+    "  /* Shape and spacing */",
+    `  --radius-sm: ${sh.radiusSm};`,
+    `  --radius-md: ${sh.radiusMd};`,
+    `  --radius-lg: ${sh.radiusLg};`,
+    "  --radius-full: 9999px;",
+    `  --border-width: ${sh.borderWidth};`,
+    "  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05);",
+    "  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08);",
+    "  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.12);",
+    ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `  --space-${n}: ${n * basePx}px;`),
+    "",
+    "  /* Motion tokens */",
+    `  --duration-instant: ${dur[0]};`,
+    `  --duration-fast: ${dur[1]};`,
+    `  --duration-normal: ${dur[2]};`,
+    `  --duration-slow: ${dur[3]};`,
+    `  --duration-sheet: ${dur[4]};`,
+    "  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);",
+    "  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);",
+    "  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
+    `  --enter-distance: ${preset === "reduced" ? "0px" : "8px"};`,
+    "}",
+    "",
+    '@media (prefers-color-scheme: dark) {',
+    '  :root:not([data-theme="light"]) {',
+    `    --bg: ${d.background};`,
+    `    --surface: ${d.surface};`,
+    `    --surface-2: ${d.surface2};`,
+    `    --text: ${d.text};`,
+    `    --text-muted: ${d.muted};`,
+    `    --border: ${d.border};`,
+    `    --primary: ${d.primary};`,
+    `    --primary-contrast: ${onColor(d.primary)};`,
+    `    --accent: ${d.accent};`,
+    `    --accent-contrast: ${onColor(d.accent)};`,
+    `    --focus: ${d.focus || d.primary};`,
+    "    color-scheme: dark;",
+    "  }",
+    "}",
+    "",
+    '[data-theme="dark"] {',
+    `  --bg: ${d.background};`,
+    `  --surface: ${d.surface};`,
+    `  --surface-2: ${d.surface2};`,
+    `  --text: ${d.text};`,
+    `  --text-muted: ${d.muted};`,
+    `  --border: ${d.border};`,
+    `  --primary: ${d.primary};`,
+    `  --primary-contrast: ${onColor(d.primary)};`,
+    `  --accent: ${d.accent};`,
+    `  --accent-contrast: ${onColor(d.accent)};`,
+    `  --focus: ${d.focus || d.primary};`,
+    "  color-scheme: dark;",
+    "}",
+    "",
+    "/* Tailwind CSS v4 token bridge */",
+    "@theme inline {",
+    "  --color-bg: var(--bg);",
+    "  --color-surface: var(--surface);",
+    "  --color-surface-2: var(--surface-2);",
+    "  --color-text: var(--text);",
+    "  --color-text-muted: var(--text-muted);",
+    "  --color-border: var(--border);",
+    "  --color-primary: var(--primary);",
+    "  --color-primary-contrast: var(--primary-contrast);",
+    "  --color-accent: var(--accent);",
+    "  --color-accent-contrast: var(--accent-contrast);",
+    "  --color-focus: var(--focus);",
+    "  --color-success: var(--success);",
+    "  --color-warning: var(--warning);",
+    "  --color-danger: var(--danger);",
+    "  --color-info: var(--info);",
+    "  --font-display: var(--font-display);",
+    "  --font-sans: var(--font-body);",
+    "  --font-mono: var(--font-mono);",
+    "  --radius-sm: var(--radius-sm);",
+    "  --radius-md: var(--radius-md);",
+    "  --radius-lg: var(--radius-lg);",
+    "}",
+    "",
+    "/* Semantic typography roles */",
+    ...Object.keys(ty).map((k) => `.type-${k} { font-family: var(--type-${k}-font); font-size: var(--type-${k}-size); font-weight: var(--type-${k}-weight); line-height: var(--type-${k}-leading); letter-spacing: var(--type-${k}-tracking); }`),
+    "",
+    "@media (prefers-reduced-motion: reduce) {",
+    "  :root { --enter-distance: 0px; --duration-slow: 150ms; --duration-sheet: 200ms; }",
+    "  *, *::before, *::after {",
+    "    animation-duration: 0.01ms !important;",
+    "    animation-iteration-count: 1 !important;",
+    "    scroll-behavior: auto !important;",
+    "  }",
+    "  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }",
+    "}",
+    "",
+  ];
+  return lines.join("\n");
 }
 
 // ---------- validate ----------
@@ -182,6 +383,7 @@ function problemIds(bp) {
 
 // ---------- pretty JSON writer (one node / link per line keeps diffs readable) ----------
 function writeBlueprint(file, bp) {
+  const src = bp || raw;
   const keyOrder = ["id", "type", "label", "area", "access", "route", "parent", "file", "symbol", "phase", "status", "verify", "about"];
   const nodeLine = (n) => {
     const o = {};
@@ -189,17 +391,24 @@ function writeBlueprint(file, bp) {
     for (const k of Object.keys(n)) if (!(k in o)) o[k] = n[k];
     return "    " + JSON.stringify(o);
   };
+  const brandLines = src.brand ? [`  "brand": ${JSON.stringify(src.brand, null, 2).split("\n").map((l, i) => (i === 0 ? l : "  " + l)).join("\n")},`] : [];
+  const reserved = new Set(["nomsmin_blueprint", "site", "updated", "description", "brand", "nodes", "links"]);
+  const extraLines = Object.keys(src)
+    .filter((k) => !reserved.has(k))
+    .map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(src[k])},`);
   const text = [
     "{",
-    `  "nomsmin_blueprint": 1,`,
-    `  "site": ${JSON.stringify(raw.site || "")},`,
+    `  "nomsmin_blueprint": ${JSON.stringify(src.nomsmin_blueprint ?? 1)},`,
+    `  "site": ${JSON.stringify(src.site || "")},`,
     `  "updated": ${JSON.stringify(new Date().toISOString().slice(0, 10))},`,
-    ...(raw.description ? [`  "description": ${JSON.stringify(raw.description)},`] : []),
+    ...(src.description ? [`  "description": ${JSON.stringify(src.description)},`] : []),
+    ...brandLines,
+    ...extraLines,
     `  "nodes": [`,
-    raw.nodes.map(nodeLine).join(",\n"),
+    (src.nodes || []).map(nodeLine).join(",\n"),
     "  ],",
     `  "links": [`,
-    raw.links.map((l) => "    " + JSON.stringify(Array.isArray(l) ? l : [l.from, l.type, l.to])).join(",\n"),
+    (src.links || []).map((l) => "    " + JSON.stringify(Array.isArray(l) ? l : [l.from, l.type, l.to])).join(",\n"),
     "  ]",
     "}",
     "",
@@ -224,10 +433,20 @@ function renderMarkdown(bp, v) {
   if (v.errors.length) L.push(`⚠️ ${v.errors.length} validation error(s). Run \`blueprint.mjs validate\`.`, "");
   const brand = bp.meta.brand;
   if (brand) {
+    const nb = normaliseBrand(brand, bp.meta.site);
     L.push("## Brand", "");
-    if (brand.fonts) L.push(`- Fonts: display **${brand.fonts.display || "?"}**, body **${brand.fonts.body || "?"}**`);
-    if (brand.mode) L.push(`- Theme mode: ${brand.mode}`);
-    L.push("", "| Theme | Pair | Colours | Contrast | Needs |", "| --- | --- | --- | --- | --- |");
+    if (nb.tagline) L.push(`- Tagline: ${nb.tagline}`);
+    L.push(`- Fonts: display **${nb.fonts.display}**, body **${nb.fonts.body}**, mono **${nb.fonts.mono}**`);
+    L.push(`- Theme mode: ${nb.mode} · Admin theme: ${nb.adminTheme}`);
+    if (nb.logo.light || nb.logo.dark || nb.logo.favicon) {
+      const logos = [nb.logo.light && `light \`${nb.logo.light.startsWith("data:") ? "(embedded)" : nb.logo.light}\``, nb.logo.dark && `dark \`${nb.logo.dark.startsWith("data:") ? "(embedded)" : nb.logo.dark}\``, nb.logo.favicon && `favicon \`${nb.logo.favicon.startsWith("data:") ? "(embedded)" : nb.logo.favicon}\``].filter(Boolean);
+      L.push(`- Logos: ${logos.join(" · ")}`);
+    }
+    L.push("", "### Type scale", "", "| Role | Font | Size | Weight | Line height | Tracking |", "| --- | --- | --- | --- | --- | --- |");
+    for (const [k, t] of Object.entries(nb.typography)) {
+      L.push(`| ${t.label} (\`${k}\`) | ${t.font} | \`${t.size}\` | ${t.weight} | ${t.lineHeight} | \`${t.letterSpacing}\` |`);
+    }
+    L.push("", "### Contrast", "", "| Theme | Pair | Colours | Contrast | Needs |", "| --- | --- | --- | --- | --- |");
     for (const r of brandChecks(brand)) L.push(`| ${r.theme} | ${r.name} | \`${r.fg}\` on \`${r.bg}\` | ${r.ratio ? r.ratio.toFixed(2) + ":1" : "invalid"} ${r.ok ? "✓" : "✗"} | ${r.min}:1 |`);
     L.push("");
   }
@@ -325,29 +544,38 @@ function renderSlice(bp, phase) {
 }
 
 // ---------- check against code ----------
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
+}
 function routeFromFile(rel) {
   const parts = rel.split("/");
   const appIdx = parts.lastIndexOf("app");
   const segs = parts.slice(appIdx + 1, -1).filter((s) => !/^\(.*\)$/.test(s) && !s.startsWith("@"));
   return "/" + segs.join("/");
 }
-function findPageFiles(dir) {
-  const found = [];
+function findAppFiles(dir) {
+  const pages = [], apiRoutes = [];
   const roots = ["src/app", "app"].map((r) => path.join(dir, r)).filter(exists);
-  const walk = (d) => {
+  const walk = (d, inApi) => {
     let entries = [];
     try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
       const full = path.join(d, e.name);
-      if (e.isDirectory()) { if (!["node_modules", ".next", "api"].includes(e.name)) walk(full); }
-      else if (/^page\.(tsx|jsx|ts|js|mdx)$/.test(e.name)) found.push(path.relative(dir, full).split(path.sep).join("/"));
+      if (e.isDirectory()) {
+        if (["node_modules", ".next"].includes(e.name)) continue;
+        walk(full, inApi || e.name === "api");
+      } else if (!inApi && /^page\.(tsx|jsx|ts|js|mdx)$/.test(e.name)) {
+        pages.push(path.relative(dir, full).split(path.sep).join("/"));
+      } else if (inApi && /^route\.(tsx|jsx|ts|js)$/.test(e.name)) {
+        apiRoutes.push(path.relative(dir, full).split(path.sep).join("/"));
+      }
     }
   };
-  roots.forEach(walk);
-  return found;
+  roots.forEach((r) => walk(r, false));
+  return { pages, apiRoutes };
 }
 function check(bp, dir, update) {
-  const report = { markBuilt: [], missingPermissionCheck: [], builtButMissing: [], unplannedPages: [], plannedMissing: 0 };
+  const report = { markBuilt: [], missingPermissionCheck: [], builtButMissing: [], unplannedPages: [], unplannedApiRoutes: [], plannedMissing: 0 };
   const read = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return null; } };
   for (const n of bp.nodes) {
     if (!n.file || !["page", "action", "section"].includes(n.type)) continue;
@@ -357,17 +585,23 @@ function check(bp, dir, update) {
       else report.plannedMissing++;
       continue;
     }
-    const symbolOk = !n.symbol || text.includes(n.symbol);
+    const code = stripComments(text);
+    const symbolOk = !n.symbol || code.includes(n.symbol);
     const perms = n.type === "action" ? outOf(bp, n.id, "requires").map((p) => lbl(bp, p)) : [];
-    const missingPerms = perms.filter((p) => !text.includes(p));
+    const missingPerms = perms.filter((p) => !code.includes(p));
     if (n.type === "action" && n.access === "staff" && missingPerms.length) report.missingPermissionCheck.push({ n, missingPerms });
     if ((n.status === "planned" || n.status === "building") && symbolOk && !missingPerms.length) report.markBuilt.push(n);
   }
-  const plannedFiles = new Set(bp.nodes.filter((n) => n.type === "page" && n.file).map((n) => n.file));
-  const plannedRoutes = new Set(bp.nodes.filter((n) => n.type === "page" && n.route).map((n) => n.route));
-  for (const f of findPageFiles(dir)) {
+  const plannedFiles = new Set(bp.nodes.filter((n) => n.file).map((n) => n.file));
+  const plannedRoutes = new Set(bp.nodes.filter((n) => n.route).map((n) => n.route));
+  const { pages, apiRoutes } = findAppFiles(dir);
+  for (const f of pages) {
     if (plannedFiles.has(f) || plannedRoutes.has(routeFromFile(f))) continue;
     report.unplannedPages.push(`${f} (${routeFromFile(f)})`);
+  }
+  for (const f of apiRoutes) {
+    if (plannedFiles.has(f) || plannedRoutes.has(routeFromFile(f)) || routeFromFile(f) === "/api/health") continue;
+    report.unplannedApiRoutes.push(`${f} (${routeFromFile(f)})`);
   }
   if (update && report.markBuilt.length) {
     const ids = new Set(report.markBuilt.map((n) => n.id));
@@ -375,10 +609,10 @@ function check(bp, dir, update) {
     writeBlueprint(jsonPath, raw);
   }
   const L = [`# Blueprint check: ${bp.meta.site}`, ""];
-  L.push(`- ${report.markBuilt.length} item(s) ${update ? "marked" : "can be marked"} built (file exists${report.markBuilt.some((n) => n.type === "action") ? ", permission strings found" : ""})${report.markBuilt.length ? ": " + report.markBuilt.map((n) => n.label).join(", ") : ""}`);
+  L.push(`- ${report.markBuilt.length} item(s) ${update ? "marked" : "can be marked"} built (file exists${report.markBuilt.some((n) => n.type === "action") ? ", permission strings found in code" : ""})${report.markBuilt.length ? ": " + report.markBuilt.map((n) => n.label).join(", ") : ""}`);
   L.push(`- ${report.plannedMissing} planned file(s) don't exist yet`);
   if (report.missingPermissionCheck.length) {
-    L.push("", "## ⚠️ Staff actions whose file never mentions their permission (likely missing server-side check)");
+    L.push("", "## ⚠️ Staff actions whose file never checks their permission in code (comments ignored)");
     for (const { n, missingPerms } of report.missingPermissionCheck) L.push(`- ${n.label} → \`${n.file}\` should check \`${missingPerms.join("`, `")}\``);
   }
   if (report.builtButMissing.length) {
@@ -388,6 +622,10 @@ function check(bp, dir, update) {
   if (report.unplannedPages.length) {
     L.push("", "## Pages in the code that aren't on the map (add them to blueprint.json)");
     for (const p of report.unplannedPages) L.push(`- ${p}`);
+  }
+  if (report.unplannedApiRoutes.length) {
+    L.push("", "## API routes in the code that aren't on the map (verify auth/validation and add to blueprint.json)");
+    for (const p of report.unplannedApiRoutes) L.push(`- ${p}`);
   }
   L.push("", "Note: file checks are hints. Several actions often share one file; add a `symbol` (function name) to an action for a precise check.");
   if (update) L.push("", "Re-run `render` to refresh blueprint.html and blueprint.md.");
@@ -579,6 +817,46 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .cert { border: 1.5px solid var(--ok); border-radius: 16px; padding: 16px 18px; display: grid; gap: 6px; }
 .cert.none { border: 1.5px dashed var(--line); }
 .mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+/* brand studio */
+.b-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.b-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.b-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.b-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.b-field { display: grid; gap: 5px; font-size: 12px; color: var(--muted); }
+.b-field label { font-weight: 500; }
+.b-field input[type="text"], .b-field input[type="number"], .b-field select { width: 100%; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 10px; padding: 8px 10px; font: 13px/1.3 var(--font); }
+.b-logo-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 10px; background: var(--surface-2); }
+.b-logo-box { height: 74px; border-radius: 10px; border: 1px dashed var(--line); display: grid; place-items: center; padding: 10px; overflow: hidden; }
+.b-logo-box.light { background: #ffffff; color: #141414; }
+.b-logo-box.dark { background: #141416; color: #ededed; }
+.b-logo-box img { max-height: 48px; max-width: 100%; object-fit: contain; display: block; }
+.b-logo-row { display: flex; gap: 6px; align-items: center; }
+.b-logo-row input[type="text"] { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 8px; font: 12px var(--mono); }
+.b-upload { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; font-weight: 500; }
+.b-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.b-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; }
+.b-swatch { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; background: var(--surface-2); }
+.b-swatch input[type="color"] { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; padding: 0; background: none; cursor: pointer; }
+.b-swatch .b-sw-meta { min-width: 0; display: grid; gap: 2px; }
+.b-swatch .b-sw-meta span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-swatch .b-sw-meta input[type="text"] { border: 0; background: transparent; color: var(--ink); font: 500 12px var(--mono); padding: 0; width: 100%; }
+.b-type-table { display: grid; gap: 10px; }
+.b-type-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: var(--surface-2); }
+.b-type-controls { display: grid; grid-template-columns: 140px repeat(5, minmax(78px, 1fr)); gap: 8px; align-items: end; }
+.b-type-sample { border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink); overflow-wrap: anywhere; }
+.b-preview { border-radius: 16px; border: 1px solid var(--pv-border); background: var(--pv-bg); color: var(--pv-text); padding: 20px; display: grid; gap: 16px; }
+.b-pv-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: var(--pv-bw) solid var(--pv-border); }
+.b-pv-nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.b-pv-nav-brand img { height: 26px; width: auto; object-fit: contain; }
+.b-pv-card { background: var(--pv-surface); border: var(--pv-bw) solid var(--pv-border); border-radius: var(--pv-rlg); padding: 16px; display: grid; gap: 10px; }
+.b-pv-btn { border: 0; border-radius: var(--pv-rmd); padding: 9px 15px; font-weight: 600; cursor: default; }
+.b-pv-input { border: var(--pv-bw) solid var(--pv-border); background: var(--pv-bg); color: var(--pv-text); border-radius: var(--pv-rsm); padding: 8px 10px; outline: 2px solid var(--pv-focus); outline-offset: 2px; max-width: 260px; font: inherit; }
+.b-pv-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-pv-pill { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #fff; }
+.b-mini-dots { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin-right: 6px; }
+.b-mini-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+.b-toast { position: fixed; right: 18px; bottom: 18px; background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); z-index: 30; }
+@media (max-width: 780px) { .b-type-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .work, .app.no-left .work, .app.no-right .work, .app.no-left.no-right .work { grid-template-columns: 1fr; }
   .panel.left, .panel.right { position: absolute; top: 0; bottom: 0; z-index: 5; width: min(340px, 88vw); box-shadow: var(--shadow); }
@@ -613,7 +891,108 @@ function clientApp(BP) {
   const store = { get(k, d) { try { const v = localStorage.getItem("nomsmin:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("nomsmin:" + k, JSON.stringify(v)); } catch {} } };
   const narrow = () => window.matchMedia("(max-width: 900px)").matches;
   const state = { view: "map", area: "all", q: "", sel: null, collapsed: new Set(store.get("collapsed", [])), cams: {}, fitted: {}, touched: {},
+    brandTheme: "light", previewTheme: "light",
     left: store.get("left", null) ?? !narrow(), right: store.get("right", null) ?? !narrow() };
+  const brandKey = "brand:" + (BP.site || "site");
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  let brandState = store.get(brandKey, null) || clone(BP.brand);
+  const saveBrand = () => store.set(brandKey, brandState);
+  const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+  const fullHex = (h) => { if (!HEX_RE.test(h || "")) return "#000000"; let s = h.slice(1); if (s.length === 3) s = s.split("").map((c) => c + c).join(""); return "#" + s.toLowerCase(); };
+  const lum = (hex) => { let h = fullHex(hex).slice(1); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const cr = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const onCol = (hex) => (HEX_RE.test(hex || "") ? (cr("#ffffff", hex) >= cr("#111111", hex) ? "#ffffff" : "#111111") : "#ffffff");
+  const safeImg = (u) => { const s = String(u || "").trim(); if (!s) return ""; if (/^(data:image\/(png|jpeg|jpg|webp|svg\+xml|x-icon|vnd\.microsoft\.icon);base64,|https?:\/\/|\/|\.\.?\/)/i.test(s)) return s; return ""; };
+  const FONT_PRESETS = {
+    display: ["Inter", "Fraunces", "Plus Jakarta Sans", "DM Sans", "Space Grotesk", "Playfair Display", "Outfit", "Sora", "Manrope", "Merriweather", "Hind Siliguri", "Noto Sans Bengali", "Anek Bangla"],
+    body: ["Inter", "DM Sans", "Plus Jakarta Sans", "Manrope", "Outfit", "Work Sans", "Source Sans 3", "Hind Siliguri", "Noto Sans Bengali", "Anek Bangla"],
+    mono: ["DM Mono", "JetBrains Mono", "Fira Code", "IBM Plex Mono", "Source Code Pro"],
+  };
+  const TYPE_SAMPLES = {
+    h1: "Build the whole system, not just the homepage.",
+    h2: "Orders, roles, and payments working together",
+    h3: "Everything checked on the server before launch",
+    body1: "Lead copy introducing a feature, product story, or key takeaway with clear breathing room.",
+    body2: "Secondary interface text used in cards, summaries, table helpers, and onboarding guidance.",
+    paragraph: "Standard body paragraph for product descriptions, help articles, policies, and customer emails. Easy to read at any viewport width.",
+    caption: "LAST UPDATED 2 MINS AGO · WCAG 2.2 AA VERIFIED",
+  };
+  const loadedFonts = new Set(["Inter", "DM Mono"]);
+  function ensureFont(name) {
+    const clean = String(name || "").trim();
+    if (!clean || loadedFonts.has(clean) || !/^[A-Za-z0-9 _-]+$/.test(clean)) return;
+    loadedFonts.add(clean);
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(clean).replace(/%20/g, "+") + ":wght@400;500;600;700;800&display=swap";
+    document.head.appendChild(link);
+  }
+  function toast(msg) {
+    const old = $(".b-toast"); if (old) old.remove();
+    const el = document.createElement("div"); el.className = "b-toast"; el.textContent = msg; document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+  function buildThemeCss(b) {
+    const c = b.colors, d = b.dark, st = b.status, sh = b.shape, f = b.fonts, ty = b.typography;
+    const basePx = parseFloat(sh.spaceBase) || 4;
+    const preset = (b.motion && b.motion.preset) || "crisp";
+    const dur = preset === "smooth" ? ["120ms", "180ms", "240ms", "340ms", "440ms"] : preset === "reduced" ? ["0.01ms", "0.01ms", "120ms", "150ms", "180ms"] : ["100ms", "150ms", "200ms", "300ms", "400ms"];
+    const fv = (role) => role === "display" ? "var(--font-display)" : role === "mono" ? "var(--font-mono)" : "var(--font-body)";
+    return [
+      `/* Generated by Nomsmin Brand Studio (${b.name || BP.site}) */`, "",
+      ":root {",
+      `  --bg: ${c.background};`, `  --surface: ${c.surface};`, `  --surface-2: ${c.surface2};`,
+      `  --text: ${c.text};`, `  --text-muted: ${c.muted};`, `  --border: ${c.border};`,
+      `  --primary: ${c.primary};`, `  --primary-contrast: ${onCol(c.primary)};`,
+      `  --accent: ${c.accent};`, `  --accent-contrast: ${onCol(c.accent)};`, `  --focus: ${c.focus || c.primary};`, "",
+      `  --success: ${st.success};`, `  --warning: ${st.warning};`, `  --danger: ${st.danger};`, `  --info: ${st.info};`, "",
+      `  --font-display: "${f.display}", system-ui, sans-serif;`,
+      `  --font-body: "${f.body}", system-ui, sans-serif;`,
+      `  --font-mono: "${f.mono}", ui-monospace, SFMono-Regular, Menlo, monospace;`, "",
+      ...Object.entries(ty).flatMap(([k, t]) => [
+        `  --type-${k}-font: ${fv(t.font)};`, `  --type-${k}-size: ${t.size};`, `  --type-${k}-weight: ${t.weight};`,
+        `  --type-${k}-leading: ${t.lineHeight};`, `  --type-${k}-tracking: ${t.letterSpacing};`,
+      ]), "",
+      `  --radius-sm: ${sh.radiusSm};`, `  --radius-md: ${sh.radiusMd};`, `  --radius-lg: ${sh.radiusLg};`, `  --radius-full: 9999px;`, `  --border-width: ${sh.borderWidth};`,
+      ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `  --space-${n}: ${n * basePx}px;`), "",
+      `  --duration-instant: ${dur[0]};`, `  --duration-fast: ${dur[1]};`, `  --duration-normal: ${dur[2]};`, `  --duration-slow: ${dur[3]};`, `  --duration-sheet: ${dur[4]};`,
+      "  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);", "  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);", "  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
+      `  --enter-distance: ${preset === "reduced" ? "0px" : "8px"};`, "}", "",
+      '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {',
+      `  --bg: ${d.background}; --surface: ${d.surface}; --surface-2: ${d.surface2}; --text: ${d.text}; --text-muted: ${d.muted}; --border: ${d.border};`,
+      `  --primary: ${d.primary}; --primary-contrast: ${onCol(d.primary)}; --accent: ${d.accent}; --accent-contrast: ${onCol(d.accent)}; --focus: ${d.focus || d.primary}; color-scheme: dark;`,
+      "} }", "",
+      '[data-theme="dark"] {',
+      `  --bg: ${d.background}; --surface: ${d.surface}; --surface-2: ${d.surface2}; --text: ${d.text}; --text-muted: ${d.muted}; --border: ${d.border};`,
+      `  --primary: ${d.primary}; --primary-contrast: ${onCol(d.primary)}; --accent: ${d.accent}; --accent-contrast: ${onCol(d.accent)}; --focus: ${d.focus || d.primary}; color-scheme: dark;`,
+      "}", "",
+      "@theme inline {",
+      "  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2); --color-text: var(--text); --color-text-muted: var(--text-muted); --color-border: var(--border);",
+      "  --color-primary: var(--primary); --color-primary-contrast: var(--primary-contrast); --color-accent: var(--accent); --color-accent-contrast: var(--accent-contrast); --color-focus: var(--focus);",
+      "  --color-success: var(--success); --color-warning: var(--warning); --color-danger: var(--danger); --color-info: var(--info);",
+      "  --font-display: var(--font-display); --font-sans: var(--font-body); --font-mono: var(--font-mono);",
+      "  --radius-sm: var(--radius-sm); --radius-md: var(--radius-md); --radius-lg: var(--radius-lg);", "}", "",
+      ...Object.keys(ty).map((k) => `.type-${k} { font-family: var(--type-${k}-font); font-size: var(--type-${k}-size); font-weight: var(--type-${k}-weight); line-height: var(--type-${k}-leading); letter-spacing: var(--type-${k}-tracking); }`),
+      "", '@media (prefers-reduced-motion: reduce) { :root { --enter-distance: 0px; --duration-slow: 150ms; --duration-sheet: 200ms; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }', "",
+    ].join("\n");
+  }
+  function buildUpdatedBlueprintJson() {
+    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, updated: new Date().toISOString().slice(0, 10) };
+    if (BP.description) outObj.description = BP.description;
+    outObj.brand = brandState;
+    outObj.nodes = BP.nodes;
+    outObj.links = BP.links.map((l) => [l.from, l.type, l.to]);
+    return JSON.stringify(outObj, null, 2) + "\n";
+  }
+  function downloadText(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast("Copied " + label)).catch(() => toast("Clipboard blocked — use Download"));
+    else toast("Clipboard unavailable — use Download");
+  }
   const firstVisit = store.get("collapsed", null) === null;
 
   // ---------- header ----------
@@ -813,6 +1192,193 @@ function clientApp(BP) {
     $("#stage").innerHTML = `<div class="scroll"><div class="page">${html || '<p class="muted">Nothing matches.</p>'}</div></div>`;
   }
 
+  // ---------- brand studio ----------
+  function brandContrastRows(b) {
+    const pairs = [["text", "background", 4.5, "Body text on bg"], ["muted", "background", 4.5, "Muted text on bg"], ["text", "surface", 4.5, "Body text on surface"], ["primary", "background", 3, "Primary on bg"], ["accent", "background", 3, "Accent on bg"]];
+    const rows = [];
+    [["Light", b.colors], ["Dark", b.dark]].forEach(([label, pal]) => {
+      pairs.forEach(([fg, bg, min, name]) => {
+        if (!HEX_RE.test(pal[fg] || "") || !HEX_RE.test(pal[bg] || "")) { rows.push({ label, name, ratio: null, min, ok: false }); return; }
+        const ratio = cr(pal[fg], pal[bg]); rows.push({ label, name, ratio, min, ok: ratio >= min });
+      });
+      if (HEX_RE.test(pal.primary || "")) { const fg = onCol(pal.primary); const ratio = cr(fg, pal.primary); rows.push({ label, name: "Button text on primary", ratio, min: 4.5, ok: ratio >= 4.5 }); }
+    });
+    return rows;
+  }
+  function renderBrand() {
+    const b = brandState;
+    ensureFont(b.fonts.display); ensureFont(b.fonts.body); ensureFont(b.fonts.mono);
+    const palKey = state.brandTheme === "dark" ? "dark" : "colors";
+    const pal = b[palKey];
+    const colorDefs = [
+      ["background", "Background"], ["surface", "Card / Surface"], ["surface2", "Subtle surface"],
+      ["text", "Main text"], ["muted", "Muted text"], ["border", "Border"],
+      ["primary", "Primary brand"], ["accent", "Accent"], ["focus", "Focus ring"],
+    ];
+    const statusDefs = [["success", "Success / Paid"], ["warning", "Warning / Pending"], ["danger", "Danger / Failed"], ["info", "Info"]];
+    const fontFamilyFor = (role) => role === "display" ? `"${b.fonts.display}", system-ui, sans-serif` : role === "mono" ? `"${b.fonts.mono}", ui-monospace, monospace` : `"${b.fonts.body}", system-ui, sans-serif`;
+    const logoSlot = (key, title, boxCls, hint) => {
+      const val = b.logo[key] || ""; const src = safeImg(val);
+      return `<div class="b-logo-card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">${title}</b>${val ? `<button class="ref" data-b-clear-logo="${key}">Clear</button>` : ""}</div>
+        <div class="b-logo-box ${boxCls}">${src ? `<img src="${esc(src)}" alt="${esc(title)}">` : `<span class="muted" style="font-size:12px">${hint}</span>`}</div>
+        <div class="b-logo-row">
+          <input type="text" data-b-path="logo.${key}" value="${esc(val.startsWith("data:") ? "(uploaded image)" : val)}" placeholder="/brand/${key}.svg or URL" ${val.startsWith("data:") ? "readonly" : ""}>
+          <label class="b-upload">Upload<input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg,image/x-icon" data-b-upload="${key}"></label>
+        </div>
+      </div>`;
+    };
+    const fontPicker = (role, label) => {
+      const val = b.fonts[role] || "";
+      const list = FONT_PRESETS[role] || [];
+      const options = [...new Set([val, ...list].filter(Boolean))].map((f) => `<option value="${esc(f)}"${f === val ? " selected" : ""}>${esc(f)}</option>`).join("");
+      return `<div class="b-field"><label>${label}</label>
+        <select data-b-path="fonts.${role}">${options}</select>
+        <input type="text" data-b-path="fonts.${role}" value="${esc(val)}" placeholder="Or type any Google / local font"></div>`;
+    };
+    const contrastList = brandContrastRows(b);
+    const passCount = contrastList.filter((r) => r.ok).length;
+    const pv = state.previewTheme === "dark" ? b.dark : b.colors;
+    const pvLogo = safeImg(state.previewTheme === "dark" ? (b.logo.dark || b.logo.light) : (b.logo.light || b.logo.dark));
+    const typeStyle = (k) => { const t = b.typography[k]; return `font-family:${fontFamilyFor(t.font)};font-size:${t.size};font-weight:${t.weight};line-height:${t.lineHeight};letter-spacing:${t.letterSpacing};`; };
+    const pvStyle = `--pv-bg:${pv.background};--pv-surface:${pv.surface};--pv-text:${pv.text};--pv-muted:${pv.muted};--pv-border:${pv.border};--pv-primary:${pv.primary};--pv-accent:${pv.accent};--pv-focus:${pv.focus || pv.primary};--pv-rsm:${b.shape.radiusSm};--pv-rmd:${b.shape.radiusMd};--pv-rlg:${b.shape.radiusLg};--pv-bw:${b.shape.borderWidth};`;
+    $("#stage").innerHTML = `<div class="scroll"><div class="page">
+      <article class="card">
+        <div class="b-bar">
+          <div><h3 style="margin:0">Brand &amp; Design System</h3><span class="muted" style="font-size:13px">Set your logos, light &amp; dark colours, fonts, and full type scale. Export to <code>blueprint.json</code> or <code>theme.css</code>.</span></div>
+          <div class="b-actions">
+            <button class="btn primary" data-b-act="dl-bp">Download blueprint.json</button>
+            <button class="btn" data-b-act="copy-css">Copy theme.css</button>
+            <button class="btn" data-b-act="dl-css">Download theme.css</button>
+            <button class="btn" data-b-act="copy-brand">Copy brand JSON</button>
+            <button class="btn" data-b-act="reset">Reset</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header><h3>1. Identity &amp; Logos</h3><span class="muted">Used on storefront, admin sidebar, emails, favicon &amp; invoices</span></header>
+        <div class="b-grid">
+          <div class="b-field"><label>Brand / site name</label><input type="text" data-b-path="name" value="${esc(b.name)}"></div>
+          <div class="b-field"><label>Short tagline</label><input type="text" data-b-path="tagline" value="${esc(b.tagline)}" placeholder="One-line brand promise"></div>
+          <div class="b-field"><label>Theme mode</label><select data-b-path="mode">${[["auto", "Auto (follow visitor device)"], ["auto+toggle", "Auto + theme switcher"], ["light", "Light only"], ["dark", "Dark only"]].map(([v, l]) => `<option value="${v}"${b.mode === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div class="b-field"><label>Admin panel theme</label><select data-b-path="adminTheme">${[["neutral-accent", "Neutral base + brand accent (recommended)"], ["branded", "Fully branded"]].map(([v, l]) => `<option value="${v}"${b.adminTheme === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        </div>
+        <div class="b-grid">
+          ${logoSlot("light", "Logo (light background)", "light", "Upload SVG/PNG or enter path")}
+          ${logoSlot("dark", "Logo (dark background)", "dark", "Upload light-coloured logo")}
+          ${logoSlot("favicon", "Favicon / app icon", "light", "Square SVG or PNG (32–512 px)")}
+        </div>
+      </article>
+
+      <article class="card">
+        <header><h3>2. Colour System &amp; WCAG Contrast</h3>
+          <div class="seg" role="tablist" aria-label="Edit palette">
+            <button data-b-pal="light" aria-selected="${state.brandTheme === "light"}">Light palette</button>
+            <button data-b-pal="dark" aria-selected="${state.brandTheme === "dark"}">Dark palette</button>
+          </div>
+        </header>
+        <div class="b-swatches">${colorDefs.map(([k, lblText]) => `<div class="b-swatch">
+          <input type="color" data-b-path="${palKey}.${k}" value="${esc(fullHex(pal[k]))}" aria-label="${esc(lblText)} colour">
+          <div class="b-sw-meta"><span>${lblText}</span><input type="text" data-b-path="${palKey}.${k}" value="${esc(pal[k] || "")}"></div>
+        </div>`).join("")}</div>
+        <div style="margin-top:4px"><span class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Fixed semantic status colours (never brand-coloured)</span></div>
+        <div class="b-swatches">${statusDefs.map(([k, lblText]) => `<div class="b-swatch">
+          <input type="color" data-b-path="status.${k}" value="${esc(fullHex(b.status[k]))}" aria-label="${esc(lblText)} colour">
+          <div class="b-sw-meta"><span>${lblText}</span><input type="text" data-b-path="status.${k}" value="${esc(b.status[k] || "")}"></div>
+        </div>`).join("")}</div>
+        <div style="margin-top:6px"><span class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Live WCAG 2.2 AA contrast check (${passCount}/${contrastList.length} pass)</span>
+          <div class="chips" style="margin-top:6px">${contrastList.map((r) => `<span class="chip" style="border-color:${r.ok ? "var(--ok)" : "var(--bad)"};color:${r.ok ? "var(--ok)" : "var(--bad)"}">${r.ok ? "✓" : "✗"} ${r.label} · ${r.name}: ${r.ratio ? r.ratio.toFixed(1) + ":1" : "invalid"}</span>`).join("")}</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header><h3>3. Fonts &amp; Full Type Scale</h3><span class="muted">Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph &amp; Caption</span></header>
+        <div class="b-grid">
+          ${fontPicker("display", "Display / Heading font")}
+          ${fontPicker("body", "Body & UI font")}
+          ${fontPicker("mono", "Monospace / Code / Prices font")}
+        </div>
+        <div class="b-type-table">${Object.entries(b.typography).map(([k, t]) => `<div class="b-type-row">
+          <div class="b-type-controls">
+            <div><b style="font-size:13px">${esc(t.label)}</b><div class="mono muted">.type-${k}</div></div>
+            <div class="b-field"><label>Font</label><select data-b-path="typography.${k}.font">${[["display", "Display"], ["body", "Body"], ["mono", "Mono"]].map(([v, l]) => `<option value="${v}"${t.font === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+            <div class="b-field"><label>Size</label><input type="text" data-b-path="typography.${k}.size" value="${esc(t.size)}"></div>
+            <div class="b-field"><label>Weight</label><select data-b-path="typography.${k}.weight">${[400, 500, 600, 700, 800].map((w) => `<option value="${w}"${Number(t.weight) === w ? " selected" : ""}>${w}</option>`).join("")}</select></div>
+            <div class="b-field"><label>Line height</label><input type="text" data-b-path="typography.${k}.lineHeight" value="${esc(String(t.lineHeight))}"></div>
+            <div class="b-field"><label>Tracking</label><input type="text" data-b-path="typography.${k}.letterSpacing" value="${esc(t.letterSpacing)}"></div>
+          </div>
+          <div class="b-type-sample" style="${typeStyle(k)}">${esc(TYPE_SAMPLES[k] || t.label)}</div>
+        </div>`).join("")}</div>
+      </article>
+
+      <article class="card">
+        <header><h3>4. Shape, Spacing &amp; Motion</h3><span class="muted">Applied consistently to buttons, cards, inputs, modals and drawers</span></header>
+        <div class="b-grid">
+          <div class="b-field"><label>Small radius (inputs, badges)</label><input type="text" data-b-path="shape.radiusSm" value="${esc(b.shape.radiusSm)}"></div>
+          <div class="b-field"><label>Medium radius (buttons, menus)</label><input type="text" data-b-path="shape.radiusMd" value="${esc(b.shape.radiusMd)}"></div>
+          <div class="b-field"><label>Large radius (cards, modals)</label><input type="text" data-b-path="shape.radiusLg" value="${esc(b.shape.radiusLg)}"></div>
+          <div class="b-field"><label>Border width</label><input type="text" data-b-path="shape.borderWidth" value="${esc(b.shape.borderWidth)}"></div>
+          <div class="b-field"><label>Spacing base</label><input type="text" data-b-path="shape.spaceBase" value="${esc(b.shape.spaceBase)}"></div>
+          <div class="b-field"><label>Motion feel</label><select data-b-path="motion.preset">${[["crisp", "Crisp (100–300ms, default)"], ["smooth", "Smooth (120–440ms)"], ["reduced", "Reduced / minimal"]].map(([v, l]) => `<option value="${v}"${(b.motion && b.motion.preset) === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header><h3>5. Live Full-Stack Preview</h3>
+          <div class="seg" role="tablist" aria-label="Preview theme">
+            <button data-b-prev="light" aria-selected="${state.previewTheme === "light"}">Light preview</button>
+            <button data-b-prev="dark" aria-selected="${state.previewTheme === "dark"}">Dark preview</button>
+          </div>
+        </header>
+        <div class="b-preview" style="${pvStyle}">
+          <div class="b-pv-nav">
+            <div class="b-pv-nav-brand">${pvLogo ? `<img src="${esc(pvLogo)}" alt="${esc(b.name)}">` : `<span style="width:24px;height:24px;border-radius:var(--pv-rsm);background:var(--pv-primary);display:inline-block"></span>`}<span style="font-family:${fontFamilyFor("display")}">${esc(b.name || BP.site)}</span></div>
+            <div style="display:flex;gap:14px;font-family:${fontFamilyFor("body")};font-size:13px;color:var(--pv-muted)"><span>Shop</span><span>Orders</span><span>Account</span><span style="color:var(--pv-primary);font-weight:600">Admin</span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <div style="${typeStyle("caption")};color:var(--pv-accent);text-transform:uppercase">${esc(b.tagline || "Full-stack system preview")}</div>
+            <div style="${typeStyle("h1")}">${esc(b.name || BP.site)}</div>
+            <div style="${typeStyle("body1")};color:var(--pv-muted)">This live preview uses your exact colours, fonts, and type scale across storefront and admin surfaces.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
+              <button class="b-pv-btn" style="background:var(--pv-primary);color:${onCol(pv.primary)};font-family:${fontFamilyFor("body")}">Primary action</button>
+              <button class="b-pv-btn" style="background:var(--pv-accent);color:${onCol(pv.accent)};font-family:${fontFamilyFor("body")}">Accent action</button>
+              <button class="b-pv-btn" style="background:transparent;color:var(--pv-text);border:var(--pv-bw) solid var(--pv-border);font-family:${fontFamilyFor("body")}">Secondary</button>
+            </div>
+          </div>
+          <div class="b-grid-2">
+            <div class="b-pv-card">
+              <div style="${typeStyle("h2")}">Medium heading</div>
+              <div style="${typeStyle("h3")}">Small heading · Card title</div>
+              <div style="${typeStyle("paragraph")}">Paragraph copy sits on your surface token with automatic dark-mode adaptation and readable line length.</div>
+              <div style="${typeStyle("body2")};color:var(--pv-muted)">Body 2 · Secondary meta, SKU, or helper details.</div>
+              <div class="b-pv-pills">
+                <span class="b-pv-pill" style="background:${b.status.success}">Paid</span>
+                <span class="b-pv-pill" style="background:${b.status.warning}">Pending</span>
+                <span class="b-pv-pill" style="background:${b.status.danger}">Failed</span>
+                <span class="b-pv-pill" style="background:${b.status.info}">Shipped</span>
+              </div>
+            </div>
+            <div class="b-pv-card">
+              <div style="${typeStyle("h3")}">Form &amp; Focus ring</div>
+              <div style="${typeStyle("body2")};color:var(--pv-muted)">Keyboard focus uses your focus token with WCAG 3:1 contrast.</div>
+              <input class="b-pv-input" type="text" value="customer@example.com" readonly aria-label="Example focused input">
+              <div style="font-family:${fontFamilyFor("mono")};font-size:13px;color:var(--pv-muted)">Order #1042 · ৳ 2,450.00</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div></div>`;
+  }
+  function setBrandPath(dotPath, val) {
+    const parts = dotPath.split(".");
+    let cur = brandState;
+    for (let i = 0; i < parts.length - 1; i++) { if (!cur[parts[i]]) cur[parts[i]] = {}; cur = cur[parts[i]]; }
+    const last = parts[parts.length - 1];
+    cur[last] = last === "weight" ? Number(val) || 400 : last === "lineHeight" ? (isNaN(Number(val)) ? val : Number(val)) : val;
+    saveBrand();
+  }
+
   // ---------- security ----------
   function securityChecks() {
     const staffA = BP.nodes.filter((n) => n.type === "action" && n.access === "staff");
@@ -879,9 +1445,11 @@ function clientApp(BP) {
       return; }
     const sec = securityChecks(); const okc = sec.filter((c) => c.ok).length;
     const area = (id) => { const t = buildTree().children.find((a) => a.id === id); return t ? stats(t) : null; };
+    const b = brandState;
     el.innerHTML = `<span class="kind" style="--c:var(--accent)"><i></i>Overview</span><h2>${esc(BP.site)}</h2>${BP.description ? `<p class="muted">${esc(BP.description)}</p>` : ""}
       <div class="story">${["__area_storefront", "__area_account", "__area_admin", "__area_system"].map((id) => { const s = area(id); if (!s || !s.n) return ""; const pct = Math.round((s.d / s.n) * 100);
         return `<div><span class="k">${AREA[id.replace("__area_", "")]}</span><div class="bar" style="margin:4px 0"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="muted" style="font-size:12px">${s.d}/${s.n} built · ${pct}%</span></div>`; }).join("")}
+        <div><span class="k">Brand &amp; Typography</span><span class="b-mini-dots"><i style="background:${esc(b.colors.background)}"></i><i style="background:${esc(b.colors.primary)}"></i><i style="background:${esc(b.colors.accent)}"></i><i style="background:${esc(b.dark.background)}"></i></span>${esc(b.fonts.display)} / ${esc(b.fonts.body)} · <button class="ref" data-go="brand">Edit</button></div>
         <div><span class="k">Security readiness</span>${okc}/${sec.length} checks pass · <button class="ref" data-go="security">Open</button></div></div>
       <div class="legend">${["page", "section", "action", "permission", "table", "event", "email"].map((t) => `<span style="--c:${KIND[t][1]}"><i></i>${t === "email" ? "Email, job or service" : KIND[t][0]}</span>`).join("")}
         <span><i class="box" style="border:1.2px dashed var(--edge)"></i>Dashed = planned</span><span><i class="box" style="border:1.6px solid var(--bad)"></i>Red = staff action with no permission</span></div>
@@ -894,11 +1462,11 @@ function clientApp(BP) {
     $("#tg-left").setAttribute("aria-pressed", String(state.left)); $("#tg-right").setAttribute("aria-pressed", String(state.right));
     document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
     renderOutline(); renderDetails();
-    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "plan") renderPlan(); else renderSecurity();
+    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "brand") renderBrand(); else if (state.view === "plan") renderPlan(); else renderSecurity();
   }
   function select(id, fly) {
     state.sel = id; if (!state.right) { state.right = true; store.set("right", true); }
-    if (state.view === "plan" || state.view === "security") { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) ? state.view : "map"; }
+    if (state.view === "plan" || state.view === "security" || state.view === "brand") { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) && state.view !== "brand" ? state.view : "map"; }
     // expand ancestors on the map so the node is visible
     if (state.view === "map") { const root = buildTree(); (function find(t, path) { if (t.id === id) path.forEach((p) => state.collapsed.delete(p)); t.children.forEach((c) => find(c, [...path, t.id])); })(root, []); }
     render(); if (fly && positions.has(id)) { const p = positions.get(id); centerOn(p.x, p.y); }
@@ -906,15 +1474,42 @@ function clientApp(BP) {
   function toggle(id) { state.collapsed.has(id) ? state.collapsed.delete(id) : state.collapsed.add(id); store.set("collapsed", [...state.collapsed]); render(); }
   function setPanel(which, v) { state[which] = v; store.set(which, v); render(); if (!state.touched[state.view]) requestAnimationFrame(() => fit(layoutSize.w, layoutSize.h)); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tog],[data-sel],[data-view],[data-go],[data-clear],[data-z],#tg-left,#tg-right"); if (!t) return;
+    const t = e.target.closest("[data-tog],[data-sel],[data-view],[data-go],[data-clear],[data-z],[data-b-pal],[data-b-prev],[data-b-act],[data-b-clear-logo],#tg-left,#tg-right"); if (!t) return;
     if (t.id === "tg-left") return setPanel("left", !state.left);
     if (t.id === "tg-right") return setPanel("right", !state.right);
+    if (t.dataset.bPal) { state.brandTheme = t.dataset.bPal; return renderBrand(); }
+    if (t.dataset.bPrev) { state.previewTheme = t.dataset.bPrev; return renderBrand(); }
+    if (t.dataset.bClearLogo) { setBrandPath("logo." + t.dataset.bClearLogo, ""); return renderBrand(); }
+    if (t.dataset.bAct) {
+      const a = t.dataset.bAct;
+      if (a === "dl-bp") { downloadText("blueprint.json", buildUpdatedBlueprintJson(), "application/json"); toast("Downloaded blueprint.json"); }
+      else if (a === "dl-css") { downloadText("theme.css", buildThemeCss(brandState), "text/css"); toast("Downloaded theme.css"); }
+      else if (a === "copy-css") copyText(buildThemeCss(brandState), "theme.css");
+      else if (a === "copy-brand") copyText(JSON.stringify(brandState, null, 2), "brand JSON");
+      else if (a === "reset") { brandState = clone(BP.brand); saveBrand(); render(); toast("Reset brand to saved blueprint"); }
+      return;
+    }
     if (t.dataset.z) { if (t.dataset.z === "fit") fit(layoutSize.w, layoutSize.h); else zoomBy(t.dataset.z === "in" ? 1.2 : 1 / 1.2); return; }
     if (t.dataset.tog) { e.stopPropagation(); return toggle(t.dataset.tog); }
     if (t.dataset.view) { state.view = t.dataset.view; location.hash = state.view; return render(); }
     if (t.dataset.go) { state.view = t.dataset.go; location.hash = state.view; render(); if (state.sel && positions.has(state.sel)) { const p = positions.get(state.sel); centerOn(p.x, p.y); } return; }
     if (t.dataset.clear) { state.sel = null; return render(); }
     if (t.dataset.sel) { if (narrow() && t.closest("#outline")) state.left = false; return select(t.dataset.sel, !t.closest("#canvas")); }
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.bUpload) {
+      const f = t.files && t.files[0]; if (!f) return;
+      if (f.size > 512 * 1024) { toast("Logo file should be under 512 KB"); return; }
+      const r = new FileReader();
+      r.onload = () => { setBrandPath("logo." + t.dataset.bUpload, String(r.result || "")); renderBrand(); toast("Loaded " + f.name); };
+      r.readAsDataURL(f); return;
+    }
+    if (t.dataset && t.dataset.bPath) { setBrandPath(t.dataset.bPath, t.value); renderBrand(); renderDetails(); }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.bPath && t.type === "color") { setBrandPath(t.dataset.bPath, t.value); renderBrand(); renderDetails(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.target.matches("input,select,textarea")) return;
@@ -939,7 +1534,7 @@ function clientApp(BP) {
   stage.addEventListener("wheel", (e) => { if (!e.target.closest("#canvas")) return; e.preventDefault(); const r = $("#canvas").getBoundingClientRect();
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5 && !e.shiftKey && e.deltaMode === 0 && Math.abs(e.deltaY) >= 40) zoomBy(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
     else { state.touched[state.view] = true; const c = cam(); c.x -= e.deltaX; c.y -= e.deltaY; applyCam(); } }, { passive: false });
-  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "plan", "security"].includes(h)) state.view = h; render(); };
+  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "brand", "plan", "security"].includes(h)) state.view = h; render(); };
   window.addEventListener("hashchange", route);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
     let changed = false;
@@ -953,7 +1548,7 @@ function clientApp(BP) {
 }
 
 function renderHtml(bp, v, { fragment, security, certificate }) {
-  const data = { site: bp.meta.site, updated: bp.meta.updated, description: bp.meta.description, nodes: bp.nodes,
+  const data = { site: bp.meta.site, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
     security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
@@ -966,7 +1561,7 @@ ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${
   <header class="topbar">
     <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
     <div class="site"><b>${esc(bp.meta.site)}</b><span>Nomsmin blueprint${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
-    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="plan">Build plan</button><button data-view="security">Security</button></nav>
+    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button></nav>
     <span class="spacer"></span>
     <div class="overall" id="overall"></div>
     <select class="area" id="area" aria-label="Filter by area"><option value="all">Everything</option><option value="storefront">Storefront</option><option value="account">Account</option><option value="admin">Admin</option><option value="system">Data and automations</option></select>
@@ -1125,6 +1720,16 @@ if (cmd === "validate") {
   const { text, report } = check(BP, projectDir, flag("update"));
   console.log(text);
   process.exit(report.missingPermissionCheck.length || report.builtButMissing.length ? 2 : 0);
+} else if (cmd === "theme-css") {
+  const css = renderThemeCss(BP);
+  if (opt("out")) {
+    const outFile = path.resolve(opt("out"));
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, css);
+    console.log(`Wrote ${outFile}`);
+  } else {
+    process.stdout.write(css);
+  }
 } else if (cmd === "tests") {
   console.log(renderTestChecklist(BP));
 } else if (cmd === "certify") {

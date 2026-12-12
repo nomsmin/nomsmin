@@ -13,6 +13,7 @@ Read in Phase 0 when the site belongs to a specific industry (gym, salon, clinic
 | Restaurant, cafe, cloud kitchen | `packs/restaurant.md` | physical (menu items), booking (tables) |
 | Real estate listings, agency, rentals | `packs/real-estate.md` | listings (content), booking (viewings), subscription (agent plans) |
 | SaaS product (solo, team, usage-based, API) | `packs/saas.md` | subscription, multi-tenant, roles, API keys |
+| Agency, corporate, portfolio, or lead-gen site | core + `content.md` (no commerce) | content (page composer, case studies, blog), contact/quote intake forms, lead inbox in admin |
 
 Read only the pack you need.
 

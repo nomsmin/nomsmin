@@ -7,19 +7,20 @@ Each phase lists its tasks, the risk flags to re-check (numbers refer to `risk-f
 - Existing project: run the Graphify scan and write `gap-report.md` before anything else (`existing-project.md`).
 - Draw `data-model.md`: the tables for the chosen modules only, as a Mermaid ER diagram, with a one-line purpose per table.
 - List the admin sections this site needs (core plus chosen modules) and the moderator permissions they imply.
-- Draw `blueprint.json` (`blueprint.md` explains how): every page with its route and parent, the sections and actions on it, the permission each staff action needs, the tables it reads and writes, the events it emits and what they trigger. Give each item its phase and planned file. Run `blueprint.mjs validate` until it's clean, then `render`.
+- Draw `blueprint.json` (`blueprint.md` explains how): every page with its route and parent, the sections and actions on it, the permission each staff action needs, the tables it reads and writes, the events it emits and what they trigger, plus the `brand` object (logos, light/dark + status colours, Display/Body/Mono fonts, full type scale). Give each item its phase and planned file. Run `blueprint.mjs validate` until it's clean, then `render`.
 - Risk check: 1, 2, 8, 9. Write any that apply into `decisions.md` under "Risks to watch".
-- **Done when:** the user has seen the decisions, the data model, the phase list and `blueprint.html` (open it in a browser and point them at it), and said go. No app code yet.
+- **Done when:** the user has seen the decisions, the data model, the phase list and `blueprint.html` (including the **Brand** tab for logos, colours and typography), and said go. No app code yet.
 
 Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blueprint.mjs check --update` plus `render`, so the map always shows what's planned, building, built and tested.
 
 ## Phase 1: Foundation
 - Create the Next.js app (TypeScript strict, App Router, Tailwind, ESLint) or align the existing one.
-- Folder structure from `architecture.md`. Path aliases.
+- Folder structure from `architecture.md`. Path aliases. Local dev `docker-compose.yml` (Postgres + Mailpit) and seed scripts (`deployment-ops.md`).
 - `src/env.ts`: validated env; build fails on missing vars. `.env.example` committed, `.env*` git-ignored.
 - Postgres connection with pooling (pooled URL for the app, direct URL for migrations). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
 - Security headers and HTTPS redirect in `next.config` (see `security.md`, Network).
-- `src/styles/theme.css` with neutral light and dark tokens, `next-themes`, self-hosted fonts, and a CI check that fails on raw colours outside the theme file (`brand-theme.md`).
+- Standard `ActionResult<T>` contract and error boundaries (`global-error.tsx`, `error.tsx`, `not-found.tsx` — `forms-errors-media.md`).
+- `src/styles/theme.css` generated with `blueprint.mjs theme-css <project> --out src/styles/theme.css` (light + dark + type scale + motion + reduced motion), `next-themes`, self-hosted fonts, and a CI check that fails on raw colours outside the theme file (`brand-theme.md`).
 - Sentry (or chosen error monitor), `instrumentation.ts` for OpenTelemetry, `/api/health`.
 - CI pipeline: typecheck, lint, test, build.
 - Staging deploy with its own database.

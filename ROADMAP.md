@@ -22,7 +22,7 @@
 - ✅ One theme file for light and dark, with a no-raw-colours CI check
 - ✅ Branding editor spec with live preview and a contrast gate
 - ✅ Brand palette and contrast check in the blueprint
-- ⚪ Generate `theme.css` straight from the blueprint's brand object
+- ✅ Generate `theme.css` straight from the blueprint's brand object (plus interactive Brand tab in `blueprint.html`)
 
 ## Existing projects
 - ✅ `scan-project.mjs`: stack, user tables, conflicts, red flags

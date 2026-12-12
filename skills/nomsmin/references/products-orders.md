@@ -1,6 +1,6 @@
 # Products, categories, orders, customers, coupons
 
-Read in Phase 4. Build the shared product core first, then **only** the type modules the user chose in setup question 2.
+Read in Phase 4. Build the shared product core first, then **only** the type modules the user chose in setup question 3.
 
 ## Product core (every type)
 
