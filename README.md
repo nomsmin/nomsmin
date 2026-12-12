@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg">
-    <img src="docs/assets/logo.svg" alt="Nomsmin" width="56">
-  </picture>
+  <img src="docs/assets/banner.png" alt="Nomsmin: build the whole system, not just the pretty part. Run npx nomsmin." width="100%">
 </p>
 
 <h1 align="center">The whole website. Not just the homepage.</h1>
@@ -65,7 +62,7 @@ Every other install option is in [docs/install.md](docs/install.md).
 
 Before writing code, Nomsmin draws a blueprint of every page, button, permission and table, and you approve it. It turns green as the site is built.
 
-**[Open the live demo](https://nomsmin.github.io/nomsmin/demo/)**, an example jewellery shop. Click "How it connects", then "Refund order".
+**[Open the live demo](https://nomsmin.github.io/nomsmin/demo/)**, an example online store called Atishop. Click "How it connects", then "Refund order".
 
 <br>
 

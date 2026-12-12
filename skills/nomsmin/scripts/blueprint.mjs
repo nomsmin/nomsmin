@@ -433,20 +433,20 @@ function byIdArea(bp, id) { return bp.byId.get(id)?.area; }
 const CSS = String.raw`
 /* Layout: a design-tool workspace. Outline panel left, infinite canvas centre, details panel right; both panels collapse. */
 :root {
-  --bg: #f4f4f2; --dot: #d6d6d2; --surface: #ffffff; --surface-2: #f9f9f8; --ink: #1d1d1f; --muted: #6b6b6b; --line: #e6e6e3;
-  --accent: #2b3cf5; --accent-ink: #ffffff; --ok: #14995a; --warn: #d99100; --bad: #e0464d; --edge: #c4c4bf;
+  --bg: #f5f5f2; --dot: #d9d9d3; --surface: #ffffff; --surface-2: #f7f7f5; --ink: #141414; --muted: #85857f; --line: #ebebe7;
+  --accent: #3a6ff8; --accent-soft: #edf2ff; --accent-ink: #ffffff; --ok: #1f9d61; --warn: #d48a00; --bad: #e0464d; --edge: #cfcfc9;
   --k-page: #3654d6; --k-section: #0f8a8c; --k-action: #c45f0c; --k-permission: #d23b6e; --k-table: #4a7a1c; --k-event: #6d45e3; --k-effect: #1b78d0;
-  --k-area: #1d1d1f; --shadow: 0 1px 2px rgba(20,20,30,.06), 0 4px 14px rgba(20,20,30,.06);
-  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --k-area: #141414; --shadow: 0 1px 2px rgba(20,20,20,.04), 0 6px 20px rgba(20,20,20,.05);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #141414; --dot: #2a2a2a; --surface: #1c1c1c; --surface-2: #232323; --ink: #ececec; --muted: #9a9a9a; --line: #2d2d2d;
-  --accent: #6e7bff; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #474747;
+  --bg: #111112; --dot: #26262a; --surface: #1a1a1c; --surface-2: #222225; --ink: #ededed; --muted: #9a9a9f; --line: #2c2c30;
+  --accent: #7ea2ff; --accent-soft: #1f2a44; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #3e3e44;
   --k-page: #8098ff; --k-section: #3fc6c8; --k-action: #f3a24f; --k-permission: #ff7aa2; --k-table: #9fd068; --k-event: #ab8cff; --k-effect: #5db6f2;
   --k-area: #ececec; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --bg: #141414; --dot: #2a2a2a; --surface: #1c1c1c; --surface-2: #232323; --ink: #ececec; --muted: #9a9a9a; --line: #2d2d2d;
-  --accent: #6e7bff; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #474747;
+  --bg: #111112; --dot: #26262a; --surface: #1a1a1c; --surface-2: #222225; --ink: #ededed; --muted: #9a9a9f; --line: #2c2c30;
+  --accent: #7ea2ff; --accent-soft: #1f2a44; --accent-ink: #0d0d10; --ok: #3ccf87; --warn: #f2b53a; --bad: #ff6b70; --edge: #3e3e44;
   --k-page: #8098ff; --k-section: #3fc6c8; --k-action: #f3a24f; --k-permission: #ff7aa2; --k-table: #9fd068; --k-event: #ab8cff; --k-effect: #5db6f2;
   --k-area: #ececec; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -459,10 +459,10 @@ button:focus-visible, input:focus-visible, .node:focus-visible, .tree-row:focus-
   background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 .site { display: grid; line-height: 1.15; min-width: 0; margin-right: 6px; }
 .site b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22ch; }
-.site span { font: 11px var(--mono); color: var(--muted); white-space: nowrap; }
+.site span { font: 500 11px var(--font); color: var(--muted); white-space: nowrap; }
 .seg { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; cursor: pointer; color: var(--muted); white-space: nowrap; }
-.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+.seg button[aria-selected="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
 .spacer { flex: 1; }
 .search { width: 220px; max-width: 30vw; min-width: 0; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 14px; color: var(--ink); font: inherit; }
 select.area { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 12px; color: var(--ink); font: inherit; }
@@ -480,7 +480,7 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .panel.left { border-right: 1px solid var(--line); padding: 12px 8px 24px 10px; }
 .panel.right { border-left: 1px solid var(--line); padding: 16px 18px 28px; }
 .app.no-left .panel.left, .app.no-right .panel.right { visibility: hidden; padding: 0; border: 0; }
-.panel h3 { margin: 4px 6px 10px; font-size: 11px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.panel h3 { margin: 4px 6px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .canvas { position: absolute; inset: 0; cursor: grab; touch-action: none;
   background-color: var(--bg); background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 22px 22px; }
@@ -491,7 +491,7 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
 .zoombar button { border: 0; background: transparent; min-width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
 .zoombar button:hover { background: var(--surface-2); }
-.zoombar .pct { font: 12px var(--mono); color: var(--muted); min-width: 46px; text-align: center; }
+.zoombar .pct { font: 500 12px var(--font); color: var(--muted); min-width: 46px; text-align: center; }
 .hintbar { position: absolute; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
 /* outline tree */
 .tree { list-style: none; margin: 0; padding: 0; }
@@ -505,32 +505,42 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .tree-row .nm b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree-row .nm .mini { height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
 .tree-row .nm .mini i { display: block; height: 100%; background: var(--ok); }
-.tree-row .ct { font: 11px var(--mono); color: var(--muted); }
+.tree-row .ct { font: 500 11px var(--font); color: var(--muted); }
 .tree-row.area .nm b { font-weight: 700; }
-/* SVG nodes */
-.edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
-.edge.hot { stroke: var(--accent); stroke-width: 2.2; }
+/* SVG nodes: white cards, thin connectors, the accent only on the active path */
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.2; }
+.edge.hot { stroke: var(--accent); stroke-width: 1.8; }
+.port { fill: var(--surface); stroke: var(--edge); stroke-width: 1.2; }
+.port.hot { stroke: var(--accent); }
 .node { cursor: pointer; }
-.node .p { fill: color-mix(in srgb, var(--c) 9%, var(--surface)); stroke: color-mix(in srgb, var(--c) 40%, var(--line)); stroke-width: 1.2; }
+.node .p { fill: var(--surface); stroke: var(--line); stroke-width: 1; filter: drop-shadow(0 1px 1.5px rgba(20,20,20,.05)) drop-shadow(0 4px 10px rgba(20,20,20,.045)); }
+.node:hover .p { stroke: var(--edge); }
 .node.root .p { fill: var(--ink); stroke: var(--ink); }
-.node.root text { fill: var(--surface); font-weight: 700; }
-.node.area .p { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
-.node.area text { font-weight: 700; }
-.node.planned .p { stroke-dasharray: 4 3; }
-.node.problem .p { stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: none; }
-.node.sel .p { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: none; }
-.node text { font: 13px var(--font); fill: var(--ink); }
-.node .ct { font: 11px var(--mono); fill: var(--muted); }
+.node.root .t { fill: var(--surface); }
+.node.root .d { fill: color-mix(in srgb, var(--surface) 62%, var(--ink)); }
+.node.planned .p { stroke: var(--edge); stroke-dasharray: 4 3; }
+.node.problem .p { stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: none; }
+.node.sel .p { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: none; }
+.node .t { font: 600 13px var(--font); fill: var(--ink); }
+.node .d { font: 400 11px var(--font); fill: var(--muted); }
 .node .dot { fill: var(--c); }
-.node .ring-t { fill: none; stroke: var(--line); stroke-width: 3; }
-.node .ring { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; }
-.node .tog { fill: var(--surface); stroke: var(--edge); }
-.node .togt { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
-.node .lock { fill: var(--k-permission); }
-.dim { opacity: .18; }
-.colhead { font: 11px var(--mono); fill: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.node .ring-t { fill: none; stroke: var(--line); stroke-width: 2.5; }
+.node.root .ring-t { stroke: color-mix(in srgb, var(--surface) 22%, var(--ink)); }
+.node .ring { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; }
+.node .tog { fill: var(--accent-soft); }
+.node .togt { font: 600 13px var(--font); fill: var(--accent); text-anchor: middle; }
+.node.root .tog { fill: color-mix(in srgb, var(--surface) 16%, var(--ink)); }
+.node.root .togt { fill: var(--surface); }
+.node .lock { fill: var(--muted); }
+.pill text { font: 500 10.5px var(--font); text-anchor: middle; }
+.pill.planned rect { fill: var(--surface-2); stroke: var(--line); } .pill.planned text { fill: var(--muted); }
+.pill.building rect { fill: color-mix(in srgb, var(--warn) 14%, var(--surface)); } .pill.building text { fill: color-mix(in srgb, var(--warn) 78%, var(--ink)); }
+.pill.built rect { fill: var(--accent-soft); } .pill.built text { fill: var(--accent); }
+.pill.tested rect { fill: color-mix(in srgb, var(--ok) 13%, var(--surface)); } .pill.tested text { fill: color-mix(in srgb, var(--ok) 82%, var(--ink)); }
+.dim { opacity: .22; }
+.colhead { font: 600 11px var(--font); fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
 /* details */
-.kind { display: inline-flex; align-items: center; gap: 6px; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.kind { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .kind i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
 .right h2 { margin: 8px 0 6px; font-size: 20px; line-height: 1.2; text-wrap: balance; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
@@ -539,15 +549,16 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .chip.mono { font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .story { display: grid; gap: 12px; margin-top: 8px; }
 .story p { margin: 0; }
-.story .k { display: block; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 2px; }
+.story .k { display: block; font: 500 11px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
 .ref { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 2px 9px; margin: 2px 4px 2px 0; cursor: pointer; font-size: 13px; }
 .ref:hover { border-color: var(--accent); color: var(--accent); }
 .warn { border: 1px solid var(--bad); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 10px 0; }
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .legend { display: grid; gap: 8px; font-size: 13px; margin: 12px 0; }
 .legend span { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-.legend i { width: 18px; height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--c) 12%, var(--surface)); border: 1.2px solid color-mix(in srgb, var(--c) 45%, var(--line)); }
+.legend i { width: 9px; height: 9px; margin: 0 4px; border-radius: 50%; background: var(--c); }
+.legend i.box { width: 17px; height: 12px; margin: 0; border-radius: 4px; background: var(--surface); }
 .muted { color: var(--muted); }
 /* plan + security pages */
 .page { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
@@ -669,10 +680,15 @@ function clientApp(BP) {
   function cam() { return state.cams[state.view] || (state.cams[state.view] = { x: 40, y: 40, k: 1 }); }
   function applyCam() { const c = cam(); const g = $("#cam"); if (g) g.setAttribute("transform", `translate(${c.x},${c.y}) scale(${c.k})`); const p = $("#pct"); if (p) p.textContent = Math.round(c.k * 100) + "%"; }
   function fit(w, h) {
-    const el = $("#canvas"); if (!el) return; const vw = el.clientWidth, vh = el.clientHeight; const c = cam();
-    c.k = Math.max(0.2, Math.min(1.15, (vw - 60) / Math.max(w, 1), (vh - 60) / Math.max(h, 1)));
-    c.x = (vw - w * c.k) / 2; c.y = (vh - h * c.k) / 2; applyCam();
+    const el = $("#canvas"); if (!el) return; const r = el.getBoundingClientRect(); let L = 0, R = r.width;
+    document.querySelectorAll(".panel").forEach((p) => { const cs = getComputedStyle(p); if (cs.position !== "absolute" || cs.visibility === "hidden" || !p.offsetWidth) return;
+      const pr = p.getBoundingClientRect(); if (pr.right <= r.left || pr.left >= r.right) return; if (pr.left - r.left < r.width / 2) L = Math.max(L, pr.right - r.left); else R = Math.min(R, pr.left - r.left); });
+    const vw = Math.max(R - L, 160), vh = r.height, c = cam(), pad = 32;
+    c.k = Math.max(0.2, Math.min(1.1, (vw - pad * 2) / Math.max(w, 1), (vh - pad * 2) / Math.max(h, 1)));
+    c.x = L + Math.max(pad, (vw - w * c.k) / 2); c.y = Math.max(pad, (vh - h * c.k) / 2); applyCam();
   }
+  const refit = () => { if ((state.view === "map" || state.view === "flow") && !state.touched[state.view]) fit(layoutSize.w, layoutSize.h); };
+  const ro = window.ResizeObserver ? new ResizeObserver(refit) : null;
   function zoomBy(f, cx, cy) {
     state.touched[state.view] = true; const el = $("#canvas"); const c = cam(); const r = el.getBoundingClientRect();
     const mx = cx ?? r.width / 2, my = cy ?? r.height / 2; const k = Math.max(0.2, Math.min(2.5, c.k * f)); const ff = k / c.k;
@@ -686,23 +702,32 @@ function clientApp(BP) {
       <div class="hintbar">Drag to move · scroll to zoom · click to see details</div>
       <div class="zoombar"><button data-z="out" aria-label="Zoom out">−</button><span class="pct" id="pct">100%</span><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit" aria-label="Fit to screen" title="Fit to screen">⤢</button></div>`;
     if (!state.fitted[state.view]) { state.fitted[state.view] = true; requestAnimationFrame(() => fit(size.w, size.h)); } else applyCam();
+    if (ro) { ro.disconnect(); ro.observe($("#canvas")); }
   }
 
   // ---------- mind map ----------
-  const PH_ = 34, ROW = 46, GAP = 64;
-  const tw = (t) => { const L = Math.min(t.label.length, 30) * 7.6 * (t.kind === "root" || t.kind === "area" ? 1.08 : 1);
-    if (t.children.length) { const s = stats(t); const ct = s.n ? (String(s.d).length + String(s.n).length + 1) * 6.9 : 0; return Math.ceil(31 + L + 12 + ct + 34); }
-    const n = t.n; return Math.ceil(31 + L + 18 + (n && outs(n.id, "requires").length ? 14 : 0)); };
+  const PH_ = 50, ROW = 64, GAP = 72;
+  const STATUS = { planned: "Planned", building: "Building", built: "Built", tested: "Tested" };
+  const mctx = document.createElement("canvas").getContext("2d");
+  const fam = () => getComputedStyle(document.documentElement).getPropertyValue("--font").trim() || "system-ui, sans-serif";
+  const mw = (str, f) => { mctx.font = f + " " + fam(); return mctx.measureText(str).width; };
+  const clip = (str, f, max) => { if (mw(str, f) <= max) return str; let t = str; while (t.length > 1 && mw(t + "…", f) > max) t = t.slice(0, -1); return t + "…"; };
+  const detailOf = (t) => { const s = stats(t); if (t.children.length && s.n) return `${s.d} of ${s.n} built`; const n = t.n; if (!n) return (KIND[t.kind] || KIND.group)[0];
+    return (KIND[n.type] || KIND.group)[0] + (n.route ? " · " + n.route : ""); };
+  const pillW = (n) => (n && STATUS[n.status] ? Math.ceil(mw(STATUS[n.status], "500 10.5px") + 16) : 0);
+  const tw = (t) => { const L = Math.max(mw(t.label, "600 13px"), mw(t.detail, "400 11px"));
+    const right = t.children.length ? 32 : pillW(t.n) + (t.n && outs(t.n.id, "requires").length ? 16 : 0);
+    return Math.ceil(32 + L + 18 + right + 10); };
   function renderMap() {
     const root = buildTree();
     let y = 0; const depthW = [];
-    (function measure(t, d) { t.w = tw(t); depthW[d] = Math.max(depthW[d] || 0, t.w); if (!state.collapsed.has(t.id)) t.children.forEach((c) => measure(c, d + 1)); })(root, 0);
+    (function measure(t, d) { t.label = t.label.length > 32 ? t.label.slice(0, 31) + "…" : t.label; t.detail = clip(detailOf(t), "400 11px", 230); t.w = tw(t); depthW[d] = Math.max(depthW[d] || 0, t.w); if (!state.collapsed.has(t.id)) t.children.forEach((c) => measure(c, d + 1)); })(root, 0);
     const colX = [0]; for (let d = 1; d < depthW.length + 1; d++) colX[d] = colX[d - 1] + depthW[d - 1] + GAP;
     (function place(t, d) { t.x = colX[d]; const open = !state.collapsed.has(t.id) && t.children.length;
       if (open) { t.children.forEach((c) => place(c, d + 1)); t.y = (t.children[0].y + t.children[t.children.length - 1].y) / 2; } else { t.y = y; y += ROW; } })(root, 0);
     positions = new Map();
     const sel = state.sel; const hot = new Set();
-    let edges = "", nodes = "";
+    let edges = "", nodes = "", ports = "";
     (function find(t, path) { if (t.id === sel) { path.forEach((p) => hot.add(p)); (function sub(x) { hot.add(x.id); if (!state.collapsed.has(x.id)) x.children.forEach(sub); })(t); } t.children.forEach((c) => find(c, [...path, t.id])); })(root, []);
     (function draw(t) {
       positions.set(t.id, { x: t.x + t.w / 2, y: t.y + PH_ / 2 });
@@ -711,26 +736,32 @@ function clientApp(BP) {
         const x1 = t.x + t.w, y1 = t.y + PH_ / 2, x2 = c.x, y2 = c.y + PH_ / 2, dx = (x2 - x1) * 0.5;
         const isHot = sel && hot.has(c.id) && hot.has(t.id);
         edges += `<path class="edge${isHot ? " hot" : ""}${sel && !isHot ? " dim" : ""}" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}"/>`;
+        ports += `<circle class="port${isHot ? " hot" : ""}${sel && !isHot ? " dim" : ""}" cx="${x2}" cy="${y2}" r="2.8"/>`;
         draw(c);
       });
+      if (open && t.children.length) { const isHot = sel && hot.has(t.id); ports += `<circle class="port${isHot ? " hot" : ""}${sel && !isHot ? " dim" : ""}" cx="${t.x + t.w}" cy="${t.y + PH_ / 2}" r="2.8"/>`; }
       const n = t.n, k = KIND[t.kind] || KIND.group, s = stats(t);
       const dim = (sel && !hot.has(t.id)) || (state.q && !anyMatch(t));
       const cls = ["node", t.kind, n ? n.status : "", n && problems.has(n.id) ? "problem" : "", sel === t.id ? "sel" : "", dim ? "dim" : ""].join(" ");
-      const label = t.label.length > 30 ? t.label.slice(0, 29) + "…" : t.label;
+      const label = t.label;
       let lead = "";
       if (t.children.length && s.n) { const r = 7, C = 2 * Math.PI * r, f = s.d / s.n; lead = `<circle class="ring-t" cx="17" cy="${PH_ / 2}" r="${r}"/><circle class="ring" cx="17" cy="${PH_ / 2}" r="${r}" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 17 ${PH_ / 2})"/>`; }
-      else if (n) lead = n.status === "tested" ? `<circle class="dot" cx="17" cy="${PH_ / 2}" r="5" style="fill:var(--ok)"/>` : `<circle class="dot" cx="17" cy="${PH_ / 2}" r="4.5"${done(n) ? "" : ' style="fill:none;stroke:var(--c);stroke-width:1.6"'}/>`;
+      else lead = `<circle class="dot" cx="17" cy="${PH_ / 2}" r="4"/>`;
       const guarded = n && (outs(n.id, "requires").length > 0);
-      const tail = t.children.length ? `<text class="ct" x="${t.w - 42}" y="${PH_ / 2 + 4}" text-anchor="end">${s.n ? `${s.d}/${s.n}` : ""}</text><g data-tog="${esc(t.id)}"><circle class="tog" cx="${t.w - 16}" cy="${PH_ / 2}" r="9"/><text class="togt" x="${t.w - 16}" y="${PH_ / 2 + 4}">${open ? "−" : "+"}</text></g>`
-        : (guarded ? `<rect class="lock" x="${t.w - 20}" y="${PH_ / 2 - 3}" width="8" height="7" rx="1.5"/><path d="M${t.w - 18.5},${PH_ / 2 - 3} v-2.2 a2.5,2.5 0 0 1 5,0 v2.2" fill="none" stroke="var(--k-permission)" stroke-width="1.4"/>` : "");
+      let tail = "";
+      if (t.children.length) tail = `<g data-tog="${esc(t.id)}"><circle class="tog" cx="${t.w - 21}" cy="${PH_ / 2}" r="10"/><text class="togt" x="${t.w - 21}" y="${PH_ / 2 + 4.5}">${open ? "−" : "+"}</text></g>`;
+      else if (n) { const pw = pillW(n), px = t.w - 10 - pw;
+        tail = `<g class="pill ${n.status}"><rect x="${px}" y="${PH_ / 2 - 9}" width="${pw}" height="18" rx="9"/><text x="${px + pw / 2}" y="${PH_ / 2 + 3.7}">${STATUS[n.status] || ""}</text></g>`;
+        if (guarded) tail += `<rect class="lock" x="${px - 15}" y="${PH_ / 2 - 2}" width="8" height="7" rx="1.5"/><path d="M${px - 13.5},${PH_ / 2 - 2} v-2.2 a2.5,2.5 0 0 1 5,0 v2.2" fill="none" stroke="var(--muted)" stroke-width="1.4"/>`; }
       nodes += `<g class="${cls}" data-sel="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.label)}" transform="translate(${t.x},${t.y})" style="--c:${k[1]}">
-        <rect class="p" width="${t.w}" height="${PH_}" rx="${PH_ / 2}"/>${lead}<text x="31" y="${PH_ / 2 + 4.5}">${esc(label)}</text>${tail}<title>${esc(t.label)}${n && n.about ? " — " + esc(n.about) : ""}</title></g>`;
+        <rect class="p" width="${t.w}" height="${PH_}" rx="12"/>${lead}<text class="t" x="32" y="${PH_ / 2 - 3}">${esc(label)}</text><text class="d" x="32" y="${PH_ / 2 + 12.5}">${esc(t.detail)}</text>${tail}<title>${esc(t.label)}${n && n.about ? " — " + esc(n.about) : ""}</title></g>`;
     })(root);
-    mountCanvas(edges + nodes, { w: colX[colX.length - 1] + 40, h: y + 10 });
+    let maxX = 0; (function right(t) { maxX = Math.max(maxX, t.x + t.w); if (!state.collapsed.has(t.id)) t.children.forEach(right); })(root);
+    mountCanvas(edges + nodes + ports, { w: maxX + 8, h: Math.max(y - ROW + PH_, PH_) });
   }
 
   // ---------- flow (connections) ----------
-  const FW = 186, FH = 34, FGY = 12, FGX = 74, FTOP = 40;
+  const FW = 204, FH = 46, FGY = 12, FGX = 74, FTOP = 40;
   function chain(id) {
     const hot = new Set([id]), edges = new Set();
     const walk = (start, dir) => { const st = [start]; while (st.length) { const cur = st.pop(); for (const l of (dir === "d" ? out.get(cur) : inn.get(cur))) { if (l.type === "links") continue; edges.add(l); const nx = dir === "d" ? l.to : l.from; if (!hot.has(nx)) { hot.add(nx); st.push(nx); } } } };
@@ -762,9 +793,9 @@ function clientApp(BP) {
       g += `<path class="edge${sel ? (sel.edges.has(l) ? " hot" : " dim") : ""}" d="${d}"${b.c <= a.c ? ' stroke-dasharray="5 4"' : ""}/>`; }
     for (const n of nodesList) { const p = pos.get(n.id); positions.set(n.id, { x: p.x + FW / 2, y: p.y + FH / 2 }); const k = KIND[n.type];
       const dim = (sel && !sel.hot.has(n.id)) || (state.q && !matches(n));
-      const label = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
+      const label = clip(n.label, "600 13px", FW - 40), sub = clip(`${(KIND[n.type] || KIND.group)[0]} · ${STATUS[n.status] || ""}`, "400 11px", FW - 40);
       g += `<g class="node ${n.status}${problems.has(n.id) ? " problem" : ""}${state.sel === n.id ? " sel" : ""}${dim ? " dim" : ""}" data-sel="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}" transform="translate(${p.x},${p.y})" style="--c:${k[1]}">
-        <rect class="p" width="${FW}" height="${FH}" rx="${FH / 2}"/><circle class="dot" cx="16" cy="${FH / 2}" r="4.5"${done(n) ? "" : ' style="fill:none;stroke:var(--c);stroke-width:1.6"'}/><text x="29" y="${FH / 2 + 4.5}">${esc(label)}</text><title>${esc(n.label)}</title></g>`; }
+        <rect class="p" width="${FW}" height="${FH}" rx="11"/><circle class="dot" cx="16" cy="${FH / 2}" r="4"/><text class="t" x="29" y="${FH / 2 - 2}">${esc(label)}</text><text class="d" x="29" y="${FH / 2 + 12}">${esc(sub)}</text><title>${esc(n.label)}</title></g>`; }
     mountCanvas(g, { w: 7 * FW + 6 * FGX, h: FTOP + maxRows * (FH + FGY) });
   }
 
@@ -853,7 +884,7 @@ function clientApp(BP) {
         return `<div><span class="k">${AREA[id.replace("__area_", "")]}</span><div class="bar" style="margin:4px 0"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="muted" style="font-size:12px">${s.d}/${s.n} built · ${pct}%</span></div>`; }).join("")}
         <div><span class="k">Security readiness</span>${okc}/${sec.length} checks pass · <button class="ref" data-go="security">Open</button></div></div>
       <div class="legend">${["page", "section", "action", "permission", "table", "event", "email"].map((t) => `<span style="--c:${KIND[t][1]}"><i></i>${t === "email" ? "Email, job or service" : KIND[t][0]}</span>`).join("")}
-        <span><i style="--c:var(--muted);border-style:dashed"></i>Dashed = planned</span><span><i style="--c:var(--bad);border-color:var(--bad)"></i>Red = staff action with no permission</span></div>
+        <span><i class="box" style="border:1.2px dashed var(--edge)"></i>Dashed = planned</span><span><i class="box" style="border:1.6px solid var(--bad)"></i>Red = staff action with no permission</span></div>
       <p class="muted" style="font-size:13px">Click anything on the map to see what it does, who's allowed, what data it touches and what happens next. Use <b>[</b> and <b>]</b> to show or hide the side panels.</p>`;
   }
 
@@ -917,6 +948,7 @@ function clientApp(BP) {
     if (changed) render();
     if ((state.view === "map" || state.view === "flow") && !state.touched[state.view]) fit(layoutSize.w, layoutSize.h);
   }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view === "map" || state.view === "flow") { render(); refit(); } });
   route();
 }
 
@@ -925,7 +957,7 @@ function renderHtml(bp, v, { fragment, security, certificate }) {
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
     security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Mono:wght@400;500&display=swap">`;
+  const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">`;
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const body = `<title>${esc(bp.meta.site)} Blueprint</title>
 ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${fonts}

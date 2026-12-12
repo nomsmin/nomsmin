@@ -1,6 +1,6 @@
-# Example: Rupa Silver
+# Example: Atishop
 
-A made-up Dhaka shop that sells handmade silver jewellery and crochet pattern PDFs, takes bKash and cash on delivery, and is run by an owner plus two helpers. It shows what Nomsmin's blueprint looks like partway through a build (phases 2–3 done, phase 4 in progress).
+A made-up online store that sells everyday products and a few digital downloads, takes bKash and cash on delivery, and is run by an owner plus two helpers. It shows what Nomsmin's blueprint looks like partway through a build (phases 2–3 done, phase 4 in progress).
 
 - `docs/nomsmin/blueprint.json`: the source of truth (136 items, 215 connections)
 - `docs/nomsmin/blueprint.html`: open it in a browser, or see it live at https://nomsmin.github.io/nomsmin/demo/. Try **How it connects** and click "Refund order"
