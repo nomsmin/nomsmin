@@ -19,6 +19,8 @@ Nomsmin plans and builds the system. Companion skills make specific parts better
 | EGM (Elephant-Goldfish) | Google plugin | Fresh-context review of a plan before coding; Nomsmin uses it on the blueprint when present | `/plugin marketplace add` then `claude plugin install egm@egm` |
 | REA (Reverse Engineer Anything) | github.com/morluto/rea | Reconstructs a built site; powers rebuild mode for the user's own/authorized sites | `npx skills add morluto/rea -s reverse-engineer-anything` |
 
+**The Nomsmin installer offers these for you.** After installing Nomsmin, `npx nomsmin` / `install.mjs` asks once and, on yes, installs the safe non-overlapping set: Impeccable, Emil Kowalski skills, Ponytail and REA. Stageshow, Graphify and UI UX Pro Max are offered but unticked, Taste Skill (backup) and EGM (own plugin marketplace) aren't offered. `--with-companions[=ids]` and `--no-companions` skip the question. A failed companion install never undoes Nomsmin's. So in Phase 0, check-companions may already find them; only point out what's still missing.
+
 These install commands work across agents. Each installer detects Claude Code, Codex, Cursor, Gemini CLI and others. `npx skills add … -g -a <agent>` targets specific agents.
 
 ## ECC (Everything Claude Code) skills

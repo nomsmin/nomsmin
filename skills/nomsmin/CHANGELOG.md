@@ -3,6 +3,7 @@
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
 ## Unreleased
+- **Installer offers companion skills:** after installing Nomsmin, `install.mjs` (and `npx nomsmin`) asks once whether to install the recommended companions, ticking the safe, non-overlapping set (Impeccable, Emil Kowalski skills, Ponytail, REA) and offering Stageshow, Graphify and UI UX Pro Max unticked. `--with-companions`, `--with-companions=<ids>` and `--no-companions` for scripts. Never installs without a yes or a flag; a failed companion is reported and skipped, and Nomsmin's own install still succeeds. *Applies to existing sites:* no (installer only).
 - **Calmer visual map:** the rendered blueprint map now uses white rounded cards with a title and one muted detail line, small status pills, thin grey connectors with port dots, the blue accent only on the selected path, one sans family (Inter) for labels, and a dark pill for the active tab. Text widths are measured in the browser, so counts no longer run into labels. *Applies to existing sites:* yes, re-render to pick it up.
 - **Fit to view:** the map and flow open fitted inside the visible area, refit when the canvas resizes or web fonts load, and never push the first column off screen.
 
