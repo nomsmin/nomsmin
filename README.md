@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg">
-    <img src="docs/assets/logo.svg" alt="Nomsmin" width="56">
-  </picture>
+  <img src="docs/assets/banner.png" alt="Nomsmin: build the whole system, not just the pretty part. Run npx nomsmin." width="100%">
 </p>
 
 <h1 align="center">The whole website. Not just the homepage.</h1>
