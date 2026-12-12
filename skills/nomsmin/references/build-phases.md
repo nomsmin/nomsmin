@@ -77,13 +77,13 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Transactional emails from editable templates, using the brand layout. Favicon set, manifest icons, social share images and the invoice header, all from the brand setting. SPF, DKIM and DMARC instructions for the owner.
 - Legal pages (privacy, terms, refunds, cookies) as editable pages with a clear "have a lawyer review" note.
 - Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images.
-- Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion.
+- Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion (`ui-patterns.md`, Reduced motion).
 - Customer site search. Localisation and number/currency formatting for the chosen locales.
 - **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
 
 ## Phase 8: Launch check
-- Work through `launch-check.md`: the full security checklist, performance budgets, contrast in both themes, backups with a tested restore, generating the admin manual, and switching to production keys.
-- **Done when:** `security-report.md` has no open high-severity items, budgets are met or explicitly waived, a restore from backup has been tested, and `admin-manual.md` exists.
+- Work through `launch-check.md`: the full security checklist with the find, fix and retest loop (`security.md`), performance budgets, contrast in both themes, backups with a tested restore, generating the admin manual, and switching to production keys.
+- **Done when:** `security-report.md` opens with a plain-language summary and score, has no open critical or high items (each fix retested), lists every step only the user can do, budgets are met or explicitly waived, a restore from backup has been tested, and `admin-manual.md` exists.
 
 ## Phase 9: Add-ons
 - One add-on at a time from `addons.md`, each as its own mini-phase: plan, build, test, commit.

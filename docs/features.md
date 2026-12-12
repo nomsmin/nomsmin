@@ -1,0 +1,92 @@
+# What Nomsmin builds
+
+[Back to the README](../README.md)
+
+Nomsmin is an agent skill that plans and builds a whole web system: a Next.js front end, a Postgres database, the back end, and an admin panel with roles, moderator permissions, 2FA and audit logs. It works one tested phase at a time, with security built in from the first phase.
+
+## Four ways to start
+
+The first thing Nomsmin asks is how you want to begin.
+
+| Start | What happens |
+| --- | --- |
+| From scratch | Answer a few setup questions, approve the blueprint, build phase by phase. |
+| Rebuild my site | Give it your existing site (yours or a client's, with permission). It recaptures the look across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
+| Add to a project | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
+| A quick demo | A clickable system in hours: seeded data, a role switcher and a fake checkout behind a password, built so it upgrades into the real thing without a rewrite. |
+
+## Industry packs
+
+Pick your business type and Nomsmin loads a pack that adds that industry's tables, features, roles, risks, demo data and a blueprint starter. Ready-made packs: SaaS, gym and fitness, salon and spa, clinic, coaching and school, restaurant, and real estate. For any other business, Nomsmin writes a pack for your site in a few minutes.
+
+Building one product for many clients? It can run as a multi-tenant platform with isolated data and per-client branding.
+
+## The build, phase by phase
+
+0. **Plan.** Setup questions, a decisions file, a data model and the blueprint.
+1. **Foundation.** Next.js and Postgres, env validation, migrations, the theme file, staging and error monitoring.
+2. **Auth and roles.** Login, 2FA for staff, super admin, admin and moderator roles, server-side permission checks, audit log.
+3. **Admin shell.** Sidebar, command menu search, dashboard, user list and profiles, your brand applied.
+4. **Core features.** Only the modules you sell: physical goods, digital downloads, services, subscriptions, bookings or courses. Categories, orders, customers, coupons.
+5. **Payments.** Stripe, SSLCommerz, bKash or cash on delivery. Verified, idempotent webhooks, refunds and invoices.
+6. **Website content.** A page composer, menus, drafts, revision history and a branding editor with a contrast check.
+7. **Customer side.** Account area, branded emails, legal pages, SEO and an accessibility pass.
+8. **Launch check.** Security checklist and attack tests, fixes retested, performance budgets, tested backups and an admin manual for the owner.
+9. **Add-ons.** Optional modules, one at a time.
+
+Each phase is tested and committed before the next one starts.
+
+## The blueprint
+
+Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/blueprint.json` and renders it as an interactive page anyone can read. It works offline.
+
+- **Map:** a mind map of the whole site you can drag and zoom, with progress on every branch.
+- **Flow:** click a page, button or table and its whole chain lights up: who's allowed, the data it changes and what happens next.
+- **Build plan:** every phase, what it builds and how much is done.
+- **Security:** a readiness score, every check in plain words, and the attack-test results.
+
+Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`), which flags staff actions that never check their permission and pages missing from the map. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one graph.
+
+[Open the live demo](https://nomsmin.github.io/nomsmin/demo/), an example jewellery shop. Its source is in [`examples/rupa-silver`](../examples/rupa-silver).
+
+## Security
+
+- **Built in.** Every permission is checked on the server, the server decides prices and totals, payment webhooks are verified and idempotent, and secrets never reach the browser.
+- **Attack tests.** In Phase 8, an attack-and-API test suite is generated from the blueprint: auth, permissions, IDOR, injection, payments, network and API.
+- **Find, fix and retest.** The agent fixes high and critical findings itself, proves each fix with a test, and reruns the whole suite. Anything only you can do, such as rotating a leaked key, is listed as a clear manual step.
+- **A report you can read.** `security-report.md` opens with a plain-language summary and a score out of 100 with a Green, Amber or Red verdict, then the technical detail.
+- **Certificate.** When the required tests pass and nothing high or critical fails, `blueprint.mjs certify` issues a 90-day certificate page and a README badge, with a fingerprint anyone can re-check (`certify --verify`). It confirms the site's own automated checklist passed. It is not an independent audit or penetration test, and it says so.
+
+## Design
+
+- One theme file for light and dark, fed by your logo, colours and fonts, used by the storefront, admin accent, emails, invoices and icons.
+- Every colour pair is contrast-checked, and the branding editor blocks unreadable choices.
+- Built-in motion defaults with reduced-motion support, and a shared card component.
+- Impeccable and Emil Kowalski's skills own visual direction and motion when installed.
+
+## Local by default
+
+bKash, SSLCommerz, cash on delivery, ৳ formatting and Bangla fonts are first-class, alongside Stripe.
+
+## Project memory
+
+Everything Nomsmin decides lives in your project under `docs/nomsmin/`: decisions, progress, data model, blueprint, gap report, security report and admin manual. Any agent, or a new session, picks up where the last one stopped.
+
+## Under the hood
+
+| Part | What it does |
+| --- | --- |
+| `SKILL.md` | Setup questions, build order, the ten safety rules |
+| `references/` | One file per topic, loaded only in its phase |
+| `scan-project.mjs` | Detects framework, auth, ORM, user tables, admin routes and red flags |
+| `check-companions.mjs` | Finds companion skills across 11 agents and flags overlaps |
+| `blueprint.mjs` | `validate`, `render`, `slice`, `check`, `tests` and `certify` |
+
+All scripts are Node 18+ with zero dependencies.
+
+## What Nomsmin is not
+
+- **Not a boilerplate.** It plans and builds inside your repo, for your site.
+- **Not a design skill.** Impeccable and Emil Kowalski's skills own the look and feel.
+- **Not a hosted service.** Everything runs in your agent and your repo. No account, no telemetry.
+- **Not legal or tax advice.** It writes starter policies and tells you to have a professional check them.

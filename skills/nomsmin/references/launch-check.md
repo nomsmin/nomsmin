@@ -7,8 +7,9 @@ Nothing new gets built here. This phase proves the site is safe, fast and recove
 - Run: `npm audit` (or pnpm/yarn), `gitleaks detect` over full history, `knip`, a security-header check, and the exposed-files probe (`/.env`, `/.git/config`, `/backup.sql`, `/api/debug`).
 - Run the protection tests (403s, IDOR, rate limits, XSS payloads, upload rejection, webhook replay).
 - If the agent has a built-in security review command or skill, run it over the whole codebase as a second opinion.
-- Record the results in `docs/nomsmin/security-results.json` and run `blueprint.mjs certify`; give the owner `certificate.html` and the README badge if it passes (`attack-tests.md`).
-- Write `docs/nomsmin/security-report.md`: summary, findings table (severity, location, fix, status), dependency audit result, secret scan result, accepted risks.
+- **Fix, then retest.** For every critical and high finding, run the find, fix and retest loop in `security.md`: a failing test first, a small fix in its own commit, then the failing test and the whole suite again. Repeat until nothing critical or high is open. Fix quick medium and low findings in the same pass. Anything that needs the user (rotating a leaked key at the provider, turning on 2FA on their accounts, DNS records) becomes a manual step, never a silent "done".
+- Record the final results in `docs/nomsmin/security-results.json` and run `blueprint.mjs certify`; give the owner `certificate.html` and the README badge if it passes (`attack-tests.md`).
+- Write `docs/nomsmin/security-report.md` from `assets/security-report-template.md`: a plain-language summary with the score, light and verdict at the top (`security.md`, The security report), then the findings table (id, severity, location, failing test, fix commit, retest result, status), dependency audit result, secret scan result, things only the user can do, and accepted risks.
 
 ## 2. Performance pass
 - Measure against the budgets in `performance.md`: Lighthouse (mobile, throttled) on home, category, product, checkout and the admin dashboard; bundle analyzer for first-load JS; `EXPLAIN ANALYZE` on the top admin list queries with seeded data.
@@ -35,4 +36,4 @@ Nothing new gets built here. This phase proves the site is safe, fast and recove
 - Optionally export it to PDF for handover.
 
 ## 6. Hand back
-Summarise for the user: what passed, what was fixed, accepted risks, budget results, the restore test time, and the remaining steps only they can do (DNS records, provider verifications, legal review of policies).
+Summarise for the user: the security score and verdict, what passed, what was found and fixed (and retested), accepted risks, budget results, the restore test time, and the remaining steps only they can do (rotating any leaked keys, DNS records, provider verifications, legal review of policies).

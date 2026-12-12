@@ -30,7 +30,7 @@ If you changed behaviour, run the test cases in `skills/nomsmin/evals/` (`claude
 skills/nomsmin/          the skill (this is what gets installed)
 examples/rupa-silver/   example project: blueprint.json + rendered blueprint.html/.md
 install.mjs             cross-agent installer
-docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images)
+docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images); features.md, install.md, faq.md (detail linked from the README)
 .claude-plugin/         Claude Code plugin marketplace manifest
 .github/                CI, issue and PR templates
 ```

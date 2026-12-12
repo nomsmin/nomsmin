@@ -1,6 +1,6 @@
 # Security
 
-Security is built in from Phase 1, not bolted on at the end. Each phase reads its section; Phase 8 walks the whole list and writes `docs/nomsmin/security-report.md`. Each item has a **How** (build it) and a **Check** (prove it).
+Security is built in from Phase 1, not bolted on at the end. Each phase reads its section; Phase 8 walks the whole list, fixes what it finds (see **Find, fix and retest** at the end) and writes `docs/nomsmin/security-report.md`. Each item has a **How** (build it) and a **Check** (prove it).
 
 ## Auth and access
 1. **Proper authentication.** How: Better Auth (or the existing system), with email verification and no home-made crypto. Check: unverified accounts can't buy digital goods or reach the account area, if the owner wants that.
@@ -53,3 +53,48 @@ Security is built in from Phase 1, not bolted on at the end. Each phase reads it
 - Every URL with an ID: can another user, or a lower role, load it by changing the ID? Test it for orders, invoices, downloads, bookings, certificates (only the public verification page is public), chat threads and media.
 - Every export, search and bulk endpoint: filtered by permission on the server?
 - Every "public" form: rate-limited and validated?
+
+## Find, fix and retest
+
+Finding a problem is only half the job. In Phase 8 (and whenever a check fails in an earlier phase), the agent fixes what it can itself, proves the fix, and only hands the user what truly needs them. Each finding goes through this loop:
+
+1. **Find.** Run the checks above and the attack suite (`attack-tests.md`). Give each finding an id (`SEC-01`, `SEC-02`, ...), a severity, where it is (file and line, route, or setting) and the failing check or test.
+2. **Rate it.** Use one scale everywhere:
+   - **Critical:** anyone can take over accounts, read other people's data, move money or reach secrets right now.
+   - **High:** a signed-in user (or a moderator) can reach what they shouldn't, or a missing protection makes a serious attack easy (no rate limit on login, no webhook signature check).
+   - **Medium:** a protection is weaker than it should be, but abuse needs extra steps (a missing header, a long session lifetime).
+   - **Low:** hardening and tidiness (an unused package, a verbose log line).
+3. **Write the test first.** Before changing code, write (or reuse) an automated test that fails because of the finding: the moderator gets 200 instead of 403, user A loads user B's invoice, the 11th login isn't refused. This test is the proof the fix worked and the guard that stops it coming back.
+4. **Fix it.** Fix the cause, not the symptom: add the server-side permission check rather than hiding the button, parameterise the query rather than filtering the input. Keep each fix small and in its own commit (`nomsmin: fix SEC-03 - refund permission check`). If one cause produces several findings (a shared helper missing an ownership filter), fix the helper once and link all of them to that commit.
+5. **Retest.** Run the failing test (it must pass now), then the **whole** security and attack suite plus the phase's normal tests, because a fix can open a hole elsewhere. Update `security-results.json` with the new result.
+6. **Repeat** until nothing critical or high is open. Then run `blueprint.mjs certify`.
+
+**What the agent fixes itself:** every critical and high finding that is a code or config change in the project (permission checks, ownership filters, validation, headers, CSP, rate limits, cookie flags, upload rules, webhook verification, dependency upgrades, removing exposed files and debug routes). Medium and low findings: fix the quick ones in the same pass, and list the rest in the report with a suggested fix.
+
+**Limits that keep the loop safe:**
+- Try a fix at most **three times**. If the test still fails, stop, mark the finding `blocked` with what was tried, and ask the user. Never weaken, skip or delete a test to make it pass, and never mark a test `pass` you didn't run.
+- A fix that would change behaviour the owner chose (a stricter password rule, logging everyone out, turning off a feature) needs the user's OK first. Explain it in one plain sentence.
+- A dependency upgrade that is a major version jump runs the full test suite before and after. If it breaks something, prefer a patched minor version or an override, and say so.
+- Never rewrite Git history to remove a leaked secret without asking (it breaks everyone's copies). Rotating the key is what actually fixes it.
+
+**Manual steps (only the user can do these).** Some fixes happen outside the code, in accounts the agent can't and shouldn't reach. The agent never pretends these are done. It lists each one in the report under **Things only you can do**, with exactly where to click, and keeps the finding `waiting on you` until the user confirms. Typical ones:
+- **Rotate a leaked key** at the provider (Stripe, the database host, the email provider, any API): create a new key, paste it into the host's environment variables, redeploy, then delete the old key. The agent then retests that the old key no longer works, where it can do so safely.
+- Turn on 2FA for the hosting, domain, Git and payment-provider accounts.
+- Restrict database network access or enable backups in the host's dashboard.
+- Add DNS records (SPF, DKIM, DMARC, CAA) at the domain provider.
+- Accept a risk: the user reads the one-sentence explanation and signs it off; it is recorded as `accepted` with their name.
+
+## The security report
+
+`docs/nomsmin/security-report.md` follows `assets/security-report-template.md`. It opens with a **plain-language summary** a non-coder can read in a minute, then the technical detail for developers.
+
+**The score.** Start at 100 and subtract for every finding that is still open (not fixed, not accepted): critical 40, high 20, medium 5, low 1. The score never goes below 0. Accepted risks and `waiting on you` steps are listed, but only open findings cost points, except that a leaked key not yet rotated counts as an open critical. Then give it a light and a verdict:
+
+| Score | Light | Verdict |
+| --- | --- | --- |
+| 90 to 100 and no open critical or high | Green | Ready to launch |
+| 70 to 89, or any open high | Amber | Fix before launch |
+| Below 70, or any open critical | Red | Not safe to launch |
+
+The open critical and high rule wins over the number: one open critical is Red even at 95. The summary is written in plain words, without jargon or file paths: the score and light, one sentence on what it means, how many problems were found and fixed, what's left, and the short list of things only the user can do. Say plainly that the score comes from Nomsmin's automated checklist and tests, not an independent audit.
+

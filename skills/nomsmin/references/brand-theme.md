@@ -15,7 +15,7 @@ Read in Phase 1 (create the theme file), Phase 3 (fill it from the brand), Phase
 | Type | `--font-display` `--font-body` `--font-mono`, a fluid scale `--text-xs` … `--text-3xl` (`clamp()`), line heights |
 | Shape | `--radius-sm` `--radius-md` `--radius-lg` `--radius-full`, `--shadow-1` … `--shadow-3`, `--border-width` |
 | Space | `--space-1` … `--space-12` on a 4px base |
-| Motion | `--ease-out` `--ease-in-out` `--duration-fast` `--duration-normal` (Emil Kowalski's skills pick the values) |
+| Motion | `--duration-instant` `--duration-fast` `--duration-normal` `--duration-slow` `--duration-sheet`, `--ease-out` `--ease-in-out` `--ease-drawer`, `--enter-distance` (Emil Kowalski's skills pick the values when installed; otherwise the defaults in `ui-patterns.md`, Motion defaults, including reduced motion) |
 
 ## Where the values come from
 

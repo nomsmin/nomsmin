@@ -1,6 +1,6 @@
 {
   "name": "nomsmin",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Agent skill that plans and builds a complete, secure web system with an admin panel, one tested phase at a time.",
   "type": "module",
   "bin": {
