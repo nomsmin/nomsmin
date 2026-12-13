@@ -18,12 +18,22 @@ npx nomsmin
 npx skills add nomsmin/nomsmin -g
 ```
 
-## Claude Code plugin
+## As a plugin in your agent
 
-```
-/plugin marketplace add nomsmin/nomsmin
-/plugin install nomsmin@nomsmin
-```
+Nomsmin ships a native plugin for each agent that has a plugin system. They all load the same skill, so pick whichever fits how you work.
+
+| Agent | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add nomsmin/nomsmin` then `/plugin install nomsmin@nomsmin` |
+| Codex | `codex plugin marketplace add nomsmin/nomsmin`, then open `/plugins` in Codex and install Nomsmin |
+| GitHub Copilot CLI | `copilot plugin install nomsmin/nomsmin` |
+| Gemini CLI | `gemini extensions install https://github.com/nomsmin/nomsmin` |
+| Kimi Code | `/plugins install https://github.com/nomsmin/nomsmin` |
+| Pi | `pi install npm:nomsmin` |
+| Cursor | `npx nomsmin` for now. The Cursor plugin file is in the repo and waiting for marketplace review; once listed it will be `/add-plugin nomsmin` |
+| OpenCode, Hermes, Grok Build, OpenClaw | No plugin system for skills yet: use `npx nomsmin`, which copies the skill into their skill folders |
+
+Plugins update through each agent's own update command. `npx nomsmin` updates every agent at once.
 
 ## Installer script
 

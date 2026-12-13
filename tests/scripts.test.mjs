@@ -386,6 +386,15 @@ test("SKILL.md frontmatter, versions, marketplace, README badge and CHANGELOG st
   assert.equal(ver, pkg);
   assert.equal(ver, plugin);
   assert.equal(ver, mkt);
+  for (const m of [".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".kimi-plugin/plugin.json", "gemini-extension.json"]) {
+    const o = JSON.parse(fs.readFileSync(path.join(root, m), "utf8"));
+    assert.equal(o.version, ver, `${m} version`);
+    assert.equal(o.name, "nomsmin", `${m} name`);
+    if (m !== "gemini-extension.json") assert.equal(o.skills, "./skills/", `${m} skills path`);
+  }
+  const codexMkt = JSON.parse(fs.readFileSync(path.join(root, ".agents", "plugins", "marketplace.json"), "utf8"));
+  assert.equal(codexMkt.plugins[0].name, "nomsmin");
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).pi, { skills: ["./skills"] });
   assert.ok(readme.includes(`version-${ver}-`), "README badge version mismatch");
   assert.ok(changelog.includes(`## ${ver}`), "CHANGELOG missing version entry");
 });

@@ -37,6 +37,11 @@ jobs:
             if (name !== "nomsmin") errs.push("name must be nomsmin");
             if (!desc || desc.length > 1024) errs.push(`description length ${desc.length} (1-1024)`);
             if (ver !== pkg || ver !== plugin || ver !== mkt) errs.push(`version mismatch: SKILL.md ${ver}, package.json ${pkg}, plugin.json ${plugin}, marketplace.json ${mkt}`);
+            for (const m of [".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".kimi-plugin/plugin.json", "gemini-extension.json"]) {
+              const o = JSON.parse(fs.readFileSync(m, "utf8"));
+              if (o.version !== ver) errs.push(`version mismatch: ${m} has ${o.version}, SKILL.md ${ver}`);
+              if (o.name !== "nomsmin") errs.push(`${m} name must be nomsmin`);
+            }
             if (!readme.includes(`version-${ver}-`)) errs.push(`README.md badge missing version-${ver}-`);
             if (!fs.readFileSync("skills/nomsmin/CHANGELOG.md", "utf8").includes(`## ${ver}`)) errs.push(`CHANGELOG has no entry for ${ver}`);
             if (errs.length) { console.error(errs.join("\n")); process.exit(1); }

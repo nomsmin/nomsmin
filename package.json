@@ -1,6 +1,6 @@
 {
   "name": "nomsmin",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Agent skill that plans and builds a complete, secure web system with an admin panel, one tested phase at a time.",
   "type": "module",
   "bin": {
@@ -11,7 +11,12 @@
     "skills/nomsmin/",
     "!skills/nomsmin/evals/",
     "LICENSE",
-    "README.md"
+    "README.md",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    ".kimi-plugin/",
+    "gemini-extension.json"
   ],
   "engines": {
     "node": ">=18"
@@ -24,8 +29,17 @@
     "admin-panel",
     "nextjs",
     "postgres",
-    "security"
+    "security",
+    "pi-package",
+    "gemini-cli",
+    "copilot",
+    "kimi-code"
   ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
   "license": "MIT",
   "author": "Noman Sadi",
   "repository": {
