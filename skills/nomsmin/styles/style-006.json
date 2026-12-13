@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-006",
+  "name": "Night Lime",
+  "tags": [
+    "gym",
+    "fitness",
+    "boxing",
+    "classes",
+    "membership",
+    "timetable",
+    "dark",
+    "bold",
+    "sport",
+    "strength"
+  ],
+  "mood": "Black, loud and simple: neon accent on condensed capitals, black-and-white photos of real people.",
+  "sources": [
+    {
+      "url": "https://stronvex.framer.website/",
+      "note": "Studied 2026-12: neon on black, timetable as a section, black-and-white coach portraits, giant name footer."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "second line of the hero headline",
+      "numbers",
+      "buttons",
+      "labels",
+      "the recommended plan border"
+    ],
+    "moments": [
+      "the footer name in the accent"
+    ],
+    "image_treatment": "Black and white"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Short capital lines; the last one in the accent",
+    "labels": "Tiny capitals with a square dot",
+    "numbers": "Big accent numbers with a dash label"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed dark photo, text left",
+      "media": "Black-and-white gym photo",
+      "type": "Two capital lines, second in accent",
+      "motion": "Rise",
+      "interaction": "Two buttons with square dots",
+      "uses": [
+        "full-bleed-media",
+        "condensed-caps",
+        "bw-photography"
+      ]
+    },
+    "proof": {
+      "layout": "Four stat tiles",
+      "media": "None",
+      "type": "Accent numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "offer": {
+      "layout": "Four photo cards with tag chips",
+      "media": "Black-and-white photos",
+      "type": "Capital titles",
+      "motion": "Rise",
+      "interaction": "Zoom",
+      "uses": [
+        "bw-photography",
+        "hover-zoom"
+      ]
+    },
+    "schedule": {
+      "layout": "Heading left, timetable right",
+      "media": "None",
+      "type": "Accent times",
+      "motion": "Fade",
+      "interaction": "None",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "team": {
+      "layout": "Coach portrait cards",
+      "media": "Black-and-white portraits",
+      "type": "Role label in accent",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "bw-photography"
+      ]
+    },
+    "pricing": {
+      "layout": "Three plans",
+      "media": "None",
+      "type": "Accent price",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "footer": {
+      "layout": "Footer with giant accent name",
+      "media": "None",
+      "type": "Huge capitals",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "The brand name in the accent filling the bottom of the page",
+    "The weekly timetable right on the home page"
+  ],
+  "motion": {
+    "personality": "Direct, little decoration",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "nav-accent",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "'Open today' status chip with real hours",
+    "Coaches as real people with roles"
+  ],
+  "donts": [
+    "Don't use colour photos",
+    "Don't round corners beyond a few pixels"
+  ],
+  "clashes_with": [
+    "soft",
+    "warm-glow",
+    "photo-ribbon"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

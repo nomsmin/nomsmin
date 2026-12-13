@@ -1,0 +1,134 @@
+{
+  "status": "active",
+  "id": "style-002",
+  "name": "Mono Smoke",
+  "tags": [
+    "portfolio",
+    "freelancer",
+    "designer",
+    "branding",
+    "personal",
+    "packaging",
+    "photography",
+    "minimal",
+    "dark",
+    "monochrome"
+  ],
+  "mood": "Quiet, premium, black and white. Soft smoke, big photos, nothing shouts.",
+  "sources": [
+    {
+      "url": "https://portfolite.framer.website/",
+      "note": "Studied 2026-12: smoke behind the hero, black-and-white masonry, very round cards."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "almost none: white is the accent",
+      "small status dot in the hero label"
+    ],
+    "moments": [
+      "whole page black and white",
+      "soft grey smoke shapes in hero and footer"
+    ],
+    "image_treatment": "Black and white product and portrait photos"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "display-sans",
+    "case": "sentence",
+    "headline": "Light-weight large sentence-case headlines, centred in the hero",
+    "labels": "Pill labels with a dot",
+    "numbers": "Calm stats in a bordered row"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Centred text over the smoke",
+      "media": "Smoke gradient behind, logo row under",
+      "type": "Medium-weight headline, two lines",
+      "motion": "Smoke drifts",
+      "interaction": "Two pill buttons",
+      "uses": [
+        "type-only-giant",
+        "smoke-gradient"
+      ]
+    },
+    "work": {
+      "layout": "Masonry grid of tall and short photos",
+      "media": "Black-and-white photos with a pill label on each",
+      "type": "Small caption only",
+      "motion": "Photos rise in",
+      "interaction": "View case study pill",
+      "uses": [
+        "photo-grid-hero",
+        "bw-photography",
+        "rise-blur"
+      ]
+    },
+    "about": {
+      "layout": "Split: text and tags left, portrait right",
+      "media": "One black-and-white portrait",
+      "type": "Name as headline",
+      "motion": "Slide in",
+      "interaction": "Tag chips",
+      "uses": [
+        "split-text-media",
+        "slide-in"
+      ]
+    },
+    "process": {
+      "layout": "Photo left, numbered step cards right",
+      "media": "One large photo",
+      "type": "Step titles",
+      "motion": "Cards rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps",
+        "split-text-media"
+      ]
+    },
+    "faq": {
+      "layout": "Heading, photo and button left; questions right",
+      "media": "One photo",
+      "type": "Two-word heading",
+      "motion": "Fade",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "Soft drifting smoke behind the hero and footer",
+    "A wall of black-and-white work"
+  ],
+  "motion": {
+    "personality": "Slow and soft",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "A personal 'Meet' section with a real portrait",
+    "Timeline of past roles as a simple table"
+  ],
+  "donts": [
+    "Don't add a bright colour accent; it breaks the calm",
+    "Don't use sharp corners"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "marquee-band",
+    "warm-glow"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

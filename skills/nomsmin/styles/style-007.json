@@ -1,0 +1,158 @@
+{
+  "status": "active",
+  "id": "style-007",
+  "name": "Furnace",
+  "tags": [
+    "coaching",
+    "online-coaching",
+    "fitness",
+    "gym",
+    "transformation",
+    "personal-training",
+    "dark",
+    "warm",
+    "bold",
+    "community"
+  ],
+  "mood": "Dark and hot: charcoal-black with orange glow buttons, ghost words and member stories.",
+  "sources": [
+    {
+      "url": "https://gymnexa.framer.website/",
+      "note": "Studied 2026-12: ghost word behind the hero, live session card, glowing buttons, member goal cards."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "glowing primary button",
+      "the last line of the hero headline",
+      "numbers and step digits",
+      "recommended plan"
+    ],
+    "moments": [
+      "a single photo section tinted by the accent",
+      "a second cool accent used only for success notes"
+    ],
+    "image_treatment": "Warm, dark-faded photos"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Capitals, last line in accent; section headings two-tone with muted second line",
+    "labels": "Tiny capital labels in pills",
+    "numbers": "Large step numbers in accent"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Text left over a dark photo, a live card on the right, ghost word across the bottom",
+      "media": "Photo and a 'today's session' card",
+      "type": "Three capital lines",
+      "motion": "Rise",
+      "interaction": "Glowing button",
+      "uses": [
+        "full-bleed-media",
+        "live-ui-cards",
+        "ghost-type",
+        "condensed-caps"
+      ]
+    },
+    "proof": {
+      "layout": "Marquee of training types",
+      "media": "None",
+      "type": "Capitals",
+      "motion": "Marquee",
+      "interaction": "None",
+      "uses": [
+        "marquee-band"
+      ]
+    },
+    "offer": {
+      "layout": "Three photo cards with numbers",
+      "media": "Photos",
+      "type": "Capital titles",
+      "motion": "Rise",
+      "interaction": "Zoom",
+      "uses": [
+        "hover-zoom",
+        "rise-blur"
+      ]
+    },
+    "process": {
+      "layout": "Three numbered step cards",
+      "media": "None",
+      "type": "Big accent numbers",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "results": {
+      "layout": "Member cards with goal and outcome",
+      "media": "Portraits",
+      "type": "Names in capitals",
+      "motion": "Scale",
+      "interaction": "None",
+      "uses": [
+        "before-after-split",
+        "scale-in"
+      ]
+    },
+    "pricing": {
+      "layout": "Three plans, middle glowing",
+      "media": "None",
+      "type": "Accent price",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "footer": {
+      "layout": "Two-tone statements, giant faded name",
+      "media": "None",
+      "type": "Huge capitals",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer",
+        "ghost-type"
+      ]
+    }
+  },
+  "signature": [
+    "A huge ghost word behind the hero",
+    "Buttons that glow like embers"
+  ],
+  "motion": {
+    "personality": "Punchy",
+    "reveals": [
+      "rise-blur",
+      "scale-in",
+      "count-up"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "magnetic-button"
+    ]
+  },
+  "human_touches": [
+    "Member stories with their real goal",
+    "A live 'today's session' card"
+  ],
+  "donts": [
+    "Don't make the page charcoal or slate; keep it near-black",
+    "Don't put the glow on more than the primary button"
+  ],
+  "clashes_with": [
+    "photo-ribbon",
+    "bw-photography",
+    "serif-accent-line"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

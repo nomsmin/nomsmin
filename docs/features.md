@@ -6,7 +6,9 @@ Nomsmin is an agent skill that plans and builds a whole web system: a Next.js fr
 
 ## Four ways to start
 
-The first thing Nomsmin asks is how you want to begin.
+The first thing Nomsmin asks is how you want to begin: **decide for me** (three quick questions, then it makes every other choice and you change anything later), **customize now** (logo, colours, fonts with live previews, corner shape, light or dark, and the sections you want, asked one at a time with a default and "skip"), **rebuild or learn from a link**, or **add to a project you already have**. Then it suggests a level.
+
+Before any plan, it gives a **reality check**: what the idea really takes (costs, legal or licensing issues, the hardest part, what to cut from version one) and a verdict. You decide.
 
 | Start | What happens |
 | --- | --- |
@@ -64,6 +66,16 @@ Each phase starts with a build brief cut from the map (`blueprint.mjs slice --ph
 - **Certificate.** When the required tests pass and nothing high or critical fails, `blueprint.mjs certify` issues a 90-day certificate page and a README badge, with a fingerprint anyone can re-check (`certify --verify`). It confirms the site's own automated checklist passed. It is not an independent audit or penetration test, and it says so.
 
 ## Design
+
+**A new design every time.** Nomsmin keeps a style library (`skills/nomsmin/styles/`) studied from top Framer templates. Each style describes how a great site works, never a copy: its colour *pattern* (never colour codes, so your brand colours are always used), shape, type, motion, signature elements, human touches, and every section broken into ingredients (layout, media, type, motion, interaction). For each site, Nomsmin:
+
+1. Writes a one-line **concept** from your business ("a notebook that grows with you").
+2. Rolls the **design dice** (`styles.mjs pick`): picks 3 styles that match your site's tags, weighted by user ratings and avoiding what it picked recently.
+3. **Invents** the hero and 2 or 3 key sections: each idea borrows ingredients from at least two styles and adds a twist from the concept, then passes five checks (not a copy, works on a phone, fast, readable, respects reduced motion).
+4. Shows **3 directions** in the blueprint's Brand tab. You pick, mix, or say "surprise me".
+5. Builds one **signature moment** and 2 or 3 **human touches**, and checks the copy against a ban list of AI words ("elevate", "seamless", "unlock").
+
+Your own choices always win: colours, fonts, logo, corner shape, light or dark, and any section you asked for. Rate a design and, with your OK, the rating goes to the Nomsmin team as a pre-filled GitHub issue, so weak styles get fixed or retired. Approved designs can be saved to your own library for your next site. Anyone can [add a style](../CONTRIBUTING.md#adding-a-style).
 
 - One theme file for light and dark, fed by your logo, colours and fonts, used by the storefront, admin accent, emails, invoices and icons.
 - Every colour pair is contrast-checked, and the branding editor blocks unreadable choices.

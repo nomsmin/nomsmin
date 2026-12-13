@@ -51,6 +51,9 @@ jobs:
       - name: Run script unit tests
         run: node --test tests/*.test.mjs
 
+      - name: Validate the style library
+        run: node skills/nomsmin/scripts/styles.mjs validate
+
       - name: Validate example blueprint
         run: node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
 

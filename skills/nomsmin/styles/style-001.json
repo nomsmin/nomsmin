@@ -1,0 +1,140 @@
+{
+  "status": "active",
+  "id": "style-001",
+  "name": "Ribbon Studio",
+  "tags": [
+    "agency",
+    "studio",
+    "branding",
+    "creative",
+    "portfolio",
+    "design",
+    "marketing",
+    "playful",
+    "colourful",
+    "light"
+  ],
+  "mood": "Playful, confident and colourful on a calm light page. Work is the hero; the brand name is part of the art.",
+  "sources": [
+    {
+      "url": "https://kringle.framer.website/",
+      "note": "Studied 2026-12: photo ribbon around the name, card pile testimonials, circular text footer."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "primary button",
+      "arrow chips",
+      "one full-colour project card per row",
+      "the footer ring"
+    ],
+    "moments": [
+      "each project card gets its own bold colour block",
+      "a black footer with the accent ring"
+    ],
+    "image_treatment": "Full colour, saturated, cut into rounded tiles"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Big tight sentence-case headlines, some words left out to make room for an image or gap",
+    "labels": "Small sentence-case captions in a muted tone",
+    "numbers": "Small counters like 03 / 05"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Type and media share one composition: the brand name in the middle",
+      "media": "Photo ribbon looping around the name",
+      "type": "The brand name huge, lowercase",
+      "motion": "Ribbon drifts slowly",
+      "interaction": "Visitors drag to pull the ribbon",
+      "uses": [
+        "photo-ribbon",
+        "type-only-giant",
+        "drag-to-pull"
+      ]
+    },
+    "about": {
+      "layout": "One centred statement paragraph",
+      "media": "A small image set inline in the sentence",
+      "type": "Headline-size paragraph",
+      "motion": "Words rise with blur",
+      "interaction": "None",
+      "uses": [
+        "word-reveal",
+        "rise-blur"
+      ]
+    },
+    "work": {
+      "layout": "Big stacked project cards, slightly rotated",
+      "media": "Photo on one half, solid colour block on the other",
+      "type": "Project name large on the colour block",
+      "motion": "Cards tilt up into place",
+      "interaction": "Arrow chip on each card",
+      "uses": [
+        "card-stack-carousel",
+        "tilt-up",
+        "arrow-chip"
+      ]
+    },
+    "testimonials": {
+      "layout": "Heading left, card pile right",
+      "media": "Portrait on each card",
+      "type": "Quote in display face",
+      "motion": "Top card flicks away",
+      "interaction": "Arrows and a counter",
+      "uses": [
+        "card-stack-carousel"
+      ]
+    },
+    "footer": {
+      "layout": "Black band",
+      "media": "None",
+      "type": "Email on a circular path",
+      "motion": "Ring rotates slowly",
+      "interaction": "Email is a link",
+      "uses": [
+        "circular-text",
+        "inverted-cta-band"
+      ]
+    }
+  },
+  "signature": [
+    "The brand name wrapped in a moving ribbon of work",
+    "A pile of testimonial cards you flick through"
+  ],
+  "motion": {
+    "personality": "Bouncy and playful, springs not easing curves",
+    "reveals": [
+      "rise-blur",
+      "tilt-up",
+      "word-reveal"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Instruction chips like 'Drag to pull the ribbon'",
+    "Headlines that leave a deliberate gap",
+    "Each client gets its own colour"
+  ],
+  "donts": [
+    "Don't put every card in the same colour",
+    "Don't use condensed capitals; it fights the playful tone",
+    "Don't add borders around cards"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "visible-grid-lines",
+    "bw-photography"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

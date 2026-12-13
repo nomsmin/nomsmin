@@ -22,13 +22,14 @@ node skills/nomsmin/scripts/blueprint.mjs render examples/atishop --html-file do
 node skills/nomsmin/scripts/blueprint.mjs tests skills/nomsmin/assets/blueprint-example.json
 node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
 node skills/nomsmin/scripts/screenshot.mjs --help
+node skills/nomsmin/scripts/styles.mjs validate
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)
 ```
 If you changed behaviour, run the test cases in `skills/nomsmin/evals/` (`claude plugin eval`, or by hand with and without the skill) and compare.
 
 ## Layout
 ```
-skills/nomsmin/          the skill (this is what gets installed)
+skills/nomsmin/          the skill (this is what gets installed); styles/ is the design style library
 examples/atishop/       example project: blueprint.json + rendered blueprint.html/.md
 install.mjs             cross-agent installer
 docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images); features.md, install.md, faq.md (detail linked from the README)

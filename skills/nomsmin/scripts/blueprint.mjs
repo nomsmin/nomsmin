@@ -119,7 +119,7 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null, design: bp.design || null }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
 const TRACK = trackInfo(BP.meta.track);
@@ -438,6 +438,13 @@ function validate(bp) {
     if (r.bad) errors.push(`brand (${r.theme}): "${r.fg}" or "${r.bg}" isn't a #hex colour`);
     else if (!r.ok) warnings.push(`brand (${r.theme}): ${r.name} is ${r.ratio.toFixed(2)}:1 on its background, needs ${r.min}:1 (${r.fg} on ${r.bg})`);
   }
+  const dz = bp.meta.design;
+  if (dz) {
+    if (dz.directions !== undefined && !Array.isArray(dz.directions)) errors.push("design.directions must be a list");
+    for (const [i, d] of (Array.isArray(dz.directions) ? dz.directions : []).entries()) if (!d || !d.name) errors.push(`design.directions[${i}] needs a name`);
+    if (dz.chosen && !(dz.directions || []).some((d) => d && d.name === dz.chosen)) warnings.push(`design.chosen "${dz.chosen}" isn't one of the directions`);
+    if (/#[0-9a-f]{3,8}\b/i.test(JSON.stringify(dz))) warnings.push("design: directions describe colour roles; the site's colours live in brand.colors");
+  }
   return { errors, warnings };
 }
 
@@ -457,7 +464,8 @@ function writeBlueprint(file, bp) {
     return "    " + JSON.stringify(o);
   };
   const brandLines = src.brand ? [`  "brand": ${JSON.stringify(src.brand, null, 2).split("\n").map((l, i) => (i === 0 ? l : "  " + l)).join("\n")},`] : [];
-  const reserved = new Set(["nomsmin_blueprint", "site", "updated", "description", "brand", "nodes", "links"]);
+  const designLines = src.design ? [`  "design": ${JSON.stringify(src.design, null, 2).split("\n").map((l, i) => (i === 0 ? l : "  " + l)).join("\n")},`] : [];
+  const reserved = new Set(["nomsmin_blueprint", "site", "updated", "description", "brand", "design", "nodes", "links"]);
   const extraLines = Object.keys(src)
     .filter((k) => !reserved.has(k))
     .map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(src[k])},`);
@@ -468,6 +476,7 @@ function writeBlueprint(file, bp) {
     `  "updated": ${JSON.stringify(new Date().toISOString().slice(0, 10))},`,
     ...(src.description ? [`  "description": ${JSON.stringify(src.description)},`] : []),
     ...brandLines,
+    ...designLines,
     ...extraLines,
     `  "nodes": [`,
     (src.nodes || []).map(nodeLine).join(",\n"),
@@ -886,6 +895,12 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .mono { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
 /* brand studio */
 .b-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.b-chosen { background: var(--accent); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.b-dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.b-dir { border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 13px; display: grid; gap: 6px; align-content: start; }
+.b-dir.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.b-dir-head { display: grid; gap: 2px; } .b-dir-head .muted { font-size: 12px; }
+.b-dir p { margin: 0; } .b-dir ul { margin: 0; padding-left: 18px; }
 .b-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .b-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .b-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
@@ -1389,7 +1404,20 @@ function clientApp(BP) {
     const pvLogo = safeImg(state.previewTheme === "dark" ? (b.logo.dark || b.logo.light) : (b.logo.light || b.logo.dark));
     const typeStyle = (k) => { const t = b.typography[k]; return `font-family:${fontFamilyFor(t.font)};font-size:${t.size};font-weight:${t.weight};line-height:${t.lineHeight};letter-spacing:${t.letterSpacing};`; };
     const pvStyle = `--pv-bg:${pv.background};--pv-surface:${pv.surface};--pv-text:${pv.text};--pv-muted:${pv.muted};--pv-border:${pv.border};--pv-primary:${pv.primary};--pv-accent:${pv.accent};--pv-focus:${pv.focus || pv.primary};--pv-rsm:${b.shape.radiusSm};--pv-rmd:${b.shape.radiusMd};--pv-rlg:${b.shape.radiusLg};--pv-bw:${b.shape.borderWidth};`;
+    const dz = BP.design;
+    const dirs = dz && Array.isArray(dz.directions) ? dz.directions : [];
+    const designCard = !dz ? "" : `<article class="card">
+        <div class="b-bar"><div><h3 style="margin:0">Design directions</h3><span class="muted" style="font-size:13px">${esc(dz.concept || "Invented from the style library for this site.")}${Array.isArray(dz.mix) && dz.mix.length ? ` · mixed from ${dz.mix.map(esc).join(", ")}` : ""}</span></div>
+        ${dz.chosen ? `<span class="b-chosen">Chosen: ${esc(dz.chosen)}</span>` : `<span class="muted" style="font-size:12px">Tell your agent which one to build, or how to mix them.</span>`}</div>
+        <div class="b-dirs">${dirs.map((d, i) => `<div class="b-dir${d.name === dz.chosen ? " on" : ""}">
+          <div class="b-dir-head"><b>${esc(d.name || "Direction " + (i + 1))}</b><span class="muted">${esc([d.shape, d.type].filter(Boolean).join(" · "))}</span></div>
+          ${d.summary ? `<p>${esc(d.summary)}</p>` : ""}
+          ${d.sections && typeof d.sections === "object" ? `<ul>${Object.entries(d.sections).map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join("")}</ul>` : ""}
+          ${d.signature ? `<div><span class="muted">Signature:</span> ${esc(d.signature)}</div>` : ""}
+          ${Array.isArray(d.human_touches) && d.human_touches.length ? `<div><span class="muted">Human touches:</span> ${d.human_touches.map(esc).join("; ")}</div>` : ""}
+        </div>`).join("")}</div></article>`;
     $("#stage").innerHTML = `<div class="scroll"><div class="page">
+      ${designCard}
       <article class="card">
         <div class="b-bar">
           <div><h3 style="margin:0">Brand &amp; Design System</h3><span class="muted" style="font-size:13px">Set your logos, light &amp; dark colours, fonts, and full type scale. Export to <code>blueprint.json</code> or <code>theme.css</code>.</span></div>
@@ -1822,7 +1850,7 @@ function clientApp(BP) {
 
 function renderHtml(bp, v, { fragment, security, certificate, incidents }) {
   const phases = ACTIVE_PHASES;
-  const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
+  const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), design: bp.meta.design || null, nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
     security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [] };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");

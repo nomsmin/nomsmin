@@ -21,7 +21,7 @@ Intermediate gets the real back office a business runs on every day (staff accou
 
 ## Phase 0: Plan
 
-1. Ask setup questions 1, 2, 3, 5, 6, 8, 9 and 10 from `SKILL.md` in one message (multi-tenant, add-ons and year-one size use their defaults, marked `(assumed)`). Load the industry pack if one fits.
+1. Ask setup questions 1, 2, 3, 5, 6, 8, 9 and 10 from `SKILL.md` (in one message for "decide for me", one at a time with the design questions for "customize now"; multi-tenant, add-ons and year-one size use their defaults, marked `(assumed)`). Load the industry pack if one fits. Then give the reality check from `SKILL.md` Step 2 and invent the design (`design-invention.md`).
 2. Generate the starter blueprint, then extend it with the pack's pages, tables and permissions:
    ```bash
    node <skill-dir>/scripts/blueprint.mjs init <project-dir> --level intermediate \

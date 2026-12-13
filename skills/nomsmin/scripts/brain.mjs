@@ -32,16 +32,16 @@ export function trackInfo(track) {
 }
 
 const BASIC_PHASE_REFS = {
-  0: { refs: ["basic-build.md"], companions: ["impeccable (optional brand polish)"] },
-  1: { refs: ["basic-build.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction, if installed)", "emil-kowalski (motion, if installed)"] },
+  0: { refs: ["basic-build.md", "design-invention.md (§ 1–6)"], companions: ["impeccable (optional brand polish)"] },
+  1: { refs: ["basic-build.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction, if installed)", "emil-kowalski (motion, if installed)"] },
   2: { refs: ["basic-build.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)", "motion.md (§ your level, Quiet admin)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["ponytail", "emil-kowalski (motion, if installed)"] },
   3: { refs: ["basic-build.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)", "motion.md (§ Reduced motion, Done when)"], companions: ["ponytail"] },
   4: { refs: ["basic-build.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
 };
 
 const INTERMEDIATE_PHASE_REFS = {
-  0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction)"] },
+  0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction)"] },
   2: { refs: ["intermediate-build.md (§ Phase 2)", "roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
   3: { refs: ["intermediate-build.md (§ Phase 3)", "admin-panel.md", "products-orders.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ Intermediate level, Quiet admin)", "visual-design.md (§ Section pattern library, Screenshot loop)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["intermediate-build.md (§ Phase 4)", "payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
@@ -50,13 +50,13 @@ const INTERMEDIATE_PHASE_REFS = {
 };
 
 const PHASE_REFS = {
-  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)", "visual-design.md (§ Ban list, Type, Screenshot loop)"], companions: ["ponytail (minimal setup)"] },
+  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)", "visual-design.md (§ Ban list, Type, Screenshot loop)"], companions: ["ponytail (minimal setup)"] },
   2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
   3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ your level, Quiet admin; Emil's values win if installed)", "visual-design.md (§ Ban list, Screenshot loop)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
   5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
-  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)", "visual-design.md"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
+  6: { refs: ["content.md", "design-invention.md (§ 4–9)", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)", "visual-design.md"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
   7: { refs: ["customer-side.md", "performance.md (§ Front end)", "motion.md (§ Reduced motion, Loops and performance, Done when)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
   8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
   9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },

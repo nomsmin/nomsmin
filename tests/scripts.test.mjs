@@ -542,3 +542,85 @@ test("installer skips companion skills that are already installed and stops aski
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
+
+const stylesScript = path.join(root, "skills", "nomsmin", "scripts", "styles.mjs");
+const runStyles = (args, home) => spawnSync(process.execPath, [stylesScript, ...args], { encoding: "utf8", cwd: root, env: { ...process.env, NOMSMIN_HOME: home } });
+
+test("style library validates, and styles never carry colour codes", () => {
+  const home = tmpDir("nomsmin-home-");
+  try {
+    const ok = runStyles(["validate"], home);
+    assert.equal(ok.status, 0, ok.stderr || ok.stdout);
+    const bad = JSON.parse(fs.readFileSync(path.join(root, "skills", "nomsmin", "styles", "style-001.json"), "utf8"));
+    bad.color_pattern.accent_use = ["#ff0000 buttons"];
+    const f = path.join(home, "bad.json");
+    fs.writeFileSync(f, JSON.stringify(bad));
+    const r = runStyles(["validate", f], home);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /never colour codes/);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test("design dice: same seed gives the same pick, history avoids repeats, the roll is saved to the project", () => {
+  const home = tmpDir("nomsmin-home-");
+  const project = tmpDir("nomsmin-proj-");
+  try {
+    const pickJson = (extra) => { const r = runStyles(["pick", "--tags", "gym,fitness", "--json", ...extra], home); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };
+    const a = pickJson(["--seed", "same", "--no-history"]), b = pickJson(["--seed", "same", "--no-history"]);
+    assert.deepEqual(a.styles, b.styles);
+    assert.equal(a.styles.length, 3);
+    assert.ok(a.picked.every((p) => p.overlap > 0), "gym tags should pick gym styles");
+    const trios = [];
+    for (let i = 0; i < 4; i++) trios.push(pickJson(["--seed", `run-${i}`]).styles.slice().sort().join(","));
+    for (let i = 1; i < trios.length; i++) assert.notEqual(trios[i], trios[i - 1], "back-to-back rolls should differ");
+    assert.ok(fs.existsSync(path.join(home, "style-history.json")));
+    const r = runStyles(["pick", "--tags", "gym", "--seed", "p", "--project", project], home);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Section ingredients to invent from/);
+    const mix = JSON.parse(fs.readFileSync(path.join(project, "docs", "nomsmin", "design-mix.json"), "utf8"));
+    assert.equal(mix.styles.length, 3);
+    assert.equal(mix.seed, "p");
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(project, { recursive: true, force: true }); }
+});
+
+test("style feedback shows what it shares, strips personal details and sends nothing", () => {
+  const home = tmpDir("nomsmin-home-");
+  const project = tmpDir("nomsmin-secret-shop-");
+  try {
+    runStyles(["pick", "--tags", "gym", "--seed", "f", "--project", project, "--no-history"], home);
+    const r = runStyles(["feedback", project, "--rating", "2", "--comment", "Hero felt flat, mail me at owner@shop.example or https://shop.example", "--json"], home);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.payload.rating, 2);
+    assert.equal(out.payload.styles.length, 3);
+    assert.ok(out.url.startsWith("https://github.com/nomsmin/nomsmin/issues/new?labels=style-feedback"));
+    const text = decodeURIComponent(out.url);
+    assert.ok(!text.includes("owner@shop.example") && !text.includes("https://shop.example"), "email and links are removed");
+    assert.ok(!text.includes(path.basename(project)), "the project folder name is never shared");
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(project, { recursive: true, force: true }); }
+});
+
+test("save keeps an approved design in the user's own library, and pick can use it", () => {
+  const home = tmpDir("nomsmin-home-");
+  const project = tmpDir("nomsmin-proj-");
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(root, "skills", "nomsmin", "styles", "style-006.json"), "utf8"));
+    Object.assign(s, { id: "draft", name: "My Corner Gym", tags: ["corner-gym", "gym", "local", "dark", "bold", "community"] });
+    fs.mkdirSync(path.join(project, "docs", "nomsmin"), { recursive: true });
+    fs.writeFileSync(path.join(project, "docs", "nomsmin", "style.json"), JSON.stringify(s));
+    const r = runStyles(["save", project], home);
+    assert.equal(r.status, 0, r.stderr || r.stdout);
+    assert.ok(fs.existsSync(path.join(home, "styles", "local-my-corner-gym.json")));
+    const list = runStyles(["list", "--tag", "corner-gym"], home);
+    assert.match(list.stdout, /local-my-corner-gym/);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(project, { recursive: true, force: true }); }
+});
+
+test("blueprint shows design directions in the Brand tab and keeps them on rewrite", () => {
+  const html = fs.readFileSync(path.join(root, "docs", "demo", "index.html"), "utf8");
+  assert.match(html, /Design directions/);
+  assert.match(html, /Packed by hand/);
+  const bp = JSON.parse(fs.readFileSync(exampleBp, "utf8"));
+  assert.equal(bp.design.directions.length, 3);
+  assert.ok(bp.design.directions.some((d) => d.name === bp.design.chosen));
+});

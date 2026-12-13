@@ -3,6 +3,7 @@
 nomsmin_version: <from SKILL.md metadata.version>
 created: <YYYY-MM-DD>
 start_mode: scratch | rebuild | existing | demo
+pace: decide-for-me | customize-now
 track: basic | intermediate | advanced
 pack: none | gym | salon-spa | clinic | coaching-school | restaurant | real-estate | saas | custom
 multi_tenant: false | true
@@ -37,6 +38,21 @@ multi_tenant: false | true
   - Caption (`caption`): size / weight / line-height
 - **Shape & motion:** radius (sm/md/lg) · motion feel (crisp / smooth / reduced)
 - **Admin theme:** neutral base + brand accent (default) | fully branded
+
+## Reality check
+- **What it really takes:** (at most six bullets: fit with the level, running costs, legal or licensing, hardest part, what to cut from version one)
+- **Verdict:** build as planned | build a smaller first version (which) | don't build this yet (why)
+- **User's call:**
+
+## Design (design-invention.md)
+- **Locked by the user:** (everything they chose: colours, fonts, shape, logo, light or dark, sections they asked for or refused)
+- **Concept:** one sentence + the visual idea
+- **Tags:**   **Design dice:** styles picked (style-00X, ...) · seed (from docs/nomsmin/design-mix.json)
+- **Directions shown:** 1 · 2 · 3   **Chosen:**
+- **Invented sections:** for each, the recipe (which style gave which ingredient, and the concept twist)
+- **Signature moment:**
+- **Human touches:**
+- **Feedback:** rating 1-5 · sent to Nomsmin? yes / no · saved to the user's own library? yes / no
 
 ## Stack (defaults from architecture.md unless changed)
 | Concern | Choice | Why it differs from the default (if it does) |

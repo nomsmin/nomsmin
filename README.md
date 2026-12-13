@@ -4,7 +4,7 @@
 
 <h1 align="center">The whole website. Not just the homepage.</h1>
 
-<p align="center">An agent skill that plans and builds a complete, secure web system, one tested phase at a time.</p>
+<p align="center">An agent skill that plans and builds a complete, secure web system, one tested phase at a time.<br>And it never designs the same site twice.</p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> &nbsp;·&nbsp;
@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.3.3" src="https://img.shields.io/badge/version-1.3.3-2c56c9">
+  <img alt="Version 1.4.0" src="https://img.shields.io/badge/version-1.4.0-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -29,7 +29,9 @@
 
 Coding agents are good at the pretty part. Nomsmin gives them the rest: a Next.js front end, a Postgres database, the back end, and a real admin panel with roles, moderator permissions, 2FA and audit logs.
 
-It plans first, builds one phase at a time, and tests and commits each phase before the next. It works in Claude Code, Codex, Cursor, Gemini CLI and any agent that reads Agent Skills.
+It plans first, builds one phase at a time, and tests and commits each phase before the next. It works in Claude Code, Codex, Cursor, Copilot, Gemini CLI, Kimi Code, Pi and any agent that reads Agent Skills.
+
+**Never the same site twice.** Most AI sites look alike because the agent makes the same safe choices every time. Nomsmin keeps a growing library of styles studied from top Framer templates, rolls a **design dice** to pick a few, and **invents** new sections from their parts: a layout from one, the media from another, the motion from a third, plus a twist from a one-line concept written for your business. Your own choices (colours, fonts, logo, corner shape, light or dark) always come first. Same prompt, different site, every time.
 
 <br>
 
@@ -64,6 +66,15 @@ Every other install option is in [docs/install.md](docs/install.md).
 
 <br>
 
+## How a build starts
+
+1. **One question first:** decide for me (three quick questions, change anything later), customize now (logo, colours, fonts with live previews, shape, dark mode and features, one at a time), rebuild from a link, or add to a project you already have.
+2. **A reality check.** Before any plan, Nomsmin tells you honestly what your idea takes: costs, legal issues, the hardest part and what to cut from version one. You decide.
+3. **Three design directions**, invented for your site, shown in the blueprint. Pick one, mix them, or say "surprise me".
+4. **Then the build,** one tested phase at a time.
+
+<br>
+
 ## See it
 
 Before writing code, Nomsmin draws a blueprint of every page, button, permission and table, and you approve it. It turns green as the site is built.
@@ -74,6 +85,7 @@ Before writing code, Nomsmin draws a blueprint of every page, button, permission
 
 ## What it builds
 
+- **A new design every time.** A style library studied from top Framer templates, design dice that pick and mix styles by their parts, a concept and one signature moment for every site, human touches, and a ban list for AI words as well as AI looks. Rate a design and the rating (with your OK) helps improve the library. [Add a style](CONTRIBUTING.md#adding-a-style).
 - **Designed, not generated.** A Framer-level visual standard learned from real Framer templates: commit to one style system (white, black or clean grey with its exact opposite, one vivid accent, one shape), two-tone headlines, accent-only borders, a hover library and mixed scroll reveals, a ban list of AI giveaways (cream pages, outlined rounded boxes everywhere, dusty colours) and a section pattern library, plus a zero-install screenshot loop: the agent captures the site on desktop and phone, in light and dark, and fixes what looks AI-made before a phase is done.
 - **Three build levels.** **Basic** (phases 0 to 4) for landing pages and simple sites, **Intermediate** (0 to 6) for stores and booking sites, **Advanced** (0 to 9) for SaaS and web apps. Each level brings matching motion, every level keeps every safety rule, and you can move up a level later without a rewrite.
 - **An admin that runs the business.** Products, orders and customers, with super admin, admin and moderator roles, 2FA and an audit log.

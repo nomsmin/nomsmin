@@ -25,6 +25,64 @@
     "shape": { "radiusSm": "12px", "radiusMd": "999px", "radiusLg": "28px", "borderWidth": "1px", "spaceBase": "4px" },
     "motion": { "preset": "crisp" }
   },
+  "design": {
+    "concept": "A corner shop that knows you: everyday things, picked and packed by people.",
+    "mix": [
+      "style-001",
+      "style-009",
+      "style-005"
+    ],
+    "chosen": "Packed by hand",
+    "directions": [
+      {
+        "name": "Packed by hand",
+        "summary": "Light page, soft shapes, products on colour blocks, a live packing counter.",
+        "shape": "soft",
+        "type": "Tight grotesk, sentence case",
+        "sections": {
+          "hero": "Giant shop name with a ribbon of best-sellers looping through it; drag to spin (A layout and media, concept twist: each tile shows who packed it)",
+          "offer": "Category bento with one live card: orders packed today (B layout, C live card)",
+          "testimonials": "Card pile of customer notes you flick through (A)"
+        },
+        "signature": "A running count of orders packed today, with the packer’s first name",
+        "human_touches": [
+          "Handwritten thank-you line on each order card",
+          "A ‘packed by’ name on products"
+        ]
+      },
+      {
+        "name": "Market day",
+        "summary": "Grey page, black-and-white product photos that turn to colour, a delivery-day rail.",
+        "shape": "soft",
+        "type": "Tight grotesk, two-tone sentences",
+        "sections": {
+          "hero": "Two-tone headline with a day rail of delivery slots (B layout, concept twist)",
+          "offer": "Product grid, grey to colour on scroll (B media)",
+          "pricing": "Delivery options as three cards, one highlighted (C)"
+        },
+        "signature": "Pick your delivery day straight from the hero rail",
+        "human_touches": [
+          "Plain, witty copy on the 404 page",
+          "Real delivery cut-off times"
+        ]
+      },
+      {
+        "name": "Warm basket",
+        "summary": "White page, warm accent glow in the hero card, floating stat cards.",
+        "shape": "soft",
+        "type": "Display sans, two-tone",
+        "sections": {
+          "hero": "Rounded hero card with a basket photo and floating live cards (C)",
+          "offer": "Sticky stack of categories (C process)",
+          "testimonials": "Two-tone heading with member quotes (B)"
+        },
+        "signature": "Floating basket total that updates as you browse",
+        "human_touches": [
+          "Owner’s signed note in the footer"
+        ]
+      }
+    ]
+  },
   "nodes": [
     { "id": "page.home", "type": "page", "label": "Home", "area": "storefront", "route": "/", "file": "src/app/(site)/page.tsx", "phase": 6, "status": "planned", "about": "First thing visitors see: new arrivals, deals and why to trust the shop." },
     { "id": "page.shop", "type": "page", "label": "Shop", "area": "storefront", "route": "/shop", "parent": "page.home", "file": "src/app/(site)/shop/page.tsx", "phase": 4, "status": "building", "about": "Every product, filterable by category, price and type." },

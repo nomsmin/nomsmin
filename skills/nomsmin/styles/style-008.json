@@ -1,0 +1,149 @@
+{
+  "status": "active",
+  "id": "style-008",
+  "name": "Grid Lab",
+  "tags": [
+    "sports",
+    "athlete",
+    "coaching",
+    "performance",
+    "training",
+    "results",
+    "bold",
+    "condensed",
+    "grid",
+    "high-contrast"
+  ],
+  "mood": "A lab notebook for athletes: visible grid lines, neon on black and white bands, huge condensed capitals.",
+  "sources": [
+    {
+      "url": "https://trainix.framer.website/",
+      "note": "Studied 2026-12: visible grid with dots, text-roll buttons, half-and-half before-after photo, accent testimonial card."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "buttons",
+      "half the hero headline",
+      "a solid accent card in testimonials",
+      "stat icons"
+    ],
+    "moments": [
+      "alternating black and white bands",
+      "an accent block holding the years-of-experience number"
+    ],
+    "image_treatment": "High-contrast athlete photos, one split before and after"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Very condensed capitals, two lines, last words in accent",
+    "labels": "Small accent capitals",
+    "numbers": "Huge condensed numbers"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Grid cells: text and stats left, photo right",
+      "media": "Black-and-white athlete photo",
+      "type": "Condensed capitals with accent half",
+      "motion": "Scale in",
+      "interaction": "Text-roll buttons",
+      "uses": [
+        "visible-grid-lines",
+        "split-text-media",
+        "condensed-caps",
+        "text-roll"
+      ]
+    },
+    "proof": {
+      "layout": "Marquee band",
+      "media": "None",
+      "type": "Capital words",
+      "motion": "Marquee",
+      "interaction": "None",
+      "uses": [
+        "marquee-band"
+      ]
+    },
+    "about": {
+      "layout": "Photo with an accent number block, text right",
+      "media": "Photo",
+      "type": "Capitals",
+      "motion": "Slide",
+      "interaction": "One button",
+      "uses": [
+        "split-text-media",
+        "big-numbers"
+      ]
+    },
+    "results": {
+      "layout": "Stat grid cells beside a before-after photo",
+      "media": "Split photo",
+      "type": "Huge numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "before-after-split",
+        "big-numbers",
+        "visible-grid-lines"
+      ]
+    },
+    "process": {
+      "layout": "Three grid cells with numbers",
+      "media": "None",
+      "type": "Number half in accent",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "testimonials": {
+      "layout": "Accent quote card next to a photo",
+      "media": "Photo",
+      "type": "Quote in capitals",
+      "motion": "Slide",
+      "interaction": "Arrows",
+      "uses": [
+        "card-stack-carousel"
+      ]
+    }
+  },
+  "signature": [
+    "Visible grid lines with dots tying every section together",
+    "One photo split into before and after"
+  ],
+  "motion": {
+    "personality": "Snappy",
+    "reveals": [
+      "scale-in",
+      "slide-in",
+      "count-up"
+    ],
+    "hovers": [
+      "text-roll",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "A coach's blunt 'what I don't do' line",
+    "Real stat units like 'avg 40-yd drop'"
+  ],
+  "donts": [
+    "Don't round corners",
+    "Don't remove the grid in some sections and not others"
+  ],
+  "clashes_with": [
+    "soft",
+    "smoke-gradient",
+    "photo-ribbon",
+    "warm-glow"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}
