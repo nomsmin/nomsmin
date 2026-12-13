@@ -511,3 +511,25 @@ test("every preset is a clean style system: white or black page, neutral greys, 
     }
   }
 });
+
+test("installer skips companion skills that are already installed and stops asking when all are there", () => {
+  const home = tmpDir("nomsmin-companions-");
+  const skill = (dir, name) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "SKILL.md"), `---\nname: ${name}\ndescription: test\n---\n`); };
+  try {
+    fs.mkdirSync(path.join(home, ".claude"), { recursive: true });
+    const run = (...extra) => spawnSync(process.execPath, [path.join(root, "install.mjs"), "--dry-run", ...extra], { encoding: "utf8", cwd: root, env: { ...process.env, HOME: home, USERPROFILE: home, NO_COLOR: "1" } });
+    skill(path.join(home, ".claude", "skills", "impeccable"), "impeccable");
+    skill(path.join(home, ".agents", "skills", "ponytail"), "ponytail");
+    let out = run().stdout;
+    assert.doesNotMatch(out, /npx -y impeccable install/, "installed Impeccable is not offered again");
+    assert.match(out, /emilkowalski\/skills/, "missing Emil Kowalski skills are still offered");
+    skill(path.join(home, ".agents", "skills", "emil-design-eng"), "emil-design-eng");
+    skill(path.join(home, ".agents", "skills", "nested", "reverse-engineer-anything"), "reverse-engineer-anything");
+    out = run().stdout;
+    assert.match(out, /Companion skills already installed/);
+    assert.doesNotMatch(out, /npx -y skills add/);
+    assert.doesNotMatch(run("--with-companions").stdout, /would run/);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
