@@ -1,0 +1,35 @@
+name: Release
+
+# Makes the GitHub release by itself when the version in package.json changes on main,
+# with the notes taken from skills/nomsmin/CHANGELOG.md. npm publishing stays manual.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release for this version (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "v$v is already released, nothing to do."
+            exit 0
+          fi
+          # Notes: every changelog entry newer than the last release (so a skipped release is covered too).
+          prev=$(gh release view --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)
+          awk -v prev="$prev" '
+            /^## / { if (prev != "" && index($0, "## " prev " ") == 1) exit; f = 1 }
+            f { print }
+          ' skills/nomsmin/CHANGELOG.md > notes.md
+          cat notes.md
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Nomsmin $v" --notes-file notes.md
