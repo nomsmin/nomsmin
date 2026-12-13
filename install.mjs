@@ -11,6 +11,7 @@
 //   node install.mjs --with-companions               also install the recommended companion skills
 //   node install.mjs --with-companions=ponytail,rea  install only the companions you name
 //   node install.mjs --no-companions                 never ask about companions
+//   node install.mjs --help                          show this help
 //
 // Companions are third-party skills, so they are never installed silently: the installer
 // asks first, or follows --with-companions / --no-companions. If one fails, Nomsmin stays installed.
@@ -33,6 +34,47 @@ const flag = (name) => args.includes(`--${name}`);
 const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
 const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(home, ".claude");
+
+// ---------- terminal look (colour only on a real terminal; NO_COLOR turns it off) ----------
+const color = process.stdout.isTTY && !process.env.NO_COLOR && process.env.TERM !== "dumb";
+const paint = (code) => (t) => (color ? `\x1b[${code}m${t}\x1b[0m` : String(t));
+const c = { bold: paint("1"), dim: paint("2"), green: paint("32"), yellow: paint("33"), cyan: paint("36"), blue: paint("38;5;69"), red: paint("31"), inv: paint("7;1") };
+const tilde = (p) => (p.startsWith(home) ? "~" + p.slice(home.length) : p);
+const bar = c.dim("│");
+const say = (line = "") => console.log(line ? `${bar}  ${line}` : bar);
+const step = (mark, line) => { console.log(`${mark}  ${line}`); };
+const ok = c.green("◇"), active = c.blue("◆"), warn = c.yellow("▲");
+
+function banner() {
+  // 5-row block letters, each pixel two characters wide, shaded top to bottom.
+  const F = {
+    N: ["#...#", "##..#", "#.#.#", "#..##", "#...#"],
+    O: [".###.", "#...#", "#...#", "#...#", ".###."],
+    M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+    S: [".####", "#....", ".###.", "....#", "####."],
+    I: ["###", ".#.", ".#.", ".#.", "###"],
+  };
+  const shades = ["38;5;255", "38;5;252", "38;5;249", "38;5;246", "38;5;243"];
+  console.log();
+  for (let r = 0; r < 5; r++) {
+    const row = [..."NOMSMIN"].map((ch) => F[ch][r].replace(/#/g, "██").replace(/\./g, "  ")).join("  ");
+    console.log("  " + (color ? `\x1b[${shades[r]}m${row}\x1b[0m` : row));
+  }
+  console.log();
+}
+
+function box(title, lines) {
+  const width = Math.max(title.length + 4, ...lines.map((l) => l.replace(/\x1b\[[\d;]*m/g, "").length + 2), 48);
+  console.log(`${ok}  ${title} ${c.dim("─".repeat(Math.max(2, width - title.length)) + "┐")}`);
+  console.log(`${bar}${" ".repeat(width + 3)}${c.dim("│")}`);
+  for (const l of lines) { const pad = width + 1 - l.replace(/\x1b\[[\d;]*m/g, "").length; console.log(`${bar}  ${l}${" ".repeat(Math.max(1, pad))}${c.dim("│")}`); }
+  console.log(c.dim("├" + "─".repeat(width + 3) + "┘"));
+}
+
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1).filter((l) => l.startsWith("//")).map((l) => l.slice(3)).join("\n"));
+  process.exit(0);
+}
 
 // detect: the agent's config dir; target: where its skills live.
 // ~/.agents/skills is the cross-agent standard folder (Codex, Gemini CLI, OpenCode and
@@ -77,16 +119,22 @@ if (flag("project")) {
 
 const dry = flag("dry-run");
 const uninstall = flag("uninstall");
-console.log(`Nomsmin v${version} ${uninstall ? "uninstall" : "install"}${dry ? " (dry run)" : ""}\n`);
-
+banner();
+console.log(`${c.inv(" nomsmin ")}  ${c.dim(`v${version} · plan and build secure full-stack sites`)}`);
+say();
+step(ok, `${uninstall ? "Removing" : "Installing"} Nomsmin v${version}${dry ? c.yellow(" (dry run: nothing is written)") : ""}`);
+say();
+step(ok, `Found ${c.green(targets.length)} skill folder${targets.length === 1 ? "" : "s"}: ${targets.map((t) => t.label.split(" + ")[0]).join(", ")}`);
+say();
+const summary = [];
 for (const t of targets) {
   const dest = path.join(t.target, "nomsmin");
   const legacy = path.join(t.target, "nodmin"); // the skill was called Nodmin before 0.6.0
-  if (!uninstall && !dry && exists(path.join(legacy, "SKILL.md"))) { fs.rmSync(legacy, { recursive: true, force: true }); console.log(`  -  ${t.label}: removed old "nodmin" copy`); }
+  if (!uninstall && !dry && exists(path.join(legacy, "SKILL.md"))) { fs.rmSync(legacy, { recursive: true, force: true }); summary.push(c.dim(`  removed the old "nodmin" copy in ${tilde(t.target)}`)); }
   if (uninstall) {
-    if (!exists(dest)) { console.log(`  -  ${t.label}: not installed`); continue; }
+    if (!exists(dest)) { summary.push(`${c.dim("-")} ${c.dim(tilde(dest))}  ${c.dim("not installed")}`); continue; }
     if (!dry) fs.rmSync(dest, { recursive: true, force: true });
-    console.log(`  x  ${t.label}: removed ${dest}`);
+    summary.push(`${c.red("x")} ${c.cyan(tilde(dest))}  ${c.dim("removed")}`);
     continue;
   }
   let previous = null;
@@ -101,8 +149,11 @@ for (const t of targets) {
       filter: (src) => !src.split(path.sep).includes("evals"), // tests aren't needed at runtime
     });
   }
-  console.log(`  ✓  ${t.label}: ${dest}${previous ? `  (replaced v${previous})` : ""}`);
+  summary.push(`${c.green("✓")} ${c.cyan(tilde(dest))}`);
+  summary.push(`  ${c.green("for:")} ${t.label}`);
+  summary.push(`  ${c.dim(previous ? (previous === version ? `reinstalled v${version}` : `updated v${previous} → v${version}`) : "new install")}`);
 }
+box(uninstall ? "Removal summary" : "Installation summary", summary);
 
 // Companion skills (see skills/nomsmin/references/companion-skills.md). `pick: true` is the safe,
 // non-overlapping default set. Overlapping or backup design skills are only installed when named.
@@ -131,10 +182,12 @@ async function chooseCompanions() {
   }
   if (flag("with-companions")) return COMPANIONS.filter((c) => c.pick);
   if (!process.stdin.isTTY || dry) return null; // can't ask: install nothing, print the commands
-  console.log("\nRecommended companion skills (third-party, optional):");
-  COMPANIONS.forEach((c, i) => console.log(`  ${i + 1}. ${c.pick ? "[x]" : "[ ]"} ${c.label}`));
+  say();
+  step(active, "Recommended companion skills " + c.dim("(third-party, optional)"));
+  COMPANIONS.forEach((co, i) => say(`${c.dim(String(i + 1) + ".")} ${co.pick ? c.green("■") : c.dim("□")} ${co.label}`));
+  say();
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const answer = (await rl.question("Install the ticked ones? [Y]es, [n]o, or type numbers to pick (e.g. 1,3): ")).trim().toLowerCase();
+  const answer = (await rl.question(`${bar}  Install the ticked ones? ${c.bold("[Y]")}es, [n]o, or numbers (e.g. 1,3): `)).trim().toLowerCase();
   rl.close();
   if (answer === "" || answer === "y" || answer === "yes") return COMPANIONS.filter((c) => c.pick);
   if (/^[\d ,]+$/.test(answer)) return answer.split(/[ ,]+/).filter(Boolean).map((n) => COMPANIONS[Number(n) - 1]).filter(Boolean);
@@ -145,20 +198,21 @@ if (!uninstall) {
   const chosen = await chooseCompanions();
   const done = [], skipped = [];
   if (chosen === null) {
-    console.log("\nCompanion skills were not installed. Run again with --with-companions, or install any of them yourself:");
-    for (const c of COMPANIONS.filter((c) => c.pick)) console.log(`  ${c.cmd.join(" ")}`);
+    say();
+    step(ok, "Companion skills " + c.dim("(optional) were not installed. Add --with-companions, or run any of these:"));
+    for (const co of COMPANIONS.filter((co) => co.pick)) say(c.dim(co.cmd.join(" ")));
   }
-  for (const c of chosen || []) {
-    if (dry) { console.log(`  would run: ${c.cmd.join(" ")}${c.then ? " && " + c.then.join(" ") : ""}`); continue; }
-    if (c.needs && !has(c.needs)) { skipped.push(`${c.id} (needs ${c.needs})`); continue; }
-    console.log(`\n→ ${c.label}`);
-    const ok = run(c.cmd).status === 0 && (!c.then || run(c.then).status === 0);
-    (ok ? done : skipped).push(ok ? c.id : `${c.id} (install failed: ${c.cmd.join(" ")})`);
+  for (const co of chosen || []) {
+    if (dry) { say(`${c.dim("would run:")} ${co.cmd.join(" ")}${co.then ? " && " + co.then.join(" ") : ""}`); continue; }
+    if (co.needs && !has(co.needs)) { skipped.push(`${co.id} (needs ${co.needs})`); continue; }
+    console.log(`\n${active}  ${co.label}`);
+    const good = run(co.cmd).status === 0 && (!co.then || run(co.then).status === 0);
+    (good ? done : skipped).push(good ? co.id : `${co.id} (install failed: ${co.cmd.join(" ")})`);
   }
-  if (done.length) console.log(`\n  ✓  Companions installed: ${done.join(", ")}`);
-  if (skipped.length) console.log(`  !  Skipped (Nomsmin itself is installed): ${skipped.join("; ")}`);
+  if (done.length) { say(); step(ok, `Companions installed: ${c.green(done.join(", "))}`); }
+  if (skipped.length) { say(); step(warn, `Skipped ${c.dim("(Nomsmin itself is installed)")}: ${skipped.join("; ")}`); }
 }
 
-console.log(`
-Restart your agent (or start a new session) so it picks up the skill.
-Then ask: "use nomsmin to plan my online store", or type /nomsmin (Claude Code) or $nomsmin (Codex).`);
+say();
+console.log(`${c.dim("└")}  ${c.green(uninstall ? "Removed." : "Done!")} ${uninstall ? "" : `Restart your agent, then type ${c.bold("/nomsmin")} ${c.dim("(Claude Code)")} or ${c.bold("$nomsmin")} ${c.dim("(Codex)")}, or ask: ${c.cyan('"use nomsmin to plan my online store"')}`}`);
+console.log();
