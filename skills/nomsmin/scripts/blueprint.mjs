@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Nomsmin blueprint tool. Node 18+, no dependencies.
 //
-//   node blueprint.mjs init-lean      <project-dir> --name <site> [--type store|saas|booking|content] [--preset <id>]
+//   node blueprint.mjs init           <project-dir> --name <site> [--type store|saas|booking|content] [--level basic|intermediate|advanced] [--preset <id>]
+//   node blueprint.mjs init-lean      <project-dir> ... (same as init --level basic)
 //   node blueprint.mjs validate       <project-dir | blueprint.json>
 //   node blueprint.mjs render         <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
 //   node blueprint.mjs slice          <project-dir | blueprint.json> --phase <0-9>
@@ -28,7 +29,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
-  LEAN_PHASES, initLeanBlueprint,
+  ADVANCED_PHASES, initBlueprint, normaliseTrack, trackInfo, motionLevel,
   stripComments, hasExecutablePermissionCheck, detectThinPageViolations,
   renderImpact, renderContext, renderSessionBrief, runDrift,
   scaffoldProject, renderScaffoldTests, ingestTestResults,
@@ -45,7 +46,7 @@ const opt = (name) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? res
 const flag = (name) => rest.includes(`--${name}`);
 const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
 
-const PHASES = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Products and orders", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
+const PHASES = ADVANCED_PHASES;
 const TYPES = {
   page: { layer: 0, name: "Page" }, section: { layer: 1, name: "Section" }, action: { layer: 2, name: "Action" },
   permission: { layer: 3, name: "Permission" }, table: { layer: 4, name: "Data table" }, event: { layer: 5, name: "Event" },
@@ -67,23 +68,27 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
+  console.log("Usage: node blueprint.mjs <init|init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
 
 const NOMSMIN_VERSION = ((() => { try { return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "SKILL.md"), "utf8"); } catch { return ""; } })().match(/version:\s*"?([\d.]+)/) || [])[1] || "?";
 
-// init-lean creates a starter blueprint before loading it
-if (cmd === "init-lean") {
+// init / init-lean create a starter blueprint before loading it
+const IS_INIT = cmd === "init" || cmd === "init-lean";
+if (IS_INIT) {
   const dir = path.resolve(target);
-  const { outPath } = initLeanBlueprint(dir, {
+  const level = cmd === "init-lean" ? "basic" : opt("level");
+  if (level && !["basic", "intermediate", "advanced", "lean", "full", "medium"].includes(level)) { console.error(`--level must be basic, intermediate or advanced (got "${level}")`); process.exit(1); }
+  const { outPath, bp } = initBlueprint(dir, {
     name: opt("name") || path.basename(dir),
     type: opt("type") || "store",
     preset: opt("preset") || "swiss-saas",
     description: opt("description") || "",
+    level,
   });
-  console.log(`✓ Created Lean Launch blueprint at ${path.relative(process.cwd(), outPath) || outPath}`);
+  console.log(`✓ Created ${trackInfo(bp.track).summary} blueprint at ${path.relative(process.cwd(), outPath) || outPath}`);
 }
 
 // ---------- load + normalise ----------
@@ -114,11 +119,12 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", track: bp.track === "lean" ? "lean" : "full", updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
-const ACTIVE_PHASES = BP.meta.track === "lean" ? LEAN_PHASES : PHASES;
-const MAX_PHASE = BP.meta.track === "lean" ? 4 : 9;
+const TRACK = trackInfo(BP.meta.track);
+const ACTIVE_PHASES = TRACK.phases;
+const MAX_PHASE = TRACK.maxPhase;
 
 // ---------- brand defaults, contrast & theme.css ----------
 const DEFAULT_TYPOGRAPHY = {
@@ -130,6 +136,7 @@ const DEFAULT_TYPOGRAPHY = {
   paragraph: { label: "Paragraph",       font: "body",    minSize: "0.9375rem",size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
   caption:   { label: "Caption / Label", font: "body",    minSize: "0.75rem",  size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
 };
+const MOTION_LEVELS = ["basic", "intermediate", "advanced"];
 const DEFAULT_BRAND = {
   name: "", tagline: "", mode: "auto", adminTheme: "neutral-accent",
   logo: { light: "", dark: "", favicon: "", alt: "" },
@@ -214,7 +221,9 @@ function renderThemeCss(bp) {
   const c = b.colors, d = b.dark, st = b.status, sh = b.shape, f = b.fonts, ty = b.typography;
   const basePx = parseFloat(sh.spaceBase) || 4;
   const preset = b.motion?.preset || "crisp";
+  const level = motionLevel(bp);
   const dur = preset === "smooth" ? ["120ms", "180ms", "240ms", "340ms", "440ms"] : preset === "reduced" ? ["0.01ms", "0.01ms", "120ms", "150ms", "180ms"] : ["100ms", "150ms", "200ms", "300ms", "400ms"];
+  const mv = preset === "smooth" ? { enter: "480ms", distance: "8px", blur: "6px", stagger: "60ms", press: "0.97" } : preset === "reduced" ? { enter: "150ms", distance: "0px", blur: "0px", stagger: "0ms", press: "1" } : { enter: "400ms", distance: "8px", blur: "4px", stagger: "40ms", press: "0.97" };
   const fontVar = (role) => role === "display" ? "var(--font-display)" : role === "mono" ? "var(--font-mono)" : "var(--font-body)";
   const lines = [
     `/* Generated by Nomsmin from docs/nomsmin/blueprint.json (${b.name}).`,
@@ -268,16 +277,20 @@ function renderThemeCss(bp) {
     "  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.12);",
     ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `  --space-${n}: ${n * basePx}px;`),
     "",
-    "  /* Motion tokens */",
+    `  /* Motion tokens (level: ${level}, feel: ${preset}; see references/motion.md) */`,
     `  --duration-instant: ${dur[0]};`,
     `  --duration-fast: ${dur[1]};`,
     `  --duration-normal: ${dur[2]};`,
     `  --duration-slow: ${dur[3]};`,
     `  --duration-sheet: ${dur[4]};`,
+    `  --duration-enter: ${mv.enter};`,
     "  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);",
     "  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);",
     "  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
-    `  --enter-distance: ${preset === "reduced" ? "0px" : "8px"};`,
+    `  --enter-distance: ${mv.distance};`,
+    `  --enter-blur: ${mv.blur};`,
+    `  --stagger: ${mv.stagger};`,
+    `  --press-scale: ${mv.press};`,
     "}",
     "",
     '@media (prefers-color-scheme: dark) {',
@@ -341,7 +354,7 @@ function renderThemeCss(bp) {
     ...Object.keys(ty).map((k) => `.type-${k} { font-family: var(--type-${k}-font); font-size: var(--type-${k}-size); font-weight: var(--type-${k}-weight); line-height: var(--type-${k}-leading); letter-spacing: var(--type-${k}-tracking); }`),
     "",
     "@media (prefers-reduced-motion: reduce) {",
-    "  :root { --enter-distance: 0px; --duration-slow: 150ms; --duration-sheet: 200ms; }",
+    "  :root { --enter-distance: 0px; --enter-blur: 0px; --stagger: 0ms; --press-scale: 1; --duration-slow: 150ms; --duration-sheet: 200ms; }",
     "  *, *::before, *::after {",
     "    animation-duration: 0.01ms !important;",
     "    animation-iteration-count: 1 !important;",
@@ -366,7 +379,7 @@ function validate(bp) {
     if (!n.label) errors.push(`${n.id}: missing label`);
     if (!STATUSES.includes(n.status)) errors.push(`${n.id}: status "${n.status}" isn't one of ${STATUSES.join(", ")}`);
     if (!AREAS.includes(n.area)) errors.push(`${n.id}: area "${n.area}" isn't one of ${AREAS.join(", ")}`);
-    if (n.phase !== undefined && !(Number.isInteger(n.phase) && n.phase >= 0 && n.phase <= 9)) errors.push(`${n.id}: phase must be a whole number 0-9`);
+    if (n.phase !== undefined && !(Number.isInteger(n.phase) && n.phase >= 0 && n.phase <= MAX_PHASE)) errors.push(`${n.id}: phase must be a whole number 0-${MAX_PHASE} (${TRACK.summary})`);
     if (n.parent !== undefined && n.parent !== null) {
       const p = bp.byId.get(n.parent);
       if (!p) errors.push(`${n.id}: parent "${n.parent}" doesn't exist`);
@@ -408,6 +421,10 @@ function validate(bp) {
     const m = missing(f);
     if (m.length) warnings.push(`${m.length} page/action node(s) have no "${f}": ${m.slice(0, 8).join(", ")}${m.length > 8 ? "…" : ""}`);
   }
+  const ml = bp.meta.brand?.motion?.level;
+  if (ml !== undefined && !MOTION_LEVELS.includes(ml)) errors.push(`brand.motion.level "${ml}" isn't one of ${MOTION_LEVELS.join(", ")}`);
+  const mp = bp.meta.brand?.motion?.preset;
+  if (mp !== undefined && !["crisp", "smooth", "reduced"].includes(mp)) warnings.push(`brand.motion.preset "${mp}" isn't one of crisp, smooth, reduced (crisp is used)`);
   for (const r of brandChecks(bp.meta.brand)) {
     if (r.bad) errors.push(`brand (${r.theme}): "${r.fg}" or "${r.bg}" isn't a #hex colour`);
     else if (!r.ok) warnings.push(`brand (${r.theme}): ${r.name} is ${r.ratio.toFixed(2)}:1 on its background, needs ${r.min}:1 (${r.fg} on ${r.bg})`);
@@ -537,7 +554,7 @@ function renderMarkdown(bp, v) {
 function renderSlice(bp, phase) {
   const inPhase = bp.nodes.filter((n) => n.phase === phase);
   const ids = new Set(inPhase.map((n) => n.id));
-  const L = [`# Phase ${phase}: ${ACTIVE_PHASES[phase]} (build brief for ${bp.meta.site}${bp.meta.track === "lean" ? " · Lean Launch" : ""})`, ""];
+  const L = [`# Phase ${phase}: ${ACTIVE_PHASES[phase]} (build brief for ${bp.meta.site} · ${TRACK.label})`, ""];
   if (!inPhase.length) { L.push("Nothing in the blueprint is assigned to this phase."); return L.join("\n"); }
   const todo = inPhase.filter((n) => n.status === "planned" || n.status === "building");
   L.push(`${inPhase.length} items in this phase, ${todo.length} still to build. Build to these file paths. If reality differs, update blueprint.json first.`, "");
@@ -1048,7 +1065,9 @@ function clientApp(BP) {
     const c = b.colors, d = b.dark, st = b.status, sh = b.shape, f = b.fonts, ty = b.typography;
     const basePx = parseFloat(sh.spaceBase) || 4;
     const preset = (b.motion && b.motion.preset) || "crisp";
+    const level = (b.motion && b.motion.level) || BP.track || "advanced";
     const dur = preset === "smooth" ? ["120ms", "180ms", "240ms", "340ms", "440ms"] : preset === "reduced" ? ["0.01ms", "0.01ms", "120ms", "150ms", "180ms"] : ["100ms", "150ms", "200ms", "300ms", "400ms"];
+    const mv = preset === "smooth" ? { enter: "480ms", distance: "8px", blur: "6px", stagger: "60ms", press: "0.97" } : preset === "reduced" ? { enter: "150ms", distance: "0px", blur: "0px", stagger: "0ms", press: "1" } : { enter: "400ms", distance: "8px", blur: "4px", stagger: "40ms", press: "0.97" };
     const fv = (role) => role === "display" ? "var(--font-display)" : role === "mono" ? "var(--font-mono)" : "var(--font-body)";
     return [
       `/* Generated by Nomsmin Brand Studio (${b.name || BP.site}) */`, "",
@@ -1070,9 +1089,10 @@ function clientApp(BP) {
       }), "",
       `  --radius-sm: ${sh.radiusSm};`, `  --radius-md: ${sh.radiusMd};`, `  --radius-lg: ${sh.radiusLg};`, `  --radius-full: 9999px;`, `  --border-width: ${sh.borderWidth};`,
       ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `  --space-${n}: ${n * basePx}px;`), "",
-      `  --duration-instant: ${dur[0]};`, `  --duration-fast: ${dur[1]};`, `  --duration-normal: ${dur[2]};`, `  --duration-slow: ${dur[3]};`, `  --duration-sheet: ${dur[4]};`,
+      `  /* Motion tokens (level: ${level}, feel: ${preset}; see references/motion.md) */`,
+      `  --duration-instant: ${dur[0]};`, `  --duration-fast: ${dur[1]};`, `  --duration-normal: ${dur[2]};`, `  --duration-slow: ${dur[3]};`, `  --duration-sheet: ${dur[4]};`, `  --duration-enter: ${mv.enter};`,
       "  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);", "  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);", "  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);",
-      `  --enter-distance: ${preset === "reduced" ? "0px" : "8px"};`, "}", "",
+      `  --enter-distance: ${mv.distance};`, `  --enter-blur: ${mv.blur};`, `  --stagger: ${mv.stagger};`, `  --press-scale: ${mv.press};`, "}", "",
       '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {',
       `  --bg: ${d.background}; --surface: ${d.surface}; --surface-2: ${d.surface2}; --text: ${d.text}; --text-muted: ${d.muted}; --border: ${d.border};`,
       `  --primary: ${d.primary}; --primary-contrast: ${onCol(d.primary)}; --accent: ${d.accent}; --accent-contrast: ${onCol(d.accent)}; --focus: ${d.focus || d.primary}; color-scheme: dark;`,
@@ -1088,11 +1108,11 @@ function clientApp(BP) {
       "  --font-display: var(--font-display); --font-sans: var(--font-body); --font-mono: var(--font-mono);",
       "  --radius-sm: var(--radius-sm); --radius-md: var(--radius-md); --radius-lg: var(--radius-lg);", "}", "",
       ...Object.keys(ty).map((k) => `.type-${k} { font-family: var(--type-${k}-font); font-size: var(--type-${k}-size); font-weight: var(--type-${k}-weight); line-height: var(--type-${k}-leading); letter-spacing: var(--type-${k}-tracking); }`),
-      "", '@media (prefers-reduced-motion: reduce) { :root { --enter-distance: 0px; --duration-slow: 150ms; --duration-sheet: 200ms; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }', "",
+      "", '@media (prefers-reduced-motion: reduce) { :root { --enter-distance: 0px; --enter-blur: 0px; --stagger: 0ms; --press-scale: 1; --duration-slow: 150ms; --duration-sheet: 200ms; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }', "",
     ].join("\n");
   }
   function buildUpdatedBlueprintJson() {
-    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, ...(BP.track === "lean" ? { track: "lean" } : {}), updated: new Date().toISOString().slice(0, 10) };
+    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, track: BP.track || "advanced", updated: new Date().toISOString().slice(0, 10) };
     if (BP.description) outObj.description = BP.description;
     outObj.brand = brandState;
     outObj.nodes = BP.nodes;
@@ -1442,6 +1462,7 @@ function clientApp(BP) {
           <div class="b-field"><label>Border width</label><input type="text" data-b-path="shape.borderWidth" value="${esc(b.shape.borderWidth)}"></div>
           <div class="b-field"><label>Spacing base</label><input type="text" data-b-path="shape.spaceBase" value="${esc(b.shape.spaceBase)}"></div>
           <div class="b-field"><label>Motion feel</label><select data-b-path="motion.preset">${[["crisp", "Crisp (100–300ms, default)"], ["smooth", "Smooth (120–440ms)"], ["reduced", "Reduced / minimal"]].map(([v, l]) => `<option value="${v}"${(b.motion && b.motion.preset) === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div class="b-field"><label>Motion level</label><select data-b-path="motion.level">${[["basic", "Basic (landing pages, simple sites)"], ["intermediate", "Intermediate (stores, booking, busy sites)"], ["advanced", "Advanced (SaaS and web apps)"]].map(([v, l]) => `<option value="${v}"${((b.motion && b.motion.level) || BP.track || "advanced") === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
         </div>
       </article>
 
@@ -1788,7 +1809,7 @@ function clientApp(BP) {
 }
 
 function renderHtml(bp, v, { fragment, security, certificate, incidents }) {
-  const phases = bp.meta.track === "lean" ? LEAN_PHASES : PHASES;
+  const phases = ACTIVE_PHASES;
   const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
     security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [] };
@@ -1801,7 +1822,7 @@ ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${
 <div class="app" id="app">
   <header class="topbar">
     <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
-    <div class="site"><b>${esc(bp.meta.site)}</b><span>${bp.meta.track === "lean" ? "Lean Launch" : "Nomsmin blueprint"}${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
+    <div class="site"><b>${esc(bp.meta.site)}</b><span>${esc(TRACK.label)}${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
     <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button><button data-view="maintenance">Maintenance</button></nav>
     <span class="spacer"></span>
     <div class="overall" id="overall"></div>
@@ -1935,7 +1956,7 @@ const v = validate(BP);
 const docsDir = path.dirname(jsonPath);
 const incidents = loadIncidents(docsDir);
 
-if (cmd === "init-lean") {
+if (IS_INIT) {
   const htmlFile = path.join(docsDir, "blueprint.html"), mdFile = path.join(docsDir, "blueprint.md");
   fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: false, security: null, certificate: null, incidents }));
   fs.writeFileSync(mdFile, renderMarkdown(BP, v));

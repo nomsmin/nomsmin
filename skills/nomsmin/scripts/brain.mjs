@@ -10,28 +10,59 @@ const exists = (p) => { try { fs.accessSync(p); return true; } catch { return fa
 const readText = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return null; } };
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
 
-export const LEAN_PHASES = ["Plan", "Live App & Foundation", "Auth, Core & Owner Admin", "Payments & Deploy", "Launch Security Check"];
+// Three build levels. Basic was called "Lean Launch" and Advanced was "Full System"; old names still load.
+export const BASIC_PHASES = ["Plan", "Live App & Foundation", "Auth, Core & Owner Admin", "Payments & Deploy", "Launch Security Check"];
+export const LEAN_PHASES = BASIC_PHASES;
+export const INTERMEDIATE_PHASES = ["Plan", "Foundation & Live Screen", "Auth & Staff Roles", "Admin & Core Features", "Payments, Emails & Deploy", "Content & Customer Side", "Launch & Attack Check"];
+export const ADVANCED_PHASES = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Products and orders", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
+export const TRACKS = {
+  basic: { label: "Basic build", phases: BASIC_PHASES },
+  intermediate: { label: "Intermediate build", phases: INTERMEDIATE_PHASES },
+  advanced: { label: "Advanced build", phases: ADVANCED_PHASES },
+};
+export function normaliseTrack(t) {
+  const v = String(t || "").toLowerCase();
+  if (v === "basic" || v === "lean") return "basic";
+  if (v === "intermediate" || v === "medium") return "intermediate";
+  return "advanced"; // "advanced", "full", or no track (blueprints made before levels existed)
+}
+export function trackInfo(track) {
+  const t = normaliseTrack(track);
+  return { track: t, ...TRACKS[t], maxPhase: TRACKS[t].phases.length - 1, summary: `${TRACKS[t].label} (${TRACKS[t].phases.length} phases)` };
+}
 
-const LEAN_PHASE_REFS = {
-  0: { refs: ["lean-launch.md"], companions: ["impeccable (optional brand polish)"] },
-  1: { refs: ["lean-launch.md (§ Phase 1)", "brand-theme.md (§ One theme file)"], companions: ["ponytail (minimal setup)"] },
-  2: { refs: ["lean-launch.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)"], companions: ["ponytail"] },
-  3: { refs: ["lean-launch.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)"], companions: ["ponytail"] },
-  4: { refs: ["lean-launch.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
+const BASIC_PHASE_REFS = {
+  0: { refs: ["basic-build.md"], companions: ["impeccable (optional brand polish)"] },
+  1: { refs: ["basic-build.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)"], companions: ["ponytail (minimal setup)", "emil-kowalski (motion, if installed)"] },
+  2: { refs: ["basic-build.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)", "motion.md (§ your level, Quiet admin)"], companions: ["ponytail", "emil-kowalski (motion, if installed)"] },
+  3: { refs: ["basic-build.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)", "motion.md (§ Reduced motion, Done when)"], companions: ["ponytail"] },
+  4: { refs: ["basic-build.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
+};
+
+const INTERMEDIATE_PHASE_REFS = {
+  0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)"], companions: ["ponytail (minimal setup)"] },
+  2: { refs: ["intermediate-build.md (§ Phase 2)", "roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
+  3: { refs: ["intermediate-build.md (§ Phase 3)", "admin-panel.md", "products-orders.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ Intermediate level, Quiet admin)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  4: { refs: ["intermediate-build.md (§ Phase 4)", "payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
+  5: { refs: ["intermediate-build.md (§ Phase 5)", "content.md", "customer-side.md", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ Intermediate level, Reduced motion, Done when)", "performance.md (§ Front end)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  6: { refs: ["intermediate-build.md (§ Phase 6)", "launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
 };
 
 const PHASE_REFS = {
   0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)"], companions: ["ponytail (minimal setup)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)"], companions: ["ponytail (minimal setup)"] },
   2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
-  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults; skip Motion defaults if Emil is installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ your level, Quiet admin; Emil's values win if installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
   5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
-  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
-  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "ui-patterns.md (§ Reduced motion)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
+  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "motion.md (§ Reduced motion, Loops and performance, Done when)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
   8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
   9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },
 };
+
+const PHASE_REFS_BY_TRACK = { basic: BASIC_PHASE_REFS, intermediate: INTERMEDIATE_PHASE_REFS, advanced: PHASE_REFS };
 
 const LEAN_PRESETS = {
   "warm-craft": { fonts: { display: "Fraunces", body: "Hind Siliguri", mono: "DM Mono" }, colors: { background: "#faf7f2", surface: "#ffffff", surface2: "#f2ede4", text: "#1f1b16", muted: "#675e55", border: "#e4ddd2", primary: "#2f5d50", accent: "#99682a", focus: "#2f5d50" }, dark: { background: "#14110e", surface: "#1c1814", surface2: "#25201b", text: "#efe9e1", muted: "#a89d90", border: "#312a24", primary: "#7fb8a6", accent: "#d9a55a", focus: "#7fb8a6" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "16px", borderWidth: "1px", spaceBase: "4px" } },
@@ -42,12 +73,38 @@ const LEAN_PRESETS = {
   "bold-retail":{ fonts: { display: "Sora", body: "Manrope", mono: "DM Mono" }, colors: { background: "#ffffff", surface: "#fbfbfc", surface2: "#f3f4f6", text: "#111827", muted: "#4b5563", border: "#e5e7eb", primary: "#b91c1c", accent: "#047857", focus: "#b91c1c" }, dark: { background: "#111317", surface: "#191c22", surface2: "#22262e", text: "#f9fafb", muted: "#9ca3af", border: "#2d323c", primary: "#f87171", accent: "#34d399", focus: "#f87171" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "14px", borderWidth: "1px", spaceBase: "4px" } },
 };
 
-export function initLeanBlueprint(projectDir, { name = "My Site", type = "store", preset = "swiss-saas", description = "" } = {}) {
+export const DEFAULT_LEVEL_FOR_TYPE = { content: "basic", store: "intermediate", booking: "intermediate", saas: "advanced" };
+
+export function initLeanBlueprint(projectDir, opts = {}) {
+  return initBlueprint(projectDir, { ...opts, level: "basic" });
+}
+
+// Starter nodes are written with Basic phase numbers (1 to 3); this moves each to the phase that builds it at the chosen level.
+const AUTH_IDS = new Set(["page.sign-in", "perm.admin:access", "table.user", "table.audit_log"]);
+const CONTENT_IDS = new Set(["action.content.save", "table.post", "perm.content:edit"]);
+function phaseForLevel(level, n) {
+  if (level === "basic" || n.phase === undefined || n.phase <= 1) return n.phase;
+  if (level === "intermediate") {
+    if (AUTH_IDS.has(n.id)) return 2;
+    if (n.id === "page.account") return 5;
+    if (CONTENT_IDS.has(n.id)) return 5;
+    return n.phase === 2 ? 3 : 4;
+  }
+  if (AUTH_IDS.has(n.id)) return 2;
+  if (n.id === "page.admin") return 3;
+  if (n.id === "page.account") return 7;
+  if (CONTENT_IDS.has(n.id)) return 6;
+  return n.phase === 2 ? 4 : 5;
+}
+
+export function initBlueprint(projectDir, { name = "My Site", type = "store", preset = "swiss-saas", description = "", level } = {}) {
   const kind = ["store", "saas", "booking", "content"].includes(type) ? type : "store";
+  const track = level ? normaliseTrack(level) : DEFAULT_LEVEL_FOR_TYPE[kind];
+  const info = trackInfo(track);
   const pr = LEAN_PRESETS[preset] || LEAN_PRESETS["swiss-saas"];
   const brand = {
     name,
-    tagline: description || `Built with Nomsmin Lean Launch (${kind}).`,
+    tagline: description || `Built with Nomsmin (${info.label}, ${kind}).`,
     mode: "auto",
     adminTheme: "neutral-accent",
     logo: { light: "", dark: "", favicon: "", alt: name },
@@ -65,7 +122,7 @@ export function initLeanBlueprint(projectDir, { name = "My Site", type = "store"
     dark: pr.dark,
     status: { success: "#1f884d", warning: "#b7791f", danger: "#c53030", info: "#2563eb" },
     shape: pr.shape,
-    motion: { preset: "crisp" },
+    motion: { preset: "crisp", level: track },
   };
 
   const nodes = [
@@ -167,12 +224,13 @@ export function initLeanBlueprint(projectDir, { name = "My Site", type = "store"
     );
   }
 
+  for (const n of nodes) n.phase = phaseForLevel(track, n);
   const bp = {
     nomsmin_blueprint: 1,
     site: name,
-    track: "lean",
+    track,
     updated: new Date().toISOString().slice(0, 10),
-    description: description || `${name}: Lean Launch (${kind}) starter blueprint. Upgrade to Full System anytime without a rewrite.`,
+    description: description || `${name}: ${info.label} (${kind}) starter blueprint. Move up a level anytime without a rewrite.`,
     brand,
     nodes,
     links,
@@ -338,8 +396,8 @@ export function renderImpact(bp, nodeId, incidents = []) {
 
 // ---------- 2. Coding Brain: context (token-budget router) ----------
 export function renderContext(bp, projectDir, phase, phasesList) {
-  const isLean = bp.meta.track === "lean";
-  const cfg = (isLean ? LEAN_PHASE_REFS[phase] : PHASE_REFS[phase]) || { refs: [], companions: [] };
+  const info = trackInfo(bp.meta.track);
+  const cfg = PHASE_REFS_BY_TRACK[info.track][phase] || { refs: [], companions: [] };
   const inPhase = bp.nodes.filter((n) => n.phase === phase);
   const phaseFiles = [...new Set(inPhase.map((n) => n.file).filter(Boolean))];
   const docsDir = exists(path.join(projectDir, "docs", "nomsmin")) ? "docs/nomsmin" : "docs/nodmin";
@@ -349,12 +407,13 @@ export function renderContext(bp, projectDir, phase, phasesList) {
   const hasGraph = exists(path.join(projectDir, "graphify-out"));
 
   const L = [
-    `# Token-budget context for Phase ${phase}: ${phasesList[phase]} (${bp.meta.site}${isLean ? " · Lean Launch" : ""})`,
+    `# Token-budget context for Phase ${phase}: ${phasesList[phase]} (${bp.meta.site} · ${info.label})`,
     "",
     "Load **only** the files/sections below so you stay fast and accurate without burning context:",
     "",
     "## 1. Nomsmin references to read",
     ...cfg.refs.map((r) => `- \`references/${r}\``),
+    ...(cfg.refs.some((r) => r.startsWith("motion.md")) ? [`- Motion level for this site: **${motionLevel(bp)}** (\`brand.motion.level\`; build only what this level lists in \`motion.md\`)`] : []),
     "",
     "## 2. Project memory to read",
     ...(memFiles.length ? memFiles.map((f) => `- \`${f}\``) : [`- \`${docsDir}/decisions.md\` and \`${docsDir}/progress.md\` (create in Phase 0)`]),
@@ -375,8 +434,8 @@ export function renderContext(bp, projectDir, phase, phasesList) {
 
 // ---------- 3. Coding Brain: session-brief (instant handoff capsule) ----------
 export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesList) {
-  const isLean = bp.meta.track === "lean";
-  const maxPhase = isLean ? 4 : 9;
+  const info = trackInfo(bp.meta.track);
+  const maxPhase = info.maxPhase;
   const counts = { tested: 0, built: 0, building: 0, planned: 0 };
   for (const n of bp.nodes) counts[n.status] = (counts[n.status] || 0) + 1;
   const total = bp.nodes.length || 1;
@@ -396,7 +455,7 @@ export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesLis
     `# Session Brief: ${bp.meta.site}`,
     `generated: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`,
     "",
-    `- **Track:** ${isLean ? "Lean Launch (4 phases)" : "Full System (10 phases)"}`,
+    `- **Level:** ${info.summary}`,
     `- **Progress:** ${donePct}% built (${counts.tested} tested · ${counts.built} built · ${counts.building} building · ${counts.planned} planned of ${bp.nodes.length})`,
     `- **Active phase:** Phase ${activePhase} (${phasesList[activePhase]})`,
     `- **Open incidents:** ${openInc.length}${openInc.length ? ` (${openInc.slice(0, 3).map((i) => `${i.id}: ${i.summary}`).join("; ")})` : " (system healthy)"}`,
@@ -494,6 +553,116 @@ export function runDrift(bp, projectDir, checkResult, incidents = []) {
 }
 
 // ---------- 5. Deterministic Scaffolder ----------
+const MOTION_LEVELS = ["basic", "intermediate", "advanced"];
+export function motionLevel(bp) {
+  const l = bp.meta.brand?.motion?.level;
+  return MOTION_LEVELS.includes(l) ? l : normaliseTrack(bp.meta.track);
+}
+
+const MOTION_CSS = (site, level) => [
+  `/* Generated by Nomsmin for ${site}. Motion utilities (level: ${level}), built only from the tokens in theme.css.`,
+  "   Import right after theme.css in layout.tsx. See references/motion.md. Everything here calms down under reduced motion. */",
+  "",
+  "@media (prefers-reduced-motion: no-preference) {",
+  "  html { scroll-behavior: smooth; }",
+  "}",
+  "",
+  "/* Hero and first-screen entrance: className=\"enter\" style={{ \"--i\": 0 }} (then 1, 2, 3 in reading order). Not on the main hero image. */",
+  "@keyframes nm-enter {",
+  "  from { opacity: 0; transform: translateY(var(--enter-distance)); filter: blur(var(--enter-blur)); }",
+  "}",
+  ".enter { animation: nm-enter var(--duration-enter) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }",
+  "",
+  "/* Scroll reveal, driven by <Reveal> in src/components/motion/reveal.tsx. Content is visible unless JS has hidden it below the fold. */",
+  "[data-reveal] {",
+  "  transition: opacity var(--duration-enter) var(--ease-out), transform var(--duration-enter) var(--ease-out), filter var(--duration-enter) var(--ease-out);",
+  "  transition-delay: calc(var(--i, 0) * var(--stagger));",
+  "}",
+  "[data-reveal=\"hidden\"] { opacity: 0; transform: translateY(calc(var(--enter-distance) * 2)); filter: blur(var(--enter-blur)); }",
+  "",
+  "/* Press feedback for buttons and clickable cards */",
+  ".press { transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }",
+  ".press:active { transform: scale(var(--press-scale)); transition-duration: var(--duration-instant); }",
+  "",
+  "/* Hover lift for clickable cards, only on devices that really hover */",
+  "@media (hover: hover) and (pointer: fine) {",
+  "  .lift { transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out); }",
+  "  .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }",
+  "}",
+  "",
+  "@media (prefers-reduced-motion: reduce) {",
+  "  .enter { animation: none; }",
+  "  [data-reveal] { transition: none; }",
+  "  .lift:hover { transform: none; }",
+  "}",
+  "",
+].join("\n");
+
+const REVEAL_TSX = (site) => [
+  `// Generated by Nomsmin for ${site}. Reveals its content once, as it scrolls into view (references/motion.md, Basic level).`,
+  "// Content that is already on screen, or seen without JavaScript, never hides. Styles live in src/styles/motion.css.",
+  '"use client";',
+  "",
+  'import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";',
+  "",
+  "export function Reveal({ children, index = 0, className }: { children: ReactNode; index?: number; className?: string }) {",
+  "  const ref = useRef<HTMLDivElement>(null);",
+  '  const [state, setState] = useState<"idle" | "hidden" | "shown">("idle");',
+  "",
+  "  useEffect(() => {",
+  "    const el = ref.current;",
+  '    if (!el || !("IntersectionObserver" in window)) return;',
+  '    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;',
+  "    const box = el.getBoundingClientRect();",
+  "    if (box.top < window.innerHeight && box.bottom > 0) return; // already on screen: leave it alone",
+  '    setState("hidden");',
+  "    const io = new IntersectionObserver(",
+  "      ([entry]) => {",
+  '        if (entry.isIntersecting) { setState("shown"); io.disconnect(); }',
+  "      },",
+  '      { rootMargin: "0px 0px -10% 0px" },',
+  "    );",
+  "    io.observe(el);",
+  "    return () => io.disconnect();",
+  "  }, []);",
+  "",
+  "  return (",
+  '    <div ref={ref} data-reveal={state} className={className} style={{ "--i": index } as CSSProperties}>',
+  "      {children}",
+  "    </div>",
+  "  );",
+  "}",
+  "",
+].join("\n");
+
+const MOTION_TS = (site, level) => [
+  `// Generated by Nomsmin for ${site}. Spring presets for the \`motion\` package (level: ${level}). See references/motion.md.`,
+  "// Use these by name instead of inventing numbers per component. Install with: npm i motion",
+  "// Wrap the app in <MotionConfig reducedMotion=\"user\"> so reduced motion is respected everywhere.",
+  "",
+  "export const spring = {",
+  "  /** Toggles, tab indicators, chips, counters: quick, settles almost without overshoot. */",
+  '  snappy: { type: "spring", stiffness: 400, damping: 32 },',
+  "  /** Panels, cards, layout changes, shared elements, list reorders: calm, no visible overshoot. */",
+  '  smooth: { type: "spring", stiffness: 280, damping: 26, mass: 0.8 },',
+  "  /** Storefront delight only (cart count, wishlist heart, success tick). Never in the admin or app work screens. */",
+  '  pop: { type: "spring", stiffness: 500, damping: 20 },',
+  "  /** Sheets and drawers: firm slide, no bounce. */",
+  '  sheet: { type: "spring", duration: 0.4, bounce: 0 },',
+  "} as const;",
+  "",
+  "/** The standard way content enters and leaves: fade, a short rise and a soft blur that clears. */",
+  "export const enter = {",
+  '  initial: { opacity: 0, y: 8, filter: "blur(4px)" },',
+  '  animate: { opacity: 1, y: 0, filter: "blur(0px)" },',
+  '  exit: { opacity: 0, y: 4, filter: "blur(2px)", transition: { duration: 0.15 } },',
+  "  transition: { duration: 0.4, ease: [0.23, 1, 0.32, 1] },",
+  "} as const;",
+  "",
+  "/** Delay between items appearing in a row (first load only, never when filtering or paging). */",
+  "export const stagger = 0.04;",
+  "",
+].join("\n");
 export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false, force = false } = {}) {
   const perms = bp.nodes.filter((n) => n.type === "permission").map((n) => ({ id: n.id, key: n.label, about: n.about || "" }));
   const saPerms = perms.filter((p) => /manage_admins|impersonate|purge|backups|integrations/.test(p.key)).map((p) => p.key);
@@ -529,6 +698,9 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
       rel: "src/styles/theme.css",
       content: renderThemeCss(bp),
     },
+    { rel: "src/styles/motion.css", content: MOTION_CSS(bp.meta.site, motionLevel(bp)) },
+    { rel: "src/components/motion/reveal.tsx", content: REVEAL_TSX(bp.meta.site) },
+    ...(motionLevel(bp) === "basic" ? [] : [{ rel: "src/lib/motion.ts", content: MOTION_TS(bp.meta.site, motionLevel(bp)) }]),
     {
       rel: "src/lib/maintenance/incidents.ts",
       content: [
@@ -565,7 +737,8 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
       rel: "src/app/page.tsx",
       content: [
         `// Starter branded first screen generated by Nomsmin for ${bp.meta.site}.`,
-        "// Uses only tokens from src/styles/theme.css, with zero raw colour literals.",
+        "// Uses only tokens from src/styles/theme.css, with zero raw colour literals, and the motion utilities in src/styles/motion.css.",
+        'import type React from "react";',
         'import Link from "next/link";',
         "",
         "export default function HomePage() {",
@@ -581,11 +754,11 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
         "        </div>",
         "      </header>",
         '      <section className="mx-auto flex max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-16">',
-        `        <h1 className="type-h1 text-balance">${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
-        `        <p className="type-body1 text-text-muted">${(bp.meta.brand?.tagline || bp.meta.description || "Your branded full-stack app is live locally.").replace(/</g, "&lt;")}</p>`,
-        '        <div className="flex flex-wrap gap-3">',
-        '          <Link href="/sign-in" className="rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-contrast">Get started</Link>',
-        '          <Link href="/admin" className="rounded-md border border-border bg-surface px-5 py-2.5 font-medium text-text">Open admin</Link>',
+        `        <h1 className="type-h1 text-balance enter" style={{ "--i": 0 } as React.CSSProperties}>${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
+        `        <p className="type-body1 text-text-muted enter" style={{ "--i": 1 } as React.CSSProperties}>${(bp.meta.brand?.tagline || bp.meta.description || "Your branded full-stack app is live locally.").replace(/</g, "&lt;")}</p>`,
+        '        <div className="flex flex-wrap gap-3 enter" style={{ "--i": 2 } as React.CSSProperties}>',
+        '          <Link href="/sign-in" className="press rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-contrast">Get started</Link>',
+        '          <Link href="/admin" className="press rounded-md border border-border bg-surface px-5 py-2.5 font-medium text-text">Open admin</Link>',
         "        </div>",
         "      </section>",
         "    </main>",
@@ -614,6 +787,8 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
     "",
     ...written.map((r) => `- ✓ ${dryRun ? "would write" : "wrote"} \`${r}\``),
     ...skipped.map((r) => `- · skipped existing \`${r}\` (pass \`--force\` to overwrite)`),
+    "",
+    `Motion level: **${motionLevel(bp)}** (references/motion.md). Import \`src/styles/motion.css\` in \`layout.tsx\` right after \`theme.css\`${motionLevel(bp) === "basic" ? "." : ", and install the animation library: \`npm i motion\`."}`,
   ];
   return { text: L.join("\n"), written, skipped };
 }

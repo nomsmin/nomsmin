@@ -10,8 +10,11 @@ The first thing Nomsmin asks is how you want to begin.
 
 | Start | What happens |
 | --- | --- |
-| From scratch: Lean Launch | 4 phases for solo founders & MVPs: 5 quick questions, instant `init-lean` blueprint, live branded screen on `localhost:3000` in Phase 1, full security gate at launch, zero-rewrite upgrade to Full System anytime. |
-| From scratch: Full System | Answer setup questions, approve the blueprint, build all 10 phases with moderator permissions, 2FA, page composer and staging. |
+| From scratch: Basic | Landing pages and simple sites. Phases 0 to 4: 5 quick questions, an instant starter blueprint, a live branded screen on `localhost:3000` in Phase 1, the full security gate at launch. |
+| From scratch: Intermediate | Online stores, booking sites and busy content sites. Phases 0 to 6: staff roles with 2FA, orders, refunds, invoices, staging and editable content, then the full launch and attack check. |
+| From scratch: Advanced | SaaS products and web apps. All 10 phases, adding impersonation, the page composer, multi-tenant platforms and add-ons. |
+
+Every level keeps all ten safety rules, and a site can move up a level later without a rewrite.
 | Rebuild my site | Give it your existing site (yours or a client's, with permission). It recaptures the look across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
 | Add to a project | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
 | A quick demo | A clickable system in hours: seeded data, a role switcher and a fake checkout behind a password, built so it upgrades into the real thing without a rewrite. |
@@ -64,7 +67,8 @@ Each phase starts with a build brief cut from the map (`blueprint.mjs slice --ph
 
 - One theme file for light and dark, fed by your logo, colours and fonts, used by the storefront, admin accent, emails, invoices and icons.
 - Every colour pair is contrast-checked, and the branding editor blocks unreadable choices.
-- Built-in motion defaults with reduced-motion support, and a shared card component.
+- Three motion levels that follow the build level. Basic: CSS-only entrances, scroll reveals, hover and press. Intermediate: springs, add-to-cart and cart drawer, swipeable galleries, shared elements. Advanced: layout animation, drag to reorder, optimistic updates and live data. All of it respects reduced motion and pauses loops off-screen.
+- A shared card component.
 - Impeccable and Emil Kowalski's skills own visual direction and motion when installed.
 
 ## Local by default

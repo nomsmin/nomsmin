@@ -1,6 +1,6 @@
 # UI patterns
 
-Read in Phases 3, 6 and 7, when building screens. Each pattern says where it applies in a Nomsmin site and how to build it in Next.js. Visual direction comes from Impeccable; motion details (curves, durations, springs) come from Emil's skills (`animate`, `review-animations`). This file says *what* to use and *where*, and those skills refine *how it feels*. When Emil's skills aren't installed, use the **Motion defaults** below, so every site still gets considered motion and reduced-motion support. The **Cards** section is the spec for every card in the storefront and the admin.
+Read in Phases 3, 6 and 7, when building screens. Each pattern says where it applies in a Nomsmin site and how to build it in Next.js. Visual direction comes from Impeccable; motion details (curves, durations, springs) come from Emil's skills (`animate`, `review-animations`). This file says *what* to use and *where*, and those skills refine *how it feels*. When Emil's skills aren't installed, use `motion.md`, so every site still gets considered motion at its level and reduced-motion support. The **Cards** section is the spec for every card in the storefront and the admin.
 
 Use a pattern where it earns its place. A pattern that doesn't fit the screen is noise. Emil's `remove-animations` skill exists for a reason.
 
@@ -29,67 +29,11 @@ Use a pattern where it earns its place. A pattern that doesn't fit the screen is
 
 ## Motion defaults
 
-Use these when Emil Kowalski's skills aren't installed (`check-companions.mjs` says so). If they are installed, their values win (see "When guidance conflicts" in `SKILL.md`), but keep the reduced-motion rules below either way. The values live as tokens in `theme.css` (`brand-theme.md`), so components never hard-code a duration or a curve.
-
-**Why these numbers:** motion should confirm what just happened, not make people wait. Small things move fast, big surfaces move a little slower, things leave faster than they arrive, and anything used dozens of times a day barely animates at all.
-
-```css
-/* theme.css: motion tokens */
-:root {
-  --duration-instant: 100ms;  /* press feedback, toggles */
-  --duration-fast: 150ms;     /* hover, small exits, tooltips */
-  --duration-normal: 200ms;   /* menus, popovers, dialogs, cards entering */
-  --duration-slow: 300ms;     /* view transitions, large panels */
-  --duration-sheet: 400ms;    /* sheets and drawers sliding in */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* default for almost everything */
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* things that move across the screen */
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);     /* sheets and drawers */
-  --enter-distance: 8px;                             /* how far things travel when they appear */
-}
-```
-
-| Interaction | Duration | Easing or spring | What moves |
-| --- | --- | --- | --- |
-| **Hover** | `--duration-fast` (150ms) | `--ease-out` | Colour, background, border, shadow. Only on devices that really hover: wrap in `@media (hover: hover) and (pointer: fine)`, so phones don't get stuck hover states |
-| **Press** | `--duration-instant` (100ms) down, 150ms back | `--ease-out` | `scale(0.97)` on buttons, `scale(0.98)` on clickable cards, on `:active`. Gives instant "I felt that" feedback |
-| **Enter** (menus, popovers, dropdowns, tooltips) | `--duration-normal` (200ms); tooltips 150ms | `--ease-out` | Fade from 0 plus `scale(0.96)` to 1, with `transform-origin` at the trigger so it grows out of the button |
-| **Enter** (dialogs, cards, page sections) | 200ms | `--ease-out` | Fade plus `translateY(var(--enter-distance))` to 0. Backdrop fades in over 200ms |
-| **Exit** | 150ms (faster than enter) | `--ease-out` | Fade plus a smaller move or `scale(0.98)`. Never block the next action while something leaves |
-| **Toasts** | Enter 400ms, exit 200ms | `--ease-out` | Slide in from the screen edge (`translateY(100%)` to 0) and stack. Stay 4 s, or 6 to 8 s when they carry Undo. Pause the timer on hover and keyboard focus |
-| **Sheets and drawers** | Enter `--duration-sheet` (400ms), exit 300ms | `--ease-drawer`, or a spring with no bounce (Motion: `{ type: "spring", duration: 0.4, bounce: 0 }`) | Slide from the edge. While dragging, follow the finger exactly. On release, close if dragged past about 30% or flicked faster than about 0.4 px/ms, otherwise spring back |
-| **View transitions** | 250 to 300ms | `--ease-out` for crossfades, `--ease-in-out` for a shared element moving (product image grid to page) | Set on `::view-transition-old(*)` and `::view-transition-new(*)`. Keep the whole transition under 300ms so navigation never feels slow |
-| **Lists appearing** | 200ms each, 30 to 50ms apart | `--ease-out` | Stagger only on first load, cap the total at about 300ms, and never re-stagger when filtering or paging |
-| **Skeletons** | 1.5 to 2 s loop | `ease-in-out` | A soft opacity pulse or shimmer. Stops under reduced motion |
-
-**Rules that hold everywhere:**
-- Animate only `transform` and `opacity` (plus colour for hover). Animating `width`, `height`, `top` or `margin` stutters on mid-range phones.
-- Keep UI responses under 300ms. Only sheets and large panels go up to 400 to 500ms.
-- Avoid `ease-in` for things appearing: it starts slow, so the UI feels laggy right when the user is waiting.
-- Use transitions (or springs) for anything that can be re-triggered mid-flight (pattern 11), so it reverses smoothly instead of jumping.
-- No animation on things people use constantly: the command menu, keyboard shortcuts, table sorting, tab switches in the admin. Instant is the polish there.
-- No bounce on work tools. A little bounce (Motion `bounce: 0.1` to `0.2`) is fine only for a playful storefront moment, like the cart count after add-to-cart.
+Motion lives in `motion.md`: the three motion levels (Basic, Intermediate, Advanced), the tokens, spring presets, the interaction table, the quiet admin rules and the loop and performance rules. Use its values when Emil Kowalski's skills aren't installed, and keep its level, reduced-motion and performance rules even when they are.
 
 ### Reduced motion
 
-Some visitors turn on "reduce motion" because movement makes them dizzy or sick. Respect it on every surface, storefront and admin, from Phase 1. Reduced motion means **no movement, not no feedback**: keep colour changes and short fades so people still see that something happened.
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  :root { --enter-distance: 0px; --duration-slow: 150ms; --duration-sheet: 200ms; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-}
-```
-
-- Components that slide or scale switch to a plain fade (or appear instantly). Press `scale()` and hover lifts turn off.
-- With Motion, wrap the app in `<MotionConfig reducedMotion="user">` (it drops transform and layout animations and keeps opacity), and use `useReducedMotion()` for anything custom.
-- Turn off parallax, auto-playing carousels and background video, scroll-linked effects and skeleton shimmer (show a static skeleton).
-- Sheets still open and close, but by fading in place or appearing instantly. Dragging still works.
-- Test it: turn on reduced motion in the OS (or emulate it in the browser's dev tools) and click through the main flows in Phase 7's accessibility pass.
+See `motion.md` (Reduced motion). It applies to every surface at every level.
 
 ## Cards
 

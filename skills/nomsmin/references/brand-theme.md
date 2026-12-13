@@ -16,7 +16,7 @@ Read in Phase 1 (create the theme file), Phase 3 (fill it from the brand), Phase
 | Type scale (with `.type-*` helpers) | `h1` (Heading), `h2` (Medium heading), `h3` (Small heading), `body1` (Body 1), `body2` (Body 2), `paragraph` (Paragraph), `caption` (Caption / Label) — each with font, size, weight, line-height and letter-spacing tokens |
 | Shape | `--radius-sm` `--radius-md` `--radius-lg` `--radius-full`, `--shadow-1` … `--shadow-3`, `--border-width` |
 | Space | `--space-1` … `--space-12` on a 4px base |
-| Motion | `--duration-instant` `--duration-fast` `--duration-normal` `--duration-slow` `--duration-sheet`, `--ease-out` `--ease-in-out` `--ease-drawer`, `--enter-distance` (Emil Kowalski's skills pick the values when installed; otherwise the defaults in `ui-patterns.md`, Motion defaults, including reduced motion) |
+| Motion | `--duration-instant` `--duration-fast` `--duration-normal` `--duration-slow` `--duration-sheet`, `--duration-enter`, `--ease-out` `--ease-in-out` `--ease-drawer`, `--enter-distance` `--enter-blur` `--stagger` `--press-scale` (Emil Kowalski's skills pick the values when installed; otherwise `motion.md`, including reduced motion). The Brand tab's **Motion level** (Basic, Intermediate, Advanced) is saved as `motion.level` and decides how much moves |
 
 Generate `src/styles/theme.css` directly from the blueprint's `brand` object instead of hand-writing tokens:
 
@@ -120,7 +120,7 @@ Record the brand in `blueprint.json` so the **Brand** tab in `blueprint.html` le
   "dark":   { "background": "#14110e", "surface": "#1c1814", "surface2": "#25201b", "text": "#efe9e1", "muted": "#a89d90", "border": "#312a24", "primary": "#7fb8a6", "accent": "#d9a55a", "focus": "#7fb8a6" },
   "status": { "success": "#1f884d", "warning": "#b7791f", "danger": "#c53030", "info": "#2563eb" },
   "shape":  { "radiusSm": "6px", "radiusMd": "10px", "radiusLg": "16px", "borderWidth": "1px", "spaceBase": "4px" },
-  "motion": { "preset": "crisp" }
+  "motion": { "preset": "crisp", "level": "intermediate" }
 }
 ```
 

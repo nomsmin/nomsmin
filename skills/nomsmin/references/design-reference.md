@@ -16,5 +16,5 @@ Read when the user points to a site they **do not own** and says "make it feel l
 1. **Ask what they like about it.** One short question: is it the spacing and calmness, the bold typography, the product grid, the checkout flow, or the navigation?
 2. **Write a short pattern brief** in `docs/nomsmin/decisions.md` (3 to 5 bullets in plain words, e.g. "Generous whitespace, 4-column card grid on desktop, sticky filter bar, crisp 1px borders instead of heavy shadows").
 3. **Apply the user's own brand.** Set their logo, colours, and full typography scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph) in `blueprint.json`'s `brand` object and review it in the **Brand** tab of `blueprint.html` (`brand-theme.md`).
-4. **Hand the pattern brief to Impeccable** (if installed) in Phase 3 to generate an original `DESIGN.md`, and use Emil Kowalski's skills (or `ui-patterns.md` Motion defaults) for interaction feel.
+4. **Hand the pattern brief to Impeccable** (if installed) in Phase 3 to generate an original `DESIGN.md`, and use Emil Kowalski's skills (or `motion.md` at the site's level) for interaction feel.
 5. **Contrast and accessibility still win.** Even if the reference site uses low-contrast grey text or tiny tap targets, your build follows WCAG 2.2 AA contrast and 44×44 px touch targets (`brand-theme.md`, `ui-patterns.md`).

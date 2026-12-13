@@ -3,7 +3,7 @@
 nomsmin_version: <from SKILL.md metadata.version>
 created: <YYYY-MM-DD>
 start_mode: scratch | rebuild | existing | demo
-track: lean | full
+track: basic | intermediate | advanced
 pack: none | gym | salon-spa | clinic | coaching-school | restaurant | real-estate | saas | custom
 multi_tenant: false | true
 

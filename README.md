@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-2c56c9">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -68,7 +68,7 @@ Before writing code, Nomsmin draws a blueprint of every page, button, permission
 
 ## What it builds
 
-- **Lean Launch or Full System.** Pick **Lean Launch** (4 phases, a live branded screen on `localhost:3000` early on) for solo MVPs, or **Full System** (10 phases, moderator roles, 2FA, page composer, staging) for teams. Upgrade from Lean to Full anytime with zero rewrite.
+- **Three build levels.** **Basic** (phases 0 to 4) for landing pages and simple sites, **Intermediate** (0 to 6) for stores and booking sites, **Advanced** (0 to 9) for SaaS and web apps. Each level brings matching motion, every level keeps every safety rule, and you can move up a level later without a rewrite.
 - **An admin that runs the business.** Products, orders and customers, with super admin, admin and moderator roles, 2FA and an audit log.
 - **Only what you sell.** Physical goods, downloads, services, subscriptions, bookings or courses.
 - **Payments that can't double-charge.** Server-side totals and verified, idempotent webhooks. Stripe, SSLCommerz, bKash and cash on delivery.

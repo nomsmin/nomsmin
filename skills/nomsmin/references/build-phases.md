@@ -1,5 +1,7 @@
 # Build phases: tasks and definition of done
 
+These are the **Advanced** build's 10 phases (0 to 9). Basic (`basic-build.md`) and Intermediate (`intermediate-build.md`) use shorter phase lists that point back here for shared tasks.
+
 Each phase lists its tasks, the risk flags to re-check (numbers refer to `risk-flags.md`), and a definition of done. "Done" means every box is true, it's recorded in `docs/nomsmin/progress.md`, and it's committed. Skip tasks for modules the user didn't choose.
 
 ## Phase 0: Plan
@@ -17,7 +19,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Create the Next.js app (TypeScript strict, App Router, Tailwind, ESLint) or align the existing one.
 - Run `blueprint.mjs scaffold <project-dir>` right away so `src/styles/theme.css`, `src/lib/auth/permissions.ts`, `src/lib/maintenance/incidents.ts`, and a **token-styled starter `src/app/page.tsx`** exist immediately, so the user sees a real branded screen on `localhost:3000` early in Phase 1.
 - Wire `theme.css`, `next-themes`, self-hosted fonts, and `check-tokens.mjs` (CI gate failing on raw colours outside `theme.css`).
-- Folder structure from `architecture.md`. Path aliases. Local dev `docker-compose.yml` (Postgres + Mailpit) and seed scripts (`deployment-ops.md`) when running Full System.
+- Folder structure from `architecture.md`. Path aliases. Local dev `docker-compose.yml` (Postgres + Mailpit) and seed scripts (`deployment-ops.md`) on the Advanced level.
 - `src/env.ts`: validated env; build fails on missing vars. `.env.example` committed, `.env*` git-ignored.
 - Postgres connection with pooling (pooled URL for the app, direct URL for migrations). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
 - Security headers and HTTPS redirect in `next.config` (see `security.md`, Network).
@@ -79,7 +81,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Transactional emails from editable templates, using the brand layout. Favicon set, manifest icons, social share images and the invoice header, all from the brand setting. SPF, DKIM and DMARC instructions for the owner.
 - Legal pages (privacy, terms, refunds, cookies) as editable pages with a clear "have a lawyer review" note.
 - Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images.
-- Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion (`ui-patterns.md`, Reduced motion).
+- Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion and the motion "Done when" list (`motion.md`).
 - Customer site search. Localisation and number/currency formatting for the chosen locales.
 - **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
 
