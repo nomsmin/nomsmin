@@ -34,7 +34,7 @@ Maps (search by area, map pins), WhatsApp click-to-chat and official API notific
 Fake or duplicate listings (approval queue, duplicate detection by address and photos) · scraped contact numbers (reveal on click, rate-limited, bot protection) · stale listings (auto-expire, owner reminders) · price or area typos (validation ranges, preview before publish) · lead poaching between agents (assignment rules, scoped visibility).
 
 ## Demo data recipe
-"Nest Homes BD": 180 listings across 12 Dhaka areas (Gulshan, Banani, Bashundhara, Dhanmondi, Uttara…), sale and rent with ৳ prices and sq ft, 3 developer projects with unit grids, 15 agents in 3 agencies, 260 leads with pipeline statuses, 40 viewings, and demo logins for admin, agent and customer.
+"Nest Homes": 180 listings across 12 city areas, sale and rent with ৳ prices and sq ft, 3 developer projects with unit grids, 15 agents in 3 agencies, 260 leads with pipeline statuses, 40 viewings, and demo logins for admin, agent and customer.
 
 ## Blueprint starter
 Public: Home, Search, Map, Listing, Project, Area page, Agent profile. Customer: Favourites, Saved searches, My inquiries. Admin: Listings, Listing editor, Approval queue, Projects, Leads, Lead detail, Viewings, Agents, Reports. Actions: Search, Send inquiry, Book viewing, Save listing, Submit listing, Approve listing, Assign lead, Update lead status, Feature listing.

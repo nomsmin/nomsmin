@@ -33,7 +33,7 @@ SMS and WhatsApp notices and dues reminders, payment gateway, video hosting for 
 Minors' data (guardian consent, minimal data, no public student lists) · fee disputes (invoice ledger, receipts, audit) · leaked paid videos (signed, expiring playback URLs; watermark with the student ID) · grade tampering (results locked after publish, changes audit-logged) · overbooked batches (capacity in the database).
 
 ## Demo data recipe
-"Brightpath Academy", Dhaka: 3 courses (SSC Science, IELTS, Spoken English), 9 batches, 6 teachers, 320 students with guardians, 2 months of attendance, 2 exams with results, 15% with dues, and demo logins for admin, teacher, student and guardian.
+"Brightpath Academy": 3 courses (SSC Science, IELTS, Spoken English), 9 batches, 6 teachers, 320 students with guardians, 2 months of attendance, 2 exams with results, 15% with dues, and demo logins for admin, teacher, student and guardian.
 
 ## Blueprint starter
 Public: Home, Courses, Course, Admission. Student: Dashboard, Timetable, Results, Fees, Course player. Guardian: Children, Attendance, Results, Dues. Admin: Admissions, Students, Batches, Timetable, Attendance, Exams, Fees, Notices, Teachers, Reports. Actions: Submit admission, Approve, Enroll, Mark attendance, Enter results, Publish results, Generate invoices, Pay fee, Send notice.

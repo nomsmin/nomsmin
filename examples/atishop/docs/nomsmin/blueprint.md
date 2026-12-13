@@ -8,7 +8,7 @@ Example: Atishop, an online store selling everyday products and a few digital do
 
 ## Brand
 
-- Tagline: Everyday essentials and digital downloads, delivered across Bangladesh.
+- Tagline: Everyday essentials and digital downloads, delivered nationwide.
 - Fonts: display **Bricolage Grotesque**, body **Hind Siliguri**, mono **DM Mono**
 - Theme mode: auto · Admin theme: neutral-accent
 
@@ -160,7 +160,7 @@ flowchart LR
 ### Checkout (`/checkout`)
 - id `page.checkout` · area storefront · access public · phase 4 (Products and orders) · status planned
 - File: `src/app/(site)/checkout/page.tsx`
-- Delivery details, Inside or Outside Dhaka delivery, and payment choice.
+- Delivery details, inside or outside the city delivery, and payment choice.
 - Inside: Cart (`page.cart`)
 - Shows: Delivery details (`section.checkout.delivery`), Payment choice (`section.checkout.payment`), Order summary (`section.checkout.summary`)
 - Links to: Order placed (`page.order-placed`)
@@ -383,7 +383,7 @@ flowchart LR
 
 ### Delivery details
 - id `section.checkout.delivery` · area storefront · phase 4 (Products and orders) · status planned
-- Name, phone, address and Inside or Outside Dhaka.
+- Name, phone, address and inside or outside the city.
 - Shown on: Checkout (`page.checkout`)
 - Reads: shipping_rate (`table.shipping_rate`)
 
@@ -870,7 +870,7 @@ flowchart LR
 
 ### shipping_rate
 - id `table.shipping_rate` · area system · phase 4 (Products and orders) · status planned
-- Inside and Outside Dhaka delivery charges.
+- Inside and outside the city delivery charges.
 - Read by: Delivery details (`section.checkout.delivery`), Place order (`action.order.place`)
 
 ### order

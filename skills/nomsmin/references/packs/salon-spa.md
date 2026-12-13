@@ -34,7 +34,7 @@ WhatsApp and SMS reminders (official API), payment gateway for deposits, optiona
 Double-booked staff or room (exclusion constraint on staff and resource time ranges) · no-shows (deposit or card hold, clear policy) · private notes visible to other staff (scope by assignment) · treatment liability (consent forms stored and versioned) · tips and commissions disputes (ledger, not editable totals).
 
 ## Demo data recipe
-"Glow Studio", Dhaka: 2 branches, 8 staff, 25 services, 300 clients, 6 weeks of appointments at 70% utilisation, 40 retail products, 10% no-shows, demo logins for owner, receptionist and stylist.
+"Glow Studio": 2 branches, 8 staff, 25 services, 300 clients, 6 weeks of appointments at 70% utilisation, 40 retail products, 10% no-shows, demo logins for owner, receptionist and stylist.
 
 ## Blueprint starter
 Public: Home, Services, Book, Staff, Gift cards. Customer: My bookings, Packages. Admin: Calendar, Appointment, Clients, Client profile, Services, Staff, Shifts, POS, Reports. Actions: Book, Reschedule, Cancel, Check in, Checkout, Add note, Sell package, Redeem credit.

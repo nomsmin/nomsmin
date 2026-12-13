@@ -38,7 +38,7 @@
 ## Packs
 - ⚪ Payment packs with ready-made tests: SSLCommerz, bKash, Stripe, Nagad
 - ⚪ Stack packs: Laravel, SvelteKit, Remix
-- ⚪ Courier integrations for Bangladesh (Steadfast, Pathao, RedX)
+- ⚪ Local courier integrations (Steadfast, Pathao, RedX)
 
 ## Proof
 - 🟡 Demo GIF and README screenshots

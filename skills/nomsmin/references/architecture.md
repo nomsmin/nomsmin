@@ -31,7 +31,7 @@ Pick boring, well-documented tools. A vibe coder will need to search for help, a
 | Background jobs | Serverless (Vercel): DB `event_outbox` + authenticated Cron route, or Inngest / Trigger.dev. VPS / Docker: `pg-boss` | `pg-boss` needs a persistent Node worker process; pick the option that matches your host (`deployment-ops.md`) |
 | Email | Resend + React Email | Any SMTP provider works. Templates live in the DB (editable in admin) |
 | File storage | S3-compatible (Cloudflare R2, S3, Supabase Storage) with signed uploads | Never store uploads on the app server's disk |
-| Payments | Stripe. Bangladesh: SSLCommerz, bKash; cash on delivery as a manual method | Behind a single `PaymentProvider` interface |
+| Payments | Stripe. Local gateways: SSLCommerz, bKash; cash on delivery as a manual method | Behind a single `PaymentProvider` interface |
 | Errors | Sentry | Source maps uploaded, PII scrubbed |
 | Tracing | OpenTelemetry via `instrumentation.ts` | Any OTLP backend |
 | Analytics (add-on) | PostHog, loaded after consent | Heatmaps, replays, bot filtering in one tool |
