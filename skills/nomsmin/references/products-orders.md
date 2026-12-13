@@ -33,7 +33,7 @@ They charge at different times. A subscription renews monthly, a booking may tak
 ### Physical extras
 - **Inventory:** decrement in the same transaction as order placement, using `SELECT … FOR UPDATE` or an atomic `UPDATE … SET stock = stock - $1 WHERE stock >= $1`, to stop overselling. Release it on cancellation or payment failure.
 - **Low-stock alerts:** an event when stock crosses the threshold, which notifies admins with `inventory:edit`.
-- **Shipping zones:** country or region lists with rates (flat, weight-based, free-over-X). In Bangladesh it's common to split "inside Dhaka" and "outside Dhaka".
+- **Shipping zones:** country or region lists with rates (flat, weight-based, free-over-X). Many local shops split "inside the city" and "outside the city".
 - **Tax rules:** per zone, inclusive or exclusive, computed on the server. Say clearly that the owner should confirm rates with an accountant.
 
 ### Booking extras

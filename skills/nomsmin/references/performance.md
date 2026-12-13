@@ -25,7 +25,7 @@ Read the matching section in its phase: Back end in Phase 4, Front end in Phase 
 8. **Select only the columns you need:** lists select list columns, never `SELECT *` on wide tables (descriptions, JSONB).
 9. **Use connection pooling:** the pooled connection string (PgBouncer, Neon pooler, Supabase pooler) for the app, and the direct connection for migrations. Size the pool for serverless.
 10. **Cache frequently accessed data:** `unstable_cache` / `use cache` with tags, revalidated on admin edits (settings, menus, categories, product pages). Use Redis only if needed.
-11. **Place servers close to the database:** the app region matches the DB region. For a Bangladesh audience, Singapore or Mumbai regions are usually closest.
+11. **Place servers close to the database:** the app region matches the DB region. Pick the region nearest most of your customers (for South Asia, Singapore or Mumbai are usually closest).
 
 ## Delivery and infrastructure
 1. **CDN for static files:** the host's CDN for `/_next/static`, images and media (object storage behind a CDN).
@@ -37,7 +37,7 @@ Read the matching section in its phase: Back end in Phase 4, Front end in Phase 
 ## Monitoring and testing
 1. **Trace slow requests with OpenTelemetry:** `instrumentation.ts` plus spans around DB and provider calls. Alert on p95 regressions.
 2. **Real-user performance monitoring:** Core Web Vitals from real visitors (Vercel Speed Insights, PostHog web vitals, or `useReportWebVitals` to your backend).
-3. **Test on slow phones and networks:** Chrome DevTools throttling (4× CPU, Slow 4G) and at least one real mid-range Android phone. Many customers, especially in Bangladesh, browse on budget phones and mobile data.
+3. **Test on slow phones and networks:** Chrome DevTools throttling (4× CPU, Slow 4G) and at least one real mid-range Android phone. Many customers browse on budget phones and mobile data.
 
 ## Budgets (checked in Phase 8)
 

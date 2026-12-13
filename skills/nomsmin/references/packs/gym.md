@@ -16,7 +16,7 @@ Ask which variant(s) apply in Phase 0 and build only those parts.
 
 ## Core modules used
 
-- **Subscription → memberships.** Plans have a duration (monthly, quarterly, yearly), an access rule (hours, branches, class credits) and a price. Renewal is either automatic (card, or a gateway agreement where supported) or manual: a reminder plus a payment link (bKash or SSLCommerz), which is common in Bangladesh.
+- **Subscription → memberships.** Plans have a duration (monthly, quarterly, yearly), an access rule (hours, branches, class credits) and a price. Renewal is either automatic (card, or a gateway agreement where supported) or manual: a reminder plus a payment link (bKash or SSLCommerz), which is common where cards are rare.
 - **Booking → classes, PT sessions and facility slots** (court, sauna). Capacity, waitlist and cancellation window.
 - **Service → PT packages** sold as session credits (10 sessions, valid 60 days).
 - **Physical → supplements, drinks and merch**, sold online and at the front desk (POS).
@@ -109,7 +109,7 @@ Member account (or PWA): QR pass, membership status and renewal, freeze request,
 
 ## Demo data recipe
 
-Iron Temple Fitness, Dhaka, with 2 branches (Gulshan and Dhanmondi):
+Iron Temple Fitness, with 2 branches (North and South):
 - 240 members with Bangla and English names and `+8801…` phones. 70% active, 10% frozen, 20% expired; 12 expiring this week.
 - 4 plans (monthly ৳3,500, quarterly ৳9,500, yearly ৳32,000, off-peak monthly ৳2,500), plus a ৳2,000 joining fee.
 - 6 trainers. 18 classes a week (yoga, HIIT, Zumba, strength) at 60–100% fill, with waitlists on the popular ones.

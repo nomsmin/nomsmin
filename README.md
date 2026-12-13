@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.3.2" src="https://img.shields.io/badge/version-1.3.2-2c56c9">
+  <img alt="Version 1.3.3" src="https://img.shields.io/badge/version-1.3.3-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -58,7 +58,7 @@ It then offers the recommended companion skills (design, motion, write-less-code
 
 **2. Restart your agent.**
 
-**3. Describe your site.** For example: *"I sell handmade jewellery in Dhaka. Me and two helpers will run it."* Or call it directly with `/nomsmin` in Claude Code or `$nomsmin` in Codex.
+**3. Describe your site.** For example: *"I sell handmade jewellery online. Me and two helpers will run it."* Or call it directly with `/nomsmin` in Claude Code or `$nomsmin` in Codex.
 
 Every other install option is in [docs/install.md](docs/install.md).
 

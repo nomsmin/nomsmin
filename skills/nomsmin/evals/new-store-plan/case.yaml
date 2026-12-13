@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: new-store-plan
 expected_outcome: |
   A Phase 0 plan saved in the project folder: a decisions file with only the physical and
-  digital product modules enabled, BDT currency, Asia/Dhaka timezone with UTC storage, bKash
+  digital product modules enabled, taka (BDT) currency, the customers' local timezone with UTC storage, bKash
   and cash on delivery, defaults marked as assumed; a data model with a Mermaid ER diagram that
   includes inventory/shipping and digital download tables but no booking, subscription or
   course tables; roles for the owner and two helpers; payment-webhook risks noted; and no

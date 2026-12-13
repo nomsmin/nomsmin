@@ -31,7 +31,7 @@ Basic keeps Nomsmin's real architecture (`src/modules/`, Postgres + Drizzle, `sr
 
 Ask at most **5 short questions** in one message (skip anything already answered):
 1. **What are you building, and who is it for?** (`store`, `saas`, `booking`, or `content`)
-2. **Where are your customers & how will they pay?** [USD + Stripe; Bangladesh: BDT + bKash / SSLCommerz / COD]
+2. **Where are your customers & how will they pay?** [USD + Stripe; or local currency + bKash / SSLCommerz / COD]
 3. **Brand vibe & logo?** Pick a preset (`warm-craft`, `swiss-saas`, `editorial`, `clinical`, `minimal`, `bold-retail`, `dark-performance`) or paste colours/logo.
 4. **Owner email** (for the first admin login).
 5. **Where will it run?** [Vercel + Neon Postgres]

@@ -33,7 +33,7 @@ Payment gateway, SMS and WhatsApp order updates, receipt and kitchen printers (t
 Orders placed while closed or out of zone (server-side checks on hours and zone) · price changes mid-order (snapshot prices on the order) · kitchen overload (pause ordering or extend ETA automatically) · fake cash-on-delivery orders (phone verification, limits, blocklist) · rider privacy (address hidden after delivery).
 
 ## Demo data recipe
-"Spice Route Kitchen", Dhaka: 2 branches, 60 menu items in 8 categories with modifiers, 12 tables, 3 delivery zones, 1,200 orders over 4 weeks (lunch and dinner peaks), 40 reservations, 5 riders, and demo logins for owner, cashier, kitchen and rider.
+"Spice Route Kitchen": 2 branches, 60 menu items in 8 categories with modifiers, 12 tables, 3 delivery zones, 1,200 orders over 4 weeks (lunch and dinner peaks), 40 reservations, 5 riders, and demo logins for owner, cashier, kitchen and rider.
 
 ## Blueprint starter
 Public: Home, Menu, Item, Cart, Checkout, Track order, Reserve, QR table menu. Admin: Live orders, Kitchen display, Reservations, Menu, Item editor, Tables, Zones, Riders, Reports. Actions: Place order, Accept order, Update ticket, Assign rider, Mark delivered, Reserve table, Seat party, Toggle item availability.

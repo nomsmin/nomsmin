@@ -2,6 +2,9 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 1.3.3 (2026-12-14)
+- **No country-specific wording:** examples, demo data and docs no longer name a country or city. Local payment gateways (bKash, SSLCommerz), cash on delivery, local currencies and fonts for other scripts are still fully supported; they are described as options for any market. *Applies to existing sites:* no.
+
 ## 1.3.2 (2026-12-14)
 - **A plugin for every agent, not just Claude Code:** the repo now ships native plugin files for Codex (`.codex-plugin/` plus a marketplace in `.agents/plugins/`), Cursor (`.cursor-plugin/`), Kimi Code (`.kimi-plugin/`), Gemini CLI (`gemini-extension.json`) and Pi (the `pi` key in `package.json`). GitHub Copilot CLI reads the existing `.claude-plugin/` files. All of them point at the same `skills/` folder, so there is still one skill to maintain. Install commands for each agent are in `docs/install.md`; `npx nomsmin` still installs into every agent at once. *Applies to existing sites:* no.
 

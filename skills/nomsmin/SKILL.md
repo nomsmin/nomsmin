@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -69,14 +69,14 @@ Ask them all in **one message**, numbered, each with a default in brackets, so t
 3. **What does it sell or manage?** Physical goods, digital downloads, services, subscriptions, bookings, course enrolment, or content only. Pick one or more; only the chosen modules get built. (The pack usually answers this.)
 4. **One site, or one platform for many clients?** One site is the default. A platform that many businesses log into, each with its own data and branding, is multi-tenant (`multi-tenant.md`); start there only if several clients want the same product. [one site]
 5. **Where are the customers?** Sets currency, languages, timezone, and whether GDPR tools are core. [inferred from question 1]
-6. **How will you get paid?** [Stripe. In Bangladesh: SSLCommerz or bKash, plus cash on delivery]
+6. **How will you get paid?** [Stripe, or local gateways such as SSLCommerz or bKash, plus cash on delivery]
 7. **Which optional add-ons do you want now?** Show the short list from `references/addons.md`. [none now; add them in Phase 9]
 8. **Where will it run?** [Vercel plus a managed Postgres such as Neon or Supabase]
 9. **Do you have a brand, and light, dark or both?** Logo (light/dark/favicon), colours, fonts and type scale (headings, body 1, body 2, paragraph), or a design system. [no brand yet: a neutral theme editable in the Blueprint's **Brand** tab; light and dark that follow the visitor's device]
 10. **Who is the first super admin**, and roughly how many admins and moderators will there be? [the user's own email; 1 admin, 0 to 3 moderators]
 11. **How big in year one?** Products, orders per day, visitors per month. [under 1,000 products, under 100 orders a day]
 
-Add a site-specific question only when its answer changes what gets built (for example "COD for all of Bangladesh or Dhaka only?"), and keep the whole list short enough to answer in a minute.
+Add a site-specific question only when its answer changes what gets built (for example "cash on delivery everywhere, or only in your city?"), and keep the whole list short enough to answer in a minute.
 
 Basic asks its own 5 questions (`basic-build.md`) and Intermediate asks questions 1, 2, 3, 5, 6, 8, 9 and 10. Save the answers to `docs/nomsmin/decisions.md` using `assets/decisions-template.md`, including `nomsmin_version` from this file's frontmatter.
 

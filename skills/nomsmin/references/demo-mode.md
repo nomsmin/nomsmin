@@ -25,7 +25,7 @@ A demo looks and clicks like the finished system: storefront, member area and ad
 
 ## Demo build steps
 1. **Phase 0 as normal**, but short: setup questions, pack, `decisions.md` (`mode: demo`), data model, **blueprint** (`blueprint.html` is itself a strong pitch).
-2. **Seed script** (`scripts/seed-demo.ts`) from the pack's demo data recipe: realistic volumes, local names, ৳ amounts, `+8801…` phones, dates spread over recent weeks, with peaks that look like a real business. It must be deterministic (a fixed random seed) so every reset looks the same.
+2. **Seed script** (`scripts/seed-demo.ts`) from the pack's demo data recipe: realistic volumes, local names, amounts in the site's currency, local phone formats, dates spread over recent weeks, with peaks that look like a real business. It must be deterministic (a fixed random seed) so every reset looks the same.
 3. **Role switcher** in a demo-only layout, gated by `DEMO_MODE=true`. The real auth module stays in place, ready for Phase 2.
 4. **Build the screens in blueprint order:** the customer journey first (home → product or plan → checkout or booking → account), then the admin journey (dashboard → list → detail → action). Use real components from the design system, not throwaway markup.
 5. **Make the 10 most-shown actions work end to end** against seeded data (book a class, check in a member, refund an order…). Everything else can be view-only, marked "Coming in the full build".
