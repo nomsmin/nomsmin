@@ -17,8 +17,8 @@ An agent skill. The product is the folder `skills/nomsmin/`: `SKILL.md`, `refere
 ```bash
 for f in skills/nomsmin/scripts/*.mjs install.mjs; do node --check "$f"; done
 node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
-node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver
-node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver --html-file docs/demo/index.html
+node skills/nomsmin/scripts/blueprint.mjs render examples/atishop
+node skills/nomsmin/scripts/blueprint.mjs render examples/atishop --html-file docs/demo/index.html
 node skills/nomsmin/scripts/blueprint.mjs tests skills/nomsmin/assets/blueprint-example.json
 node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)
@@ -28,7 +28,7 @@ If you changed behaviour, run the test cases in `skills/nomsmin/evals/` (`claude
 ## Layout
 ```
 skills/nomsmin/          the skill (this is what gets installed)
-examples/rupa-silver/   example project: blueprint.json + rendered blueprint.html/.md
+examples/atishop/       example project: blueprint.json + rendered blueprint.html/.md
 install.mjs             cross-agent installer
 docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images); features.md, install.md, faq.md (detail linked from the README)
 .claude-plugin/         Claude Code plugin marketplace manifest
