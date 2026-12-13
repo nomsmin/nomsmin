@@ -2,6 +2,10 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 1.2.1 (2026-12-13)
+- **A nicer installer:** `npx nomsmin` now opens with a big NOMSMIN banner in a blue-to-pink gradient, a short line on what Nomsmin does, a spinner while it copies, rounded summary boxes (where it installed, for which agents, new or updated from which version), a "What's inside" box, an arrow-key picker for the optional companion skills (space to tick, enter to confirm; a typed answer still works where arrow keys don't) and a "Next steps" box. Colour and animation only appear in a real terminal; `NO_COLOR` turns colour off, and logs stay plain. *Applies to existing sites:* no.
+- **Fix:** `node install.mjs --help` printed nothing useful and went on to install. It now prints the options and stops. *Applies to existing sites:* no.
+
 ## 1.2.0 (2026-12-13)
 - **Framer-level visual standard** (`visual-design.md`): names the page shape every AI produces (dark photo hero, stat row, three icon cards, alternating text and image, three raised price cards, "Ready to start?" band) and bans it, with a ban list of AI giveaways in structure, type, colour, components, copy, imagery and motion. Gives a section pattern library (statement hero, split hero with a live element, bento grid, sticky scroll story, editorial list, horizontal gallery, pricing table and more) and rules for type, grid, spacing, colour and details. It applies with or without Impeccable. *Applies to existing sites:* yes. Offer a design pass on the public pages.
 - **Screenshot loop** (`scripts/screenshot.mjs`, zero dependencies): full-page screenshots at desktop and phone width in light and dark, taken after scrolling so content revealed on scroll shows, plus console errors and sideways overflow, using an installed Chrome, Edge or Chromium. Every phase that builds screens now ends with capturing, checking against the ban list and fixing, at most three rounds. *Applies to existing sites:* yes.
