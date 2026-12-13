@@ -10,7 +10,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const bpScript = path.join(root, "skills", "nomsmin", "scripts", "blueprint.mjs");
 const scanScript = path.join(root, "skills", "nomsmin", "scripts", "scan-project.mjs");
 const compScript = path.join(root, "skills", "nomsmin", "scripts", "check-companions.mjs");
+const tokenScript = path.join(root, "skills", "nomsmin", "scripts", "check-tokens.mjs");
 const exampleBp = path.join(root, "skills", "nomsmin", "assets", "blueprint-example.json");
+const exampleDir = path.join(root, "examples", "rupa-silver");
 const evalProject = path.join(root, "skills", "nomsmin", "evals", "existing-site-gap-report", "files", "project");
 
 const runNode = (script, args = []) =>
@@ -26,7 +28,7 @@ test("blueprint validate accepts the example blueprint with full brand schema", 
   assert.match(r.stdout, /No problems found/);
 });
 
-test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scale and reduced motion", () => {
+test("blueprint theme-css emits light/dark tokens, fluid clamp() typography, Tailwind v4 bridge and reduced motion", () => {
   const dir = tmpDir("nomsmin-css-");
   try {
     const outFile = path.join(dir, "theme.css");
@@ -36,6 +38,7 @@ test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scal
     assert.match(css, /--bg: #faf7f2;/);
     assert.match(css, /\[data-theme="dark"\]/);
     assert.match(css, /@theme inline/);
+    assert.match(css, /--type-h1-size: clamp\(/);
     for (const role of ["h1", "h2", "h3", "body1", "body2", "paragraph", "caption"]) {
       assert.match(css, new RegExp(`\\.type-${role}\\b`), `missing .type-${role}`);
       assert.match(css, new RegExp(`--type-${role}-size:`), `missing --type-${role}-size`);
@@ -46,20 +49,20 @@ test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scal
   }
 });
 
-test("blueprint render includes interactive Brand tab and markdown type scale", () => {
+test("blueprint render includes Brand Studio v2, Maintenance Console, inline node editor, and markdown type scale", () => {
   const dir = tmpDir("nomsmin-render-");
   try {
-    const r = runNode(bpScript, ["render", exampleBp, "--out", dir]);
+    const r = runNode(bpScript, ["render", exampleDir, "--out", dir]);
     assert.equal(r.status, 0, r.stderr || r.stdout);
     const html = fs.readFileSync(path.join(dir, "blueprint.html"), "utf8");
     const md = fs.readFileSync(path.join(dir, "blueprint.md"), "utf8");
     assert.match(html, /data-view="brand"/);
-    assert.match(html, /Brand &amp; Design System/);
-    assert.match(html, /Medium heading/);
-    assert.match(html, /Small heading/);
-    assert.match(html, /Body 1/);
-    assert.match(html, /Body 2/);
-    assert.match(html, /Paragraph/);
+    assert.match(html, /data-view="maintenance"/);
+    assert.match(html, /Auto-generate dark palette/);
+    assert.match(html, /Quick presets:/);
+    assert.match(html, /Maintenance Console/);
+    assert.match(html, /Edit node/);
+    assert.match(html, /INC-01/);
     assert.match(md, /### Type scale/);
     assert.match(md, /### Contrast/);
   } finally {
@@ -67,7 +70,25 @@ test("blueprint render includes interactive Brand tab and markdown type scale", 
   }
 });
 
-test("blueprint check --update preserves brand, ignores commented permissions, and flags unplanned API routes", () => {
+test("Coding Brain CLI: impact, context, and session brief work with zero dependencies", () => {
+  const imp = runNode(bpScript, ["impact", exampleDir, "action.order.refund"]);
+  assert.equal(imp.status, 0, imp.stderr || imp.stdout);
+  assert.match(imp.stdout, /payments:refund/);
+  assert.match(imp.stdout, /authz\.action\.order\.refund/);
+  assert.match(imp.stdout, /src\/modules\/payments\/actions\.ts/);
+
+  const ctx = runNode(bpScript, ["context", exampleDir, "--phase", "5"]);
+  assert.equal(ctx.status, 0, ctx.stderr || ctx.stdout);
+  assert.match(ctx.stdout, /references\/payments-events\.md/);
+  assert.match(ctx.stdout, /ponytail/);
+
+  const br = runNode(bpScript, ["brief", exampleDir]);
+  assert.equal(br.status, 0, br.stderr || br.stdout);
+  assert.match(br.stdout, /# Session Brief: Atishop/);
+  assert.ok(Buffer.byteLength(br.stdout, "utf8") < 2048, "session brief should stay under 2 KB");
+});
+
+test("blueprint check/drift catches missing symbol guard, thin-page DB imports, unplanned API routes, and preserves brand", () => {
   const dir = tmpDir("nomsmin-check-");
   try {
     const docsDir = path.join(dir, "docs", "nomsmin");
@@ -79,7 +100,7 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
     const bp = {
       nomsmin_blueprint: 1,
       site: "TestShop",
-      updated: "2026-12-12",
+      updated: "2026-12-13",
       brand: {
         name: "TestShop",
         mode: "auto",
@@ -90,7 +111,7 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
       nodes: [
         { id: "page.home", type: "page", label: "Home", area: "storefront", route: "/", file: "src/app/page.tsx", phase: 1, status: "planned", about: "Home." },
         { id: "page.admin", type: "page", label: "Admin", area: "admin", route: "/admin", file: "src/app/admin/page.tsx", phase: 2, status: "planned", about: "Admin." },
-        { id: "action.refund", type: "action", label: "Refund", area: "admin", file: "src/modules/orders/actions.ts", phase: 5, status: "planned", about: "Refund." },
+        { id: "action.refund", type: "action", label: "Refund", area: "admin", file: "src/modules/orders/actions.ts", symbol: "refundOrder", phase: 5, status: "planned", about: "Refund." },
         { id: "perm.orders", type: "permission", label: "orders:refund", area: "system", phase: 2, status: "planned", about: "Refund perm." },
       ],
       links: [
@@ -101,24 +122,93 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
     const bpPath = path.join(docsDir, "blueprint.json");
     fs.writeFileSync(bpPath, JSON.stringify(bp, null, 2));
 
-    // Create home page + admin page + an action file where permission ONLY appears in a comment + an unplanned API route
-    fs.writeFileSync(path.join(dir, "src", "app", "page.tsx"), "export default function Home() { return null; }\n");
+    // Home page violates thin-page rule by importing @/lib/db directly
+    fs.writeFileSync(path.join(dir, "src", "app", "page.tsx"), 'import { db } from "@/lib/db";\nexport default function Home() { return null; }\n');
     fs.writeFileSync(path.join(dir, "src", "app", "admin", "page.tsx"), "export default function Admin() { return null; }\n");
     fs.writeFileSync(path.join(dir, "src", "app", "api", "secret", "route.ts"), "export async function POST() { return new Response('ok'); }\n");
-    fs.writeFileSync(path.join(dir, "src", "modules", "orders", "actions.ts"), "// TODO: check orders:refund later\nexport async function refund() {}\n");
+    // Symbol refundOrder only mentions permission inside a comment, not a guard call
+    fs.writeFileSync(path.join(dir, "src", "modules", "orders", "actions.ts"), "export async function refundOrder() {\n  // TODO: orders:refund\n  return true;\n}\n");
 
     const r = runNode(bpScript, ["check", dir, "--update"]);
-    // Exits 2 because action.refund has no real permission check in code
     assert.equal(r.status, 2);
     assert.match(r.stdout, /orders:refund/);
     assert.match(r.stdout, /src\/app\/api\/secret\/route\.ts/);
+    assert.match(r.stdout, /Pages importing the database directly/);
 
-    // Verify brand survived writeBlueprint() intact AND Home/Admin were updated to built
+    const dr = runNode(bpScript, ["drift", dir]);
+    assert.equal(dr.status, 2);
+    assert.match(dr.stdout, /Thin-page rule/);
+
+    // Verify brand survived writeBlueprint() intact
     const after = JSON.parse(fs.readFileSync(bpPath, "utf8"));
     assert.equal(after.brand?.name, "TestShop");
     assert.equal(after.brand?.colors?.primary, "#1d4ed8");
-    assert.equal(after.nodes.find((n) => n.id === "page.home").status, "built");
     assert.equal(after.nodes.find((n) => n.id === "action.refund").status, "planned");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Scaffolder, Proof Engine (scaffold-tests + ingest-results), Maintenance Console, Token Linter & Release Gate", () => {
+  const dir = tmpDir("nomsmin-v1-");
+  try {
+    const docsDir = path.join(dir, "docs", "nomsmin");
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.copyFileSync(exampleBp, path.join(docsDir, "blueprint.json"));
+
+    // 1. Deterministic scaffold generates permissions.ts, theme.css, incidents.ts
+    const sc = runNode(bpScript, ["scaffold", dir]);
+    assert.equal(sc.status, 0, sc.stderr || sc.stdout);
+    assert.ok(fs.existsSync(path.join(dir, "src", "lib", "auth", "permissions.ts")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "styles", "theme.css")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "lib", "maintenance", "incidents.ts")));
+
+    // 2. Token linter passes on theme.css, fails on raw hex in UI component
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+    fs.mkdirSync(path.join(dir, "src", "components"), { recursive: true });
+    const badCard = path.join(dir, "src", "components", "BadCard.tsx");
+    fs.writeFileSync(badCard, 'export const Bad = () => <div style={{ color: "#ff0000" }}>hi</div>;\n');
+    const tokFail = runNode(tokenScript, [dir]);
+    assert.equal(tokFail.status, 2);
+    assert.match(tokFail.stdout, /#ff0000/);
+    fs.unlinkSync(badCard);
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+
+    // 3. scaffold-tests + ingest-results
+    const specFile = path.join(dir, "tests", "security", "attack.spec.ts");
+    const st = runNode(bpScript, ["scaffold-tests", dir, "--out", specFile]);
+    assert.equal(st.status, 0, st.stderr || st.stdout);
+    assert.match(fs.readFileSync(specFile, "utf8"), /\[authz\.action\.order\.refund\]/);
+
+    const vitestJson = path.join(dir, "vitest-report.json");
+    fs.writeFileSync(vitestJson, JSON.stringify({
+      testResults: [{
+        name: specFile,
+        assertionResults: [
+          { title: "[authz.action.order.refund] rejects unauthorized caller", fullName: "authorization [authz.action.order.refund]", status: "passed" },
+          { title: "[secrets.bundle] no secrets in client bundle", fullName: "secrets [secrets.bundle]", status: "passed" },
+        ],
+      }],
+    }));
+    const ing = runNode(bpScript, ["ingest-results", dir, vitestJson, "--target", "https://staging.atishop.test"]);
+    assert.equal(ing.status, 0, ing.stderr || ing.stdout);
+    const secRes = JSON.parse(fs.readFileSync(path.join(docsDir, "security-results.json"), "utf8"));
+    assert.equal(secRes.checks.length, 2);
+    assert.equal(secRes.checks[0].id, "authz.action.order.refund");
+    assert.equal(secRes.checks[0].status, "pass");
+
+    // 4. Plain-language Maintenance Console: add -> blocks gate -> resolve with lesson -> appends lessons.md
+    const incAdd = runNode(bpScript, ["incident", "add", dir, "--node", "action.order.place", "--who", "Customer Rahim", "--what", "clicked Place Order", "--cause", "bKash timeout", "--severity", "high"]);
+    assert.equal(incAdd.status, 0, incAdd.stderr || incAdd.stdout);
+    assert.match(incAdd.stdout, /Customer Rahim clicked Place Order/);
+
+    const gateFail = runNode(bpScript, ["gate", dir]);
+    assert.equal(gateFail.status, 2);
+    assert.match(gateFail.stdout, /open high\/critical maintenance incident/);
+
+    const incRes = runNode(bpScript, ["incident", "resolve", dir, "INC-01", "--fix", "Added timeout", "--commit", "abc1234", "--lesson", "Always set AbortSignal.timeout on payment calls."]);
+    assert.equal(incRes.status, 0, incRes.stderr || incRes.stdout);
+    assert.match(fs.readFileSync(path.join(docsDir, "lessons.md"), "utf8"), /Always set AbortSignal\.timeout/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

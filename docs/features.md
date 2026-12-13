@@ -42,9 +42,10 @@ Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/bluepr
 
 - **Map:** a mind map of the whole site you can drag and zoom, with progress on every branch.
 - **Flow:** click a page, button or table and its whole chain lights up: who's allowed, the data it changes and what happens next.
-- **Brand:** an interactive brand studio to upload light/dark logos and favicon, pick light, dark and status colours with live WCAG 2.2 AA contrast checks, choose fonts, tune the full type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption), preview storefront + admin UI in both themes, and export `blueprint.json` or `theme.css`.
+- **Brand:** an interactive brand studio with curated presets, uploadable light/dark logos and favicon, light/dark + status colours with auto dark-palette generation and one-click WCAG 2.2 AA contrast auto-fixing, fonts, fluid `clamp()` type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption), live preview, and export to `blueprint.json` or `theme.css`.
 - **Build plan:** every phase, what it builds and how much is done.
-- **Security:** a readiness score, every check in plain words, and the attack-test results.
+- **Security:** a readiness score, every check in plain words, and proof-backed attack-test results.
+- **Maintenance:** a plain-language console logging anything that broke (*who clicked what, when, why it failed, and how it was fixed*), linked straight to the blueprint node and `lessons.md`.
 
 Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`), which flags staff actions that never check their permission and pages missing from the map. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one graph.
 

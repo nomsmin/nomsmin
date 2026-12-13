@@ -60,7 +60,15 @@ Nomsmin's job is to build a system that holds up to real abuse, so these tests r
 
 ## Record results and certify
 
-Record every test result in `docs/nomsmin/security-results.json`, using the ids `blueprint.mjs tests` prints (`authz.<action>`, `verify.<endpoint>`, `idor.<table>`) plus your own ids for the general checks:
+Generate a runnable test skeleton pre-tagged with every required blueprint ID, run your Vitest or Playwright suite with JSON output, and ingest the real report directly into `docs/nomsmin/security-results.json` (which binds the test evidence and current Git commit SHA so the certificate reflects real execution):
+
+```bash
+node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --out tests/security/blueprint-attack.spec.ts
+# run tests with --reporter=json, then:
+node <skill-dir>/scripts/blueprint.mjs ingest-results <project-dir> <report.json> --target https://staging.example.com
+```
+
+Each entry in `docs/nomsmin/security-results.json` uses the ids `blueprint.mjs tests` prints (`authz.<action>`, `verify.<endpoint>`, `idor.<table>`) plus general checks:
 
 ```json
 { "tool": "Nomsmin attack suite", "target": "https://staging.example.com", "ran_at": "2026-12-09T10:00:00Z",
