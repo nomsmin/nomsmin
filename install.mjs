@@ -296,7 +296,11 @@ const COMPANIONS = [
 ];
 // Not offered here: EGM (installed through its own Claude Code plugin marketplace) and Taste Skill (backup only).
 
-const run = (cmd) => spawnSync(cmd[0], cmd.slice(1), { stdio: "inherit", shell: process.platform === "win32" });
+// Windows needs a shell to find npx.cmd. Newer Node warns (DEP0190) when args go to a shell as an array,
+// so there they go as one string. The commands are fixed in this file, never typed by the user.
+const run = (cmd) => (process.platform === "win32"
+  ? spawnSync(cmd.join(" "), { stdio: "inherit", shell: true })
+  : spawnSync(cmd[0], cmd.slice(1), { stdio: "inherit" }));
 const has = (bin) => spawnSync(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" }).status === 0;
 
 async function chooseCompanions() {
