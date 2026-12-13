@@ -45,7 +45,7 @@ node <skill-dir>/scripts/check-tokens.mjs             <project-dir>            #
 ```json
 {
   "nomsmin_blueprint": 1,
-  "site": "Rupa Silver",
+  "site": "Atishop",
   "updated": "2026-11-07",
   "nodes": [
     { "id": "page.product", "type": "page", "label": "Product page", "area": "storefront",

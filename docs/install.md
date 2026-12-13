@@ -64,7 +64,7 @@ EGM is installed through its own Claude Code plugin marketplace, and Taste Skill
 
 ```bash
 node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
-node skills/nomsmin/scripts/blueprint.mjs render examples/rupa-silver
+node skills/nomsmin/scripts/blueprint.mjs render examples/atishop
 node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
 node skills/nomsmin/scripts/check-companions.mjs --md
 cd skills/nomsmin && claude plugin eval . --allow-tools Write,Edit,Bash --scaffold   # test cases (billed runs)

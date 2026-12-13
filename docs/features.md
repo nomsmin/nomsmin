@@ -50,7 +50,7 @@ Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/bluepr
 
 Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`), which flags staff actions that never check their permission and pages missing from the map. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one graph.
 
-[Open the live demo](https://nomsmin.github.io/nomsmin/demo/), an example online store called Atishop. Its source is in [`examples/rupa-silver`](../examples/rupa-silver).
+[Open the live demo](https://nomsmin.github.io/nomsmin/demo/), an example online store called Atishop. Its source is in [`examples/atishop`](../examples/atishop).
 
 ## Security
 

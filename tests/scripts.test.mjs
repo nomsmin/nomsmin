@@ -12,7 +12,7 @@ const scanScript = path.join(root, "skills", "nomsmin", "scripts", "scan-project
 const compScript = path.join(root, "skills", "nomsmin", "scripts", "check-companions.mjs");
 const tokenScript = path.join(root, "skills", "nomsmin", "scripts", "check-tokens.mjs");
 const exampleBp = path.join(root, "skills", "nomsmin", "assets", "blueprint-example.json");
-const exampleDir = path.join(root, "examples", "rupa-silver");
+const exampleDir = path.join(root, "examples", "atishop");
 const evalProject = path.join(root, "skills", "nomsmin", "evals", "existing-site-gap-report", "files", "project");
 
 const runNode = (script, args = []) =>
