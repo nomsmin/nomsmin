@@ -1,0 +1,157 @@
+{
+  "status": "active",
+  "id": "style-003",
+  "name": "Ember Reel",
+  "tags": [
+    "video",
+    "editing",
+    "agency",
+    "creator",
+    "media",
+    "streaming",
+    "production",
+    "saas",
+    "dark",
+    "cinematic"
+  ],
+  "mood": "Cinematic and warm: a near-black page lit by a red-orange glow, with motion everywhere.",
+  "sources": [
+    {
+      "url": "https://vidaro.framer.website/",
+      "note": "Studied 2026-12: serif accent line in the hero, wall of clips, glow behind sections, us-versus-them table."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "primary button",
+      "one word or line in section headings",
+      "nav hover",
+      "icons"
+    ],
+    "moments": [
+      "a warm glow of the accent bleeding up from the bottom of sections",
+      "accent-bordered testimonial and CTA cards"
+    ],
+    "image_treatment": "Full colour stills with a dark fade"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "grotesk-plus-serif",
+    "case": "title",
+    "headline": "Sans first line, italic serif second line",
+    "labels": "Small muted captions",
+    "numbers": "Large stats with counters"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Centred text, media wall under it",
+      "media": "Clip grid of portrait video stills",
+      "type": "Sans plus italic serif line",
+      "motion": "Clips scale in",
+      "interaction": "Two buttons",
+      "uses": [
+        "type-only-giant",
+        "clip-grid",
+        "serif-accent-line",
+        "scale-in"
+      ]
+    },
+    "proof": {
+      "layout": "Logo row",
+      "media": "Logos",
+      "type": "Small heading",
+      "motion": "Marquee",
+      "interaction": "None",
+      "uses": [
+        "marquee-band"
+      ]
+    },
+    "offer": {
+      "layout": "Three service cards",
+      "media": "Accent line icons",
+      "type": "Two-tone heading",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "two-tone-headline",
+        "rise-blur"
+      ]
+    },
+    "process": {
+      "layout": "Sideways row of tall photo cards",
+      "media": "Photos with title over the bottom",
+      "type": "Card titles",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards",
+        "slide-in"
+      ]
+    },
+    "results": {
+      "layout": "Us-versus-them columns",
+      "media": "None",
+      "type": "Brand name as the right column heading in the accent",
+      "motion": "Fade",
+      "interaction": "None",
+      "uses": [
+        "comparison-columns"
+      ]
+    },
+    "pricing": {
+      "layout": "Three plans",
+      "media": "None",
+      "type": "Plan names",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "cta": {
+      "layout": "Accent-bordered card",
+      "media": "Glow",
+      "type": "Big question headline",
+      "motion": "Rise",
+      "interaction": "One button",
+      "uses": [
+        "inverted-cta-band",
+        "warm-glow"
+      ]
+    }
+  },
+  "signature": [
+    "A wall of moving clips under the hero",
+    "A warm glow that lights every section from below"
+  ],
+  "motion": {
+    "personality": "Energetic and cinematic",
+    "reveals": [
+      "scale-in",
+      "slide-in",
+      "rise-blur"
+    ],
+    "hovers": [
+      "nav-accent",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "Honest us-versus-them comparison",
+    "Stats that count up"
+  ],
+  "donts": [
+    "Don't light every section with the glow; alternate",
+    "Don't use more than one serif line per heading"
+  ],
+  "clashes_with": [
+    "bw-photography",
+    "visible-grid-lines"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "status": "active",
+  "id": "style-009",
+  "name": "Pulse Editorial",
+  "tags": [
+    "fitness-studio",
+    "classes",
+    "wellness",
+    "health",
+    "data",
+    "boutique",
+    "booking",
+    "light",
+    "editorial",
+    "calm"
+  ],
+  "mood": "Calm, clever and data-led: a light grey page, black-and-white photos, two-tone sentences and one warm accent.",
+  "sources": [
+    {
+      "url": "https://thresholdtemplate.framer.website/",
+      "note": "Studied 2026-12: day rail timetable as the hero, live heart-rate calculator, before-after member numbers, form inside the CTA."
+    }
+  ],
+  "color_pattern": {
+    "base": "grey",
+    "contrast": "high",
+    "accent_use": [
+      "primary button",
+      "one solid accent card",
+      "the live dot",
+      "recommended plan button"
+    ],
+    "moments": [
+      "one black section for the data story",
+      "black-and-white photos everywhere"
+    ],
+    "image_treatment": "Black and white"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Two-tone sentences: statement then muted twist",
+    "labels": "Small grey captions",
+    "numbers": "Huge light numbers with units"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Headline left, intro right, then a day rail of classes",
+      "media": "Black-and-white photos inside the rail",
+      "type": "Two-tone sentence",
+      "motion": "Rise",
+      "interaction": "Click a day to open it",
+      "uses": [
+        "schedule-rail",
+        "two-tone-headline",
+        "bw-photography"
+      ]
+    },
+    "about": {
+      "layout": "Bento: statement card, two number cards, one accent card",
+      "media": "None",
+      "type": "Two-tone sentence",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "bento-grid",
+        "big-numbers"
+      ]
+    },
+    "feature": {
+      "layout": "Black card with photo",
+      "media": "Portrait",
+      "type": "Huge range number",
+      "motion": "Count",
+      "interaction": "Slider changes the number",
+      "uses": [
+        "live-calculator",
+        "big-numbers"
+      ]
+    },
+    "offer": {
+      "layout": "Six class cards in a grid",
+      "media": "Black-and-white photos",
+      "type": "Small titles",
+      "motion": "Rise",
+      "interaction": "Zoom",
+      "uses": [
+        "bw-photography",
+        "hover-zoom"
+      ]
+    },
+    "results": {
+      "layout": "Member cards with before-to-after numbers",
+      "media": "None",
+      "type": "Numbers with arrow",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "before-after-split",
+        "big-numbers"
+      ]
+    },
+    "cta": {
+      "layout": "Dark photo card with the booking form inside",
+      "media": "Photo",
+      "type": "Two-tone heading",
+      "motion": "Rise",
+      "interaction": "Form",
+      "uses": [
+        "form-in-cta"
+      ]
+    },
+    "footer": {
+      "layout": "Light footer with a giant name",
+      "media": "None",
+      "type": "Huge sentence-case name",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "The week's classes as a day rail in the hero",
+    "A live calculator that shows each visitor their own number"
+  ],
+  "motion": {
+    "personality": "Calm and quick",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "nav-accent",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "Plain, witty copy: 'Coached by people, not playlists'",
+    "Members' real before and after numbers"
+  ],
+  "donts": [
+    "Don't use colour photos",
+    "Don't use capitals for headings",
+    "Don't add more than one accent card per section"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "warm-glow",
+    "marquee-band"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

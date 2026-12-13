@@ -1,0 +1,139 @@
+{
+  "status": "active",
+  "id": "style-005",
+  "name": "Golden Hour Club",
+  "tags": [
+    "gym",
+    "fitness",
+    "wellness",
+    "community",
+    "club",
+    "membership",
+    "lifestyle",
+    "warm",
+    "light",
+    "premium"
+  ],
+  "mood": "Warm and welcoming: a white page with sunset gradients, glassy live cards and two-tone headlines.",
+  "sources": [
+    {
+      "url": "https://thryvon.framer.website/",
+      "note": "Studied 2026-12: gradient hero card with live stat widgets, sticky photo steps, two-tone headlines."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "second half of every heading",
+      "buttons",
+      "nav hover",
+      "marquee separators"
+    ],
+    "moments": [
+      "hero and final CTA as big rounded gradient cards in the accent family",
+      "one black section for the process"
+    ],
+    "image_treatment": "Warm, sunlit photos"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "display-sans",
+    "case": "title",
+    "headline": "Two-tone: first half in text colour, second half in accent",
+    "labels": "Small pill labels",
+    "numbers": "Small stat widgets"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Big rounded card holding text left and a photo right",
+      "media": "Gradient plus photo, with floating stat cards",
+      "type": "Large light headline",
+      "motion": "Rise with blur",
+      "interaction": "Pill buttons with icon chips",
+      "uses": [
+        "split-text-media",
+        "warm-glow",
+        "live-ui-cards",
+        "arrow-chip"
+      ]
+    },
+    "proof": {
+      "layout": "Word marquee under the hero",
+      "media": "None",
+      "type": "Service names",
+      "motion": "Marquee",
+      "interaction": "None",
+      "uses": [
+        "marquee-band"
+      ]
+    },
+    "offer": {
+      "layout": "Cards of different sizes",
+      "media": "Photos and live progress rings",
+      "type": "Card titles",
+      "motion": "Tilt up",
+      "interaction": "Card links",
+      "uses": [
+        "bento-grid",
+        "live-ui-cards",
+        "tilt-up"
+      ]
+    },
+    "process": {
+      "layout": "Black section: heading left, sticky photo cards right",
+      "media": "Photos",
+      "type": "Two-tone heading",
+      "motion": "Stacking",
+      "interaction": "None",
+      "uses": [
+        "sticky-stack",
+        "sticky-heading-list"
+      ]
+    },
+    "cta": {
+      "layout": "Gradient card",
+      "media": "Photo",
+      "type": "Two-tone headline",
+      "motion": "Rise",
+      "interaction": "Two buttons",
+      "uses": [
+        "warm-glow",
+        "inverted-cta-band"
+      ]
+    }
+  },
+  "signature": [
+    "Floating glass cards with real stats over the hero photo",
+    "Every heading ends in the accent"
+  ],
+  "motion": {
+    "personality": "Smooth and warm",
+    "reveals": [
+      "rise-blur",
+      "tilt-up"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "nav-accent",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "A membership card mock-up",
+    "Short heading pairs like 'Strength is built. Not given.'"
+  ],
+  "donts": [
+    "Don't use the gradient on more than two sections",
+    "Don't use condensed capitals"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "visible-grid-lines",
+    "bw-photography"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

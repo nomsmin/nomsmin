@@ -272,13 +272,16 @@ box(uninstall ? "Removal summary" : dry ? "Would install" : "Installed", summary
 if (!uninstall) {
   const refs = fs.readdirSync(path.join(source, "references")).filter((f) => f.endsWith(".md")).length;
   const scripts = fs.readdirSync(path.join(source, "scripts")).filter((f) => f.endsWith(".mjs")).length;
+  const styleDir = path.join(source, "styles");
+  const styles = exists(styleDir) ? fs.readdirSync(styleDir).filter((f) => /^style-\d+\.json$/.test(f)).length : 0;
   const row = (n, what, why) => `${c.violet("✦")} ${c.bold(String(n).padStart(2))} ${what.padEnd(17)} ${c.dim(why)}`;
   say();
   box("What's inside", [
     row(3, "build levels", "Basic · Intermediate · Advanced"),
     row(10, "safety rules", "on at every level, never skipped"),
     row(refs, "reference guides", "loaded only in the phase that needs them"),
-    row(scripts, "scripts", "blueprint, scanner, screenshots, release gate"),
+    row(styles, "design styles", "mixed by the design dice, never the same site twice"),
+    row(scripts, "scripts", "blueprint, styles, scanner, screenshots, release gate"),
   ]);
 }
 

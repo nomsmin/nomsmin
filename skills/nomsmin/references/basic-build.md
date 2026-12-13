@@ -29,7 +29,7 @@ Basic keeps Nomsmin's real architecture (`src/modules/`, Postgres + Drizzle, `sr
 
 ## Phase 0: Quick plan & brand (5 minutes)
 
-Ask at most **5 short questions** in one message (skip anything already answered):
+Ask at most **5 short questions** (skip anything already answered). In "decide for me" ask them in one message; in "customize now" ask one at a time, adding the design questions from `SKILL.md` Step 2:
 1. **What are you building, and who is it for?** (`store`, `saas`, `booking`, or `content`)
 2. **Where are your customers & how will they pay?** [USD + Stripe; or local currency + bKash / SSLCommerz / COD]
 3. **Brand vibe & logo?** Pick a preset (`warm-craft`, `swiss-saas`, `editorial`, `clinical`, `minimal`, `bold-retail`, `dark-performance`) or paste colours/logo.
@@ -43,7 +43,7 @@ node <skill-dir>/scripts/blueprint.mjs init <project-dir> --level basic \
   --name "<Site Name>" --type store|saas|booking|content --preset swiss-saas
 ```
 
-Save the answers to `docs/nomsmin/decisions.md` (`track: basic`), open `docs/nomsmin/blueprint.html` so the user can tweak their logo/colours/fonts in the **Brand** tab, and get a quick "go".
+Give the short reality check from `SKILL.md` Step 2, then invent the design (`design-invention.md`: concept, `styles.mjs pick`, the hero plus one section, 3 directions in the Brand tab). Save the answers to `docs/nomsmin/decisions.md` (`track: basic`), open `docs/nomsmin/blueprint.html` so the user can tweak their logo/colours/fonts in the **Brand** tab, and get a quick "go".
 
 ## Phase 1: Live branded screen on `localhost:3000`
 
@@ -56,7 +56,7 @@ Goal: **the user sees their real, branded site running immediately**, not two ho
    ```
    This writes `src/styles/theme.css`, `src/styles/motion.css`, the `Reveal` component, `src/lib/auth/permissions.ts`, `src/lib/maintenance/incidents.ts`, and a token-styled starter `src/app/page.tsx` whose hero already fades in.
 3. Wire `src/styles/theme.css` and then `src/styles/motion.css` in `layout.tsx` (with `next-themes` + fonts), add `src/env.ts`, connect Drizzle + Postgres, and add `/api/health`.
-4. Design the home page to `visual-design.md`: pick its sections from the pattern library (never the AI template), use the `display` type role for the hero, and write the owner's real copy. Give it Basic motion (`motion.md`, Basic level): hero entrance, sections revealed on scroll with `<Reveal>`, press and hover on buttons and cards. Start the dev server, look at `http://localhost:3000` in light and dark mode, with reduced motion on and off, run the screenshot loop (`scripts/screenshot.mjs http://localhost:3000`, then fix what the ban list catches), run `check-tokens.mjs` and `blueprint.mjs check --update`, and commit: `nomsmin: lean phase 1 - live app`.
+4. Design the home page to `visual-design.md` and the chosen direction (`design-invention.md`): build the invented hero and signature moment, pick the other sections from the pattern library (never the AI template), use the `display` type role for the hero, and write the owner's real copy. Give it Basic motion (`motion.md`, Basic level): hero entrance, sections revealed on scroll with `<Reveal>`, press and hover on buttons and cards. Start the dev server, look at `http://localhost:3000` in light and dark mode, with reduced motion on and off, run the screenshot loop (`scripts/screenshot.mjs http://localhost:3000`, then fix what the ban list catches), run `check-tokens.mjs` and `blueprint.mjs check --update`, and commit: `nomsmin: lean phase 1 - live app`.
 
 ## Phase 2: Login, core feature & simple owner admin
 

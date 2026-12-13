@@ -3,6 +3,7 @@
 Thanks for helping. Nomsmin is an agent skill, so most contributions are writing: clearer instructions, better checklists, sharper safety rules. Scripts matter too, but they stay small.
 
 ## Good first contributions
+- **A new style for the library** (see below). It's one JSON file, and it's the easiest way to make Nomsmin's designs better for everyone.
 - A checklist item that's wrong, vague or missing in `skills/nomsmin/references/`.
 - A test case in `skills/nomsmin/evals/` that shows the skill doing the wrong thing.
 - A real-world blueprint example for a different kind of site (bookings, courses, SaaS).
@@ -20,6 +21,23 @@ Thanks for helping. Nomsmin is an agent skill, so most contributions are writing
 3. Run the checks in [AGENTS.md](AGENTS.md#checks-to-run-before-finishing).
 4. If behaviour changed, run the relevant test cases with and without your change and paste the difference in the PR.
 5. Bump the version and add a `skills/nomsmin/CHANGELOG.md` entry.
+
+## Adding a style
+
+Nomsmin's design dice pick styles from `skills/nomsmin/styles/` and invent new sections from them, so every style added makes every future site more varied. A style is a description of how a great site works, never a copy of it.
+
+1. Find 1 to 3 sites with the same feel (Framer templates are a good source). Study them on desktop and phone: `node skills/nomsmin/scripts/screenshot.mjs <url>`.
+2. Copy an existing style (for example `style-004.json`) to the next free number and fill it in:
+   - **tags:** about 10, lowercase, hyphenated: business types, audience and mood (`gym, fitness, strength, dark, bold`).
+   - **color_pattern:** the *pattern*, never colour codes: light, dark or grey base, where the accent goes, colour moments, image treatment. Sites use their own brand colours.
+   - **sections:** at least 4 (hero plus 3), each described as layout, media, type, motion and interaction, plus the ingredient ids it uses from `styles/ingredients.json`. If an idea isn't in the ingredient list yet, add it there with its build, phone, speed and reduced-motion notes.
+   - **signature, motion, human_touches, donts, clashes_with** and **sources** (the URLs you studied).
+3. Run `node skills/nomsmin/scripts/styles.mjs validate` and try it: `styles.mjs pick --tags <your tags> --no-history`.
+4. Open a PR with the label `new-style`. Don't copy text, images or code from the sites you studied.
+
+Not up for writing JSON? [Suggest sites](https://github.com/nomsmin/nomsmin/issues/new?template=new-style.md) and we'll study them.
+
+Ratings from users arrive as `style-feedback` issues. Maintainers update each style's `score`, and fix or retire (`"status": "retired"`) styles people don't like.
 
 ## Reporting a bug in the skill
 Include the agent you used, the prompt, what Nomsmin did, what you expected, and the files in `docs/nomsmin/` if you can share them. Remove keys and personal data first.

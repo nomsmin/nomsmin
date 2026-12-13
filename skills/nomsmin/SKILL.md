@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "1.3.3"
+  version: "1.4.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -47,7 +47,14 @@ node <this-skill-dir>/scripts/check-companions.mjs <project-dir>
 - **scan-project** reports the framework, auth, ORM, database, user tables, admin routes, payment libraries and red flags.
 - **check-companions** finds which companion skills are installed across every agent's skill folders (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok, Kimi, OpenClaw, Copilot), flags overlaps, and says what to install, skip or replace. Read `references/companion-skills.md` to act on the result. Missing companions are a recommendation, never a blocker.
 
-Then ask **the first question before anything else: how should we start, and at which level?**
+Then ask **the first question before anything else: how should we start?**
+
+1. **Decide for me, I'll review after** (the default): three quick questions, then Nomsmin makes every other choice, builds, and the user changes anything later.
+2. **Customize now:** Nomsmin asks about logo, colours, fonts, shape, dark mode and features one at a time, each with a default and "skip".
+3. **Rebuild or learn from a link:** a site or app they own (or have the right to rebuild) to recreate, or any link to learn from (`site-rebuild.md`, `design-reference.md`).
+4. **Add to a project I already have** (`existing-project.md`).
+
+In the same message, suggest the level:
 
 | Start | When | Read |
 | --- | --- | --- |
@@ -62,7 +69,11 @@ Suggest the level from the site: Basic for a landing page or simple site, Interm
 
 ## Step 2: Setup questions
 
-Ask them all in **one message**, numbered, each with a default in brackets, so the user can answer only what matters and say "defaults for the rest". Skip anything they already told you. If they're unavailable or say "you decide", take the defaults and mark each one `(assumed)` in `decisions.md` so it's easy to revisit.
+Skip anything they already told you. Every question has a default in brackets; anything defaulted is marked `(assumed)` in `decisions.md` so it's easy to revisit.
+
+- **Decide for me:** ask only questions 1, 3 and 6 in one short message, take the defaults for the rest, and move on.
+- **Customize now:** ask **one question at a time**, each with its default and "skip", and stop when the user says "you decide". Ask the questions below, plus the design ones: logo (or "none yet"); colours (primary and secondary); fonts (set 2 or 3 matching pairs in the Brand tab and let them pick from the live preview, never by name alone); corner shape (sharp, rounded or soft); light, dark or both; must-have sections or features (gallery, filterable gallery, booking, blog, testimonials); admin panel or a fixed site; and links to sites they like.
+- Whatever the user chooses is locked: no style or default overrides it (`design-invention.md`, section 1).
 
 1. **What is the site, and who is it for?** One sentence.
 2. **What kind of business is it?** Gym, salon or spa, clinic, coaching centre or school, restaurant, real estate, online shop, SaaS, or something else. If a `references/packs/` pack fits, load it: it adds that industry's tables, features, roles, risks and demo data. No pack? `packs.md` shows how to write one for this site in a few minutes. [inferred from question 1]
@@ -76,9 +87,13 @@ Ask them all in **one message**, numbered, each with a default in brackets, so t
 10. **Who is the first super admin**, and roughly how many admins and moderators will there be? [the user's own email; 1 admin, 0 to 3 moderators]
 11. **How big in year one?** Products, orders per day, visitors per month. [under 1,000 products, under 100 orders a day]
 
-Add a site-specific question only when its answer changes what gets built (for example "cash on delivery everywhere, or only in your city?"), and keep the whole list short enough to answer in a minute.
+Add a site-specific question only when its answer changes what gets built (for example "cash on delivery everywhere, or only in your city?").
 
-Basic asks its own 5 questions (`basic-build.md`) and Intermediate asks questions 1, 2, 3, 5, 6, 8, 9 and 10. Save the answers to `docs/nomsmin/decisions.md` using `assets/decisions-template.md`, including `nomsmin_version` from this file's frontmatter.
+Basic asks its own 5 questions (`basic-build.md`) and Intermediate asks questions 1, 2, 3, 5, 6, 8, 9 and 10 (fewer in "decide for me"). Save the answers to `docs/nomsmin/decisions.md` using `assets/decisions-template.md`, including `nomsmin_version` from this file's frontmatter.
+
+**Then a reality check, before any plan or code.** In at most six plain bullets, tell the user honestly what the idea really takes: whether it fits the level, running costs (hosting, storage, video, email, paid APIs), legal or licensing issues (content rights, health or payment data), the hardest technical part, and what to cut from version one. End with a verdict: **build as planned**, **build a smaller first version** (say which), or **don't build this yet** (say why). The user decides; record the check and their answer under `## Reality check` in `decisions.md`.
+
+**Then the design.** Follow `design-invention.md`: write the concept, roll the design dice (`scripts/styles.mjs pick`), invent the key sections, and show 3 directions in the Brand tab. The same prompt twice should never give the same site.
 
 ## Step 3: Build order
 
@@ -86,13 +101,13 @@ The table below is the **Advanced** build; Basic and Intermediate use the shorte
 
 | # | Phase | What gets built | Read |
 | --- | --- | --- | --- |
-| 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (visual map + Brand studio for logos, colours, fonts & type scale). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `brand-theme.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `design-reference.md`, `existing-project.md` or `multi-tenant.md` by start mode |
-| 1 | Foundation & first live screen | Next.js + Postgres, generated `theme.css` + **working branded home screen on `localhost:3000`**, env validation, migrations, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md` (§ 1–3), `build-phases.md`, `brand-theme.md`, `visual-design.md`, `forms-errors-media.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
+| 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (visual map + Brand studio for logos, colours, fonts & type scale). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `brand-theme.md`, `design-invention.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `design-reference.md`, `existing-project.md` or `multi-tenant.md` by start mode |
+| 1 | Foundation & first live screen | Next.js + Postgres, generated `theme.css` + **working branded home screen on `localhost:3000`**, env validation, migrations, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md` (§ 1–3), `build-phases.md`, `brand-theme.md`, `visual-design.md`, `design-invention.md`, `forms-errors-media.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
 | 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator (plus the pack's roles), permission checklist, server-side checks, audit log | `roles-permissions.md`, the pack, `security.md` (Auth) |
 | 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, plain-language Maintenance Console (`/admin/maintenance`), the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `motion.md`, `visual-design.md`, `brand-theme.md`, `forms-errors-media.md`, `maintenance-console.md`, the pack |
 | 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons, presigned uploads | `products-orders.md`, `forms-errors-media.md`, the pack, `performance.md` (Back end) |
 | 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `deployment-ops.md` (Jobs), `risk-flags.md` (2, 3) |
-| 6 | Website content | Components, page composer, menus, media library, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `motion.md`, `visual-design.md`, `brand-theme.md`, `forms-errors-media.md`; `site-rebuild.md` (rebuild) |
+| 6 | Website content | Components, page composer, menus, media library, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `motion.md`, `visual-design.md`, `design-invention.md`, `brand-theme.md`, `forms-errors-media.md`; `site-rebuild.md` (rebuild) |
 | 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end), `motion.md` (Reduced motion, Done when), `visual-design.md` |
 | 8 | Launch and attack check | Security checklist, scaffolded attack & API test suite, fixing and retesting every high and critical finding, proof-backed `ingest-results` + certificate, release `gate`, performance budgets, contrast in both themes, backups, domain cutover & rollback runbook, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md`, `deployment-ops.md`, `maintenance-console.md` |
 | 9 | Add-ons | Only the optional modules the site needs (including the pack's nice-to-haves), one at a time | `addons.md`, the pack |
@@ -125,11 +140,12 @@ These hold in every phase, and no companion skill or style preference overrides 
 ## When guidance conflicts
 
 1. **The safety rules** are the floor. Only an explicitly accepted risk moves them.
-2. **The user's decisions** in `decisions.md`.
+2. **The user's decisions** in `decisions.md`, including every design choice they made (colours, fonts, shape, logo, light or dark, sections they asked for).
 3. **Nomsmin's stack and structure defaults** in `architecture.md`.
-4. **Impeccable** for visual design direction, layout, typography, colour, critique and polish. Without it, use `visual-design.md`. Its style system (commit to one base, its exact opposite, one vivid accent and one shape before any screen), ban list and screenshot loop apply either way, because a site that looks AI-made fails the owner however secure it is.
-5. **Emil Kowalski's skills** for motion, interaction feel and library picks. Without them, use `motion.md`. The site's motion level (`motion.md`) decides how much moves, whichever skill sets the values.
-6. Anything else installed.
+4. **The design mix** (`design-invention.md`): the concept and the styles picked by the design dice fill only what the user and the brand left open.
+5. **Impeccable** for visual design direction, layout, typography, colour, critique and polish. Without it, use `visual-design.md`. Its style system (commit to one base, its exact opposite, one vivid accent and one shape before any screen), ban list and screenshot loop apply either way, because a site that looks AI-made fails the owner however secure it is.
+6. **Emil Kowalski's skills** for motion, interaction feel and library picks. Without them, use `motion.md`. The site's motion level (`motion.md`) decides how much moves, whichever skill sets the values.
+7. Anything else installed.
 
 If two installed skills fight over the same job (for example Impeccable and Taste Skill), `references/companion-skills.md` says which one wins.
 

@@ -8,6 +8,8 @@ This file is based on studying real, current Framer templates (gyms, studios, po
 
 ## 1. Commit to one style system first
 
+The style system comes from the direction the user chose (`design-invention.md`): the user's own choices and brand first, then the concept, then the picked styles. This section is how to write it down and hold every screen to it.
+
 Before any screen, write the site's style system in `docs/nomsmin/decisions.md` (and the blueprint's `brand`). Six decisions, each made on purpose:
 
 | Decision | Choose one | Notes |

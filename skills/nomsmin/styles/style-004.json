@@ -1,0 +1,167 @@
+{
+  "status": "active",
+  "id": "style-004",
+  "name": "Steel Method",
+  "tags": [
+    "coaching",
+    "gym",
+    "fitness",
+    "personal-training",
+    "performance",
+    "sports",
+    "method",
+    "light",
+    "bold",
+    "condensed"
+  ],
+  "mood": "A serious training method: cool steel greys, black bands, signal orange and huge capitals.",
+  "sources": [
+    {
+      "url": "https://vyrnex.framer.website/",
+      "note": "Studied 2026-12: two-tone capital headlines, tilted marquee bands, giant name at the bottom of the hero, mono labels."
+    }
+  ],
+  "color_pattern": {
+    "base": "grey",
+    "contrast": "high",
+    "accent_use": [
+      "primary button",
+      "numbers",
+      "the first word of key headings",
+      "label dots"
+    ],
+    "moments": [
+      "black bands for the method section",
+      "a tilted accent marquee band crossing the page",
+      "accent CTA card"
+    ],
+    "image_treatment": "Moody full-colour training photos, dark and cool"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Capitals, first line in text colour, second line muted",
+    "labels": "Mono labels with a slash or dot",
+    "numbers": "Big percentages and before-after pairs"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed photo, headline top left, giant name across the bottom",
+      "media": "Training photo",
+      "type": "Three short capital lines, the second muted",
+      "motion": "Rise with blur",
+      "interaction": "Text-roll buttons with arrow chips",
+      "uses": [
+        "full-bleed-media",
+        "condensed-caps",
+        "two-tone-headline",
+        "ghost-type",
+        "text-roll"
+      ]
+    },
+    "about": {
+      "layout": "Centred statement and three big stats",
+      "media": "None",
+      "type": "Sentence with muted half",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "two-tone-headline",
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "process": {
+      "layout": "Black band: heading left, numbered steps right",
+      "media": "None",
+      "type": "Ghost word behind",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "sticky-heading-list",
+        "numbered-steps",
+        "ghost-type"
+      ]
+    },
+    "offer": {
+      "layout": "Stacked rows: text left, photo right, numbered",
+      "media": "Photos",
+      "type": "Capital titles",
+      "motion": "Tilt up",
+      "interaction": "Arrow chip buttons",
+      "uses": [
+        "split-text-media",
+        "tilt-up",
+        "arrow-chip"
+      ]
+    },
+    "results": {
+      "layout": "Client cards with photo and before-after stats",
+      "media": "Portraits",
+      "type": "Numbers in accent",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "before-after-split",
+        "big-numbers"
+      ]
+    },
+    "cta": {
+      "layout": "Accent card with photo",
+      "media": "Photo",
+      "type": "Capitals",
+      "motion": "Scale",
+      "interaction": "One button",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    },
+    "footer": {
+      "layout": "Dark footer, giant name",
+      "media": "None",
+      "type": "Huge capitals",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "Tilted marquee bands of method words crossing the page",
+    "The brand name huge at the bottom of the hero and footer"
+  ],
+  "motion": {
+    "personality": "Precise and fast",
+    "reveals": [
+      "rise-blur",
+      "tilt-up",
+      "count-up"
+    ],
+    "hovers": [
+      "text-roll",
+      "arrow-chip",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Mono labels with tiny numbers like a training log",
+    "Real client names with their before and after numbers"
+  ],
+  "donts": [
+    "Don't round the corners",
+    "Don't use more than one accent",
+    "Don't use soft pastel tones"
+  ],
+  "clashes_with": [
+    "soft",
+    "photo-ribbon",
+    "smoke-gradient",
+    "serif-accent-line"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}
