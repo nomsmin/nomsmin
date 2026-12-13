@@ -27,7 +27,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Sentry (or chosen error monitor), `instrumentation.ts` for OpenTelemetry, `/api/health`.
 - CI pipeline: typecheck, lint, `check-tokens.mjs`, test, build.
 - Staging deploy with its own database.
-- **Done when:** the user can open a real branded screen on `localhost:3000` in light and dark mode, `check-tokens.mjs` passes, the app builds and deploys to staging, `/api/health` returns OK against the staging DB, CI is green, and a deliberately thrown error shows up in error monitoring.
+- **Done when:** the user can open a real branded screen on `localhost:3000` in light and dark mode, designed to `visual-design.md` and checked with the screenshot loop, with a real favicon, `check-tokens.mjs` passes, the app builds and deploys to staging, `/api/health` returns OK against the staging DB, CI is green, and a deliberately thrown error shows up in error monitoring.
 
 ## Phase 2: Auth and roles
 - Better Auth (or the existing auth) with email/password, email verification, password reset links that expire (one hour or less, single-use).
@@ -74,7 +74,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Revision history with restore. Menus. Redirects and 404 manager.
 - Branding editor in Settings: logo (light/dark), favicon, colours, fonts and mode, with a live preview in both themes and a server-side contrast gate that blocks unreadable colours (`brand-theme.md`).
 - Risk check: 5.
-- **Done when:** the owner can build and publish a page without code, restoring an old revision works, and a component schema change doesn't break existing pages (tested with a migration).
+- **Done when:** public pages pass the screenshot loop in `visual-design.md` (nothing from the ban list left), the owner can build and publish a page without code, restoring an old revision works, and a component schema change doesn't break existing pages (tested with a migration).
 
 ## Phase 7: Customer side
 - Account area: orders, downloads, bookings, courses, subscriptions, addresses, security (password, sessions), data export and delete if GDPR applies.
@@ -83,7 +83,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images.
 - Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion and the motion "Done when" list (`motion.md`).
 - Customer site search. Localisation and number/currency formatting for the chosen locales.
-- **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
+- **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; account pages and emails pass the screenshot loop; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
 
 ## Phase 8: Launch check
 - Work through `launch-check.md`: the full security checklist with the find, fix and retest loop (`security.md`), performance budgets, contrast in both themes, backups with a tested restore, generating the admin manual, and switching to production keys.

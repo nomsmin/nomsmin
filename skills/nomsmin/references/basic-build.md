@@ -56,7 +56,7 @@ Goal: **the user sees their real, branded site running immediately**, not two ho
    ```
    This writes `src/styles/theme.css`, `src/styles/motion.css`, the `Reveal` component, `src/lib/auth/permissions.ts`, `src/lib/maintenance/incidents.ts`, and a token-styled starter `src/app/page.tsx` whose hero already fades in.
 3. Wire `src/styles/theme.css` and then `src/styles/motion.css` in `layout.tsx` (with `next-themes` + fonts), add `src/env.ts`, connect Drizzle + Postgres, and add `/api/health`.
-4. Give the home page its Basic motion (`motion.md`, Basic level): hero entrance, sections revealed on scroll with `<Reveal>`, press and hover on buttons and cards. Start the dev server, look at `http://localhost:3000` in light and dark mode, with reduced motion on and off, run `check-tokens.mjs` and `blueprint.mjs check --update`, and commit: `nomsmin: lean phase 1 - live app`.
+4. Design the home page to `visual-design.md`: pick its sections from the pattern library (never the AI template), use the `display` type role for the hero, and write the owner's real copy. Give it Basic motion (`motion.md`, Basic level): hero entrance, sections revealed on scroll with `<Reveal>`, press and hover on buttons and cards. Start the dev server, look at `http://localhost:3000` in light and dark mode, with reduced motion on and off, run the screenshot loop (`scripts/screenshot.mjs http://localhost:3000`, then fix what the ban list catches), run `check-tokens.mjs` and `blueprint.mjs check --update`, and commit: `nomsmin: lean phase 1 - live app`.
 
 ## Phase 2: Login, core feature & simple owner admin
 

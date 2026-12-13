@@ -21,6 +21,7 @@ node skills/nomsmin/scripts/blueprint.mjs render examples/atishop
 node skills/nomsmin/scripts/blueprint.mjs render examples/atishop --html-file docs/demo/index.html
 node skills/nomsmin/scripts/blueprint.mjs tests skills/nomsmin/assets/blueprint-example.json
 node skills/nomsmin/scripts/scan-project.mjs skills/nomsmin/evals/existing-site-gap-report/files/project --md
+node skills/nomsmin/scripts/screenshot.mjs --help
 node install.mjs --dry-run   # (also run `node install.mjs --all --dry-run`)
 ```
 If you changed behaviour, run the test cases in `skills/nomsmin/evals/` (`claude plugin eval`, or by hand with and without the skill) and compare.
