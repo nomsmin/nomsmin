@@ -35,7 +35,7 @@ test("blueprint theme-css emits light/dark tokens, fluid clamp() typography, Tai
     const r = runNode(bpScript, ["theme-css", exampleBp, "--out", outFile]);
     assert.equal(r.status, 0, r.stderr || r.stdout);
     const css = fs.readFileSync(outFile, "utf8");
-    assert.match(css, /--bg: #faf7f2;/);
+    assert.match(css, /--bg: #ffffff;/);
     assert.match(css, /\[data-theme="dark"\]/);
     assert.match(css, /@theme inline/);
     assert.match(css, /--type-h1-size: clamp\(/);
@@ -474,4 +474,40 @@ test("screenshot.mjs prints usage without needing a browser", () => {
   const r = runNode(path.join(root, "skills", "nomsmin", "scripts", "screenshot.mjs"), ["--help"]);
   assert.equal(r.status, 0, r.stderr || r.stdout);
   assert.match(r.stdout, /Usage: node screenshot\.mjs <url>/);
+});
+
+test("every preset is a clean style system: white or black page, neutral greys, passes contrast; scaffold ships the hover and reveal libraries", () => {
+  const presets = ["warm-craft", "swiss-saas", "editorial", "clinical", "minimal", "bold-retail", "dark-performance"];
+  // A neutral grey has R, G and B within a few points of each other: no cream, beige or slate tint.
+  const neutral = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(r, g, b) - Math.min(r, g, b) <= 6; };
+  for (const preset of presets) {
+    const d = tmpDir(`nomsmin-preset-${preset}-`);
+    try {
+      const init = runNode(bpScript, ["init", d, "--name", "Demo", "--type", "content", "--preset", preset]);
+      assert.equal(init.status, 0, init.stderr || init.stdout);
+      const bp = JSON.parse(fs.readFileSync(path.join(d, "docs", "nomsmin", "blueprint.json"), "utf8"));
+      for (const theme of ["colors", "dark"]) {
+        const p = bp.brand[theme];
+        for (const k of ["background", "surface", "surface2", "border"]) assert.ok(neutral(p[k]), `${preset} ${theme}.${k} ${p[k]} is not a neutral grey`);
+      }
+      assert.equal(bp.brand.colors.background, "#ffffff", `${preset}: light page is white`);
+      assert.ok(parseInt(bp.brand.dark.background.slice(1, 3), 16) <= 0x0b, `${preset}: dark page is black`);
+      const v = runNode(bpScript, ["validate", d]);
+      assert.equal(v.status, 0, `${preset}: ${v.stdout}`);
+      if (preset === "dark-performance") {
+        assert.equal(bp.brand.mode, "dark");
+        assert.equal(runNode(bpScript, ["scaffold", d]).status, 0);
+        const css = fs.readFileSync(path.join(d, "src", "styles", "motion.css"), "utf8");
+        for (const cls of [".roll", ".chip-arrow", ".fill", ".link-grow", ".zoom", ".row-hover"]) assert.ok(css.includes(cls), `motion.css has ${cls}`);
+        for (const fx of ["scale", "slide", "tilt", "zoom", "colour"]) assert.ok(css.includes(`data-effect=\"${fx}\"`), `motion.css has the ${fx} reveal`);
+        const reveal = fs.readFileSync(path.join(d, "src", "components", "motion", "reveal.tsx"), "utf8");
+        assert.match(reveal, /data-effect=\{effect\}/);
+        const page = fs.readFileSync(path.join(d, "src", "app", "page.tsx"), "utf8");
+        assert.match(page, /className="roll"/);
+        assert.doesNotMatch(page, /border-b border-border/);
+      }
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
 });

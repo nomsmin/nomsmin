@@ -37,12 +37,12 @@ See `motion.md` (Reduced motion). It applies to every surface at every level.
 
 ## Cards
 
-Cards appear everywhere in a Nomsmin site: product grids, dashboard tiles, list widgets and empty states. Build them as **one `Card` component with variants**, from the theme tokens, so every card shares spacing, radius, states and accessibility.
+Cards appear in product grids, dashboard tiles, list widgets and empty states, but **not every block is a card**: marketing sections mostly sit straight on the page (`visual-design.md`). Build cards as **one `Card` component with variants**, from the theme tokens, so every card shares spacing, radius, states and accessibility.
 
 ### Anatomy
 | Part | Required | Notes |
 | --- | --- | --- |
-| **Container** | yes | `--surface` background, `--border` 1px border (shadows give way to borders in dark), `--radius-lg`, padding `--space-4` (compact) or `--space-5`. Width comes from the grid, never fixed |
+| **Container** | yes | A filled `--surface` background that stands out from the page (white on a grey page, `#141414` on black), **no grey outline by default**; a faint `--border` only where the card sits on the same colour as the page, and an accent border only on the selected or recommended card. Corners from the site's shape choice (`visual-design.md`). Padding `--space-4` (compact) or `--space-5`. Width comes from the grid, never fixed |
 | **Media** | no | Fixed aspect ratio (1:1 or 4:5 for products, 16:9 for posts) so it never jumps, `next/image` with BlurHash (pattern 8), radius matching the card's inner corners |
 | **Header** | yes | Title (`text-wrap: balance`, clamp to 2 lines), optional eyebrow or meta line, optional badge top-right |
 | **Body** | no | The content: price, value, rows or description |

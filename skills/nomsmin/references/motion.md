@@ -71,6 +71,42 @@ Springs feel more natural than fixed curves because they keep their speed when i
 | **Lists appearing** | `--duration-enter` each, `--stagger` apart | `--ease-out` | Stagger only on first load, cap the total delay at about 300ms, and never re-stagger when filtering or paging |
 | **Skeletons** | 1.5 to 2 s loop | `ease-in-out` | A soft opacity pulse or shimmer. Stops under reduced motion |
 
+## Scroll reveal library (every level)
+
+Studied Framer templates never use one reveal everywhere: each page mixes **three to five** of these, chosen per section, and never the same one three sections in a row. `<Reveal effect="...">` in the scaffold has all six (`src/styles/motion.css`).
+
+| Effect | Starts from | Duration | Use on |
+| --- | --- | --- | --- |
+| `rise` (default) | `opacity: 0`, `translateY(32px)`, `blur(8px)` | 600 to 700ms | Headings, text blocks, small groups |
+| `scale` | `opacity: 0`, `translateY(24px) scale(0.85)` | 600ms | Stats, chips, small cards, buttons in a group |
+| `slide` | `opacity: 0`, `translateX(-48px)` | 700ms | List rows, timeline steps, items in a row (stagger them) |
+| `tilt` | `opacity: 0`, `perspective(1200px) translateY(80px) rotateX(20deg)` | 700ms | Big cards and feature panels, one section per page |
+| `zoom` | image at `scale(1.08)` inside a wrapper that hides the overflow | 900ms | Photos and media (the image is already visible, it only settles) |
+| `colour` | `opacity: 0.5`, `grayscale(1)` | 800ms | Black-and-white photo sets turning to colour |
+
+Plus, used once each at most:
+- **Word-by-word headline:** each word rises with a little blur, 40 to 60ms apart (the signature moment).
+- **Number count-up:** stats and prices count from 0 when they appear, 800ms to 1.2 s, tabular figures.
+- **Scroll-linked:** an image or card scaling from 0.85 to 1 and from 40% opacity as it crosses the screen, or a section pinning while cards stack (marketing pages only, with a still version under reduced motion).
+- **Marquee:** a strip of keywords or logos moving slowly (30 to 60 s per loop), pausing off-screen and under reduced motion.
+
+## Hover library (every level)
+
+Every button, link, card and image has a hover, and **different kinds of element get different hovers**. Pick one per element type and keep it the same across the site (all primary buttons the same, all cards the same). Only on devices that really hover.
+
+| Hover | What happens | Use on | Scaffold class |
+| --- | --- | --- | --- |
+| **Text roll** | The label slides up and out while a copy slides in from below | Primary and secondary buttons, nav buttons | `.roll` |
+| **Arrow chip** | A small square or round chip with an arrow inside the button swaps colour, and the arrow leaves right and comes back from the left | Buttons with an arrow, "view all" links | `.chip-arrow` |
+| **Colour swap or fill** | The button background changes to the opposite colour or the accent, or wipes in from the left | Primary buttons, plan buttons | `.fill` (set `--fill`) |
+| **Nav colour** | Muted to full colour, or to the accent; the current page stays in the accent | Navigation links | (colour transition) |
+| **Underline grow** | A 1px line grows under the text from the left | Text links, footer links | `.link-grow` |
+| **Image zoom** | The photo scales to 1.06 inside its frame over about 700ms | Cards with photos, galleries, coaches | `.zoom` |
+| **Row slide** | A list row shifts right a little and takes the accent, sometimes with an arrow appearing | Editorial lists, schedules, FAQs | `.row-hover` |
+| **Lift or glow** | A card lifts 2 to 4px; on dark sites a soft glow in the accent grows under the button | Clickable cards, primary button on dark | `.lift` |
+
+Timing: 300 to 500ms with `--ease-out` for rolls, fills and zooms (slower than a colour change, so they feel smooth), 150 to 200ms for colour alone. Press still scales to 0.97 on top of any hover.
+
 ## Basic level
 
 The goal: a landing page that feels finished and alive, with **zero animation library** and nothing that slows the first load.
@@ -84,9 +120,9 @@ What a Basic site gets:
 | Moment | How | Values |
 | --- | --- | --- |
 | **Hero entrance** | Add `className="enter"` and `style={{ "--i": n }}` to the eyebrow, headline, text and buttons, in order | Fade, rise 8px and clear a 4px blur over 400ms, 40ms apart. Whole entrance under about 600ms |
-| **Sections on scroll** | Wrap each section's heading and grid items in `<Reveal index={n}>` | Same fade, rise and blur, once only, when about 10% is on screen. Content already on screen at load never hides |
-| **Buttons and links** | `.press` on buttons, colour transitions on links | Press scale 0.97, hover colour 150ms |
-| **Clickable cards** | `.lift .press` | Lift 2px and deepen the shadow on hover, 0.98 on press |
+| **Sections on scroll** | Wrap each section's heading and grid items in `<Reveal index={n} effect="...">`, picking different effects from the Scroll reveal library | Once only, when about 10% is on screen. Content already on screen at load never hides |
+| **Buttons and links** | `.press` on buttons plus one hover from the Hover library per element type (`.roll` or `.chip-arrow` on buttons, `.link-grow` or a colour change on links) | Press scale 0.97, hovers 300 to 500ms |
+| **Clickable cards** | `.lift .press`, plus `.zoom` on the card's photo | Lift 2px on hover, photo zooms to 1.06, 0.98 on press |
 | **Header** | Add a border and shadow once the page has scrolled (a class toggled by a small scroll listener, or a CSS scroll-driven animation where supported) | 200ms colour and shadow change, no height jump |
 | **Mobile menu** | Sheet from the side or top | `--duration-sheet` in, 300ms out, `--ease-drawer` |
 | **FAQ accordion** | `<details>` with `interpolate-size: allow-keywords` and a `::details-content` height transition, where the browser supports it | 250ms `--ease-out`; browsers without support just open instantly, which is fine |
@@ -172,7 +208,7 @@ The admin panel and app work screens follow these on top of the level:
 
 | Effect | Rule |
 | --- | --- |
-| **Blur** | Only on entering text and small groups, at 3 to 6px, and only while they enter. Never on large images, long lists or anything that updates often: blur is costly on phones |
+| **Blur** | Only on entering text and small groups, at 4 to 8px, and only while they enter. Never on large images, long lists or anything that updates often: blur is costly on phones |
 | **Text effects** (letters appearing, scrambles, word swaps) | One headline per page at most, finishing within about 1 s. Screen readers must get the full text at once (`aria-label` on the wrapper, the animated letters `aria-hidden`) |
 | **Drawn lines** (SVG `pathLength`) | Great for ticks, underlines, charts and simple icons. Keep them under 600ms |
 | **Scroll-linked effects** (parallax, scrubbed timelines, pinned sections) | Marketing pages only, at most one per page, always with a still version for reduced motion and small screens |
@@ -218,6 +254,7 @@ Some visitors turn on "reduce motion" because movement makes them dizzy or sick.
 
 Check these for the site's level before a phase that built screens is marked done:
 - Every button, link and clickable card has hover (on hover devices), press and a visible focus state.
+- Hovers come from the Hover library, one per element type (not only a colour change everywhere), and the page uses at least three different effects from the Scroll reveal library.
 - Nothing pops in or out: menus, dialogs, toasts and sheets enter and leave as in the interaction table. (Advanced: lists, records and drag too.)
 - No component hard-codes a duration, curve or spring: tokens and the presets in `src/lib/motion.ts` only.
 - Every loop pauses off-screen and when the tab is hidden.

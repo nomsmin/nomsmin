@@ -69,7 +69,7 @@ Each phase starts with a build brief cut from the map (`blueprint.mjs slice --ph
 - Every colour pair is contrast-checked, and the branding editor blocks unreadable choices.
 - Three motion levels that follow the build level. Basic: CSS-only entrances, scroll reveals, hover and press. Intermediate: springs, add-to-cart and cart drawer, swipeable galleries, shared elements. Advanced: layout animation, drag to reorder, optimistic updates and live data. All of it respects reduced motion and pauses loops off-screen.
 - A shared card component.
-- A Framer-level visual standard (`visual-design.md`): a ban list of AI giveaways, a section pattern library (bento grids, sticky scroll stories, editorial lists, statement heroes), big tight display type, and a screenshot loop (`scripts/screenshot.mjs`) that captures desktop and phone in light and dark so the agent checks and fixes its own design.
+- A Framer-level visual standard (`visual-design.md`), learned from real Framer templates: a style system to commit to (base, exact opposite, one vivid accent, one shape, display type, a signature element), accent-only borders, two-tone headlines, a hover library and six scroll reveals in the scaffold (`motion.md`), a ban list of AI giveaways, a section pattern library (bento grids, sticky scroll stories, editorial lists, statement heroes), big tight display type, and a screenshot loop (`scripts/screenshot.mjs`) that captures desktop and phone in light and dark so the agent checks and fixes its own design.
 - Impeccable and Emil Kowalski's skills own visual direction and motion when installed.
 
 ## Local by default

@@ -38,7 +38,8 @@ The setup question gives four modes: **auto** (follow the device; the default), 
 
 - Use `next-themes` (no flash of the wrong theme) to set `data-theme` and `color-scheme` on `<html>`. Match its settings to the chosen mode, because a mismatch makes the site ignore the visitor's device: **auto** and **auto plus a toggle** use `defaultTheme="system"` with `enableSystem`; **light only** or **dark only** use `forcedTheme`. Record the mode once in `decisions.md`, in one plain sentence.
 - Check images over both themes: a light-theme fade laid over a dark photo turns it grey. Text over photos sits on a dark fade in both themes, or better, beside the photo (`visual-design.md`).
-- Design both themes on purpose; don't just invert. Dark surfaces are softened (not pure black), the primary colour often needs a lighter step in dark, and shadows give way to borders.
+- Design both themes on purpose; don't just invert. Light is a white page (or a clean neutral grey with white cards); dark is black or within a hair of it (`#000000` to `#0b0b0c`), with surfaces stepping up in neutral greys (`#141414`, `#1c1c1c`), never charcoal, slate or brown-grey. The accent often needs a brighter step in dark. Neutral borders stay faint in both (see `visual-design.md`, Colour and borders).
+- **Clean, vivid colour only.** Backgrounds are white, black or neutral grey, never cream, beige or sand; the accent is saturated (lime, signal orange, red-orange, yellow, electric blue), never dusty or brownish. A warm page is an owner's explicit choice, recorded in `decisions.md`.
 - The logo needs a dark-background variant. Check transparent product photos on both backgrounds.
 - **Emails stay light** (dark-mode email clients rewrite colours unpredictably), using brand colours that pass contrast on white.
 
@@ -107,7 +108,7 @@ Record the brand in `blueprint.json` so the **Brand** tab in `blueprint.html` le
   "mode": "auto",
   "adminTheme": "neutral-accent",
   "logo": { "light": "/brand/logo-light.svg", "dark": "/brand/logo-dark.svg", "favicon": "/brand/favicon.svg", "alt": "Atishop" },
-  "fonts": { "display": "Fraunces", "body": "Hind Siliguri", "mono": "DM Mono" },
+  "fonts": { "display": "Bricolage Grotesque", "body": "Hind Siliguri", "mono": "DM Mono" },
   "typography": {
     "display":   { "label": "Display (hero)",  "font": "display", "minSize": "2.75rem", "size": "5.5rem", "weight": 600, "lineHeight": 1.0, "letterSpacing": "-0.04em" },
     "h1":        { "label": "Heading",         "font": "display", "minSize": "2rem", "size": "3.5rem",    "weight": 600, "lineHeight": 1.08, "letterSpacing": "-0.03em" },
@@ -118,10 +119,10 @@ Record the brand in `blueprint.json` so the **Brand** tab in `blueprint.html` le
     "paragraph": { "label": "Paragraph",       "font": "body",    "size": "1rem",      "weight": 400, "lineHeight": 1.65, "letterSpacing": "0em" },
     "caption":   { "label": "Caption / Label", "font": "body",    "size": "0.8125rem", "weight": 500, "lineHeight": 1.4,  "letterSpacing": "0.01em" }
   },
-  "colors": { "background": "#faf7f2", "surface": "#ffffff", "surface2": "#f2ede4", "text": "#1f1b16", "muted": "#675e55", "border": "#e4ddd2", "primary": "#2f5d50", "accent": "#99682a", "focus": "#2f5d50" },
-  "dark":   { "background": "#14110e", "surface": "#1c1814", "surface2": "#25201b", "text": "#efe9e1", "muted": "#a89d90", "border": "#312a24", "primary": "#7fb8a6", "accent": "#d9a55a", "focus": "#7fb8a6" },
+  "colors": { "background": "#ffffff", "surface": "#f5f5f5", "surface2": "#ebebeb", "text": "#0e0e0e", "muted": "#5e5e5e", "border": "#e6e6e6", "primary": "#e8460f", "accent": "#0e0e0e", "focus": "#e8460f" },
+  "dark":   { "background": "#0a0a0a", "surface": "#141414", "surface2": "#1c1c1c", "text": "#f4f4f0", "muted": "#a3a3a3", "border": "#262626", "primary": "#ff6a2b", "accent": "#f4f4f0", "focus": "#ff6a2b" },
   "status": { "success": "#1f884d", "warning": "#b7791f", "danger": "#c53030", "info": "#2563eb" },
-  "shape":  { "radiusSm": "6px", "radiusMd": "10px", "radiusLg": "16px", "borderWidth": "1px", "spaceBase": "4px" },
+  "shape":  { "radiusSm": "12px", "radiusMd": "999px", "radiusLg": "28px", "borderWidth": "1px", "spaceBase": "4px" },
   "motion": { "preset": "crisp", "level": "intermediate" }
 }
 ```

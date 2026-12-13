@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -127,7 +127,7 @@ These hold in every phase, and no companion skill or style preference overrides 
 1. **The safety rules** are the floor. Only an explicitly accepted risk moves them.
 2. **The user's decisions** in `decisions.md`.
 3. **Nomsmin's stack and structure defaults** in `architecture.md`.
-4. **Impeccable** for visual design direction, layout, typography, colour, critique and polish. Without it, use `visual-design.md`. Its ban list and screenshot loop apply either way, because a site that looks AI-made fails the owner however secure it is.
+4. **Impeccable** for visual design direction, layout, typography, colour, critique and polish. Without it, use `visual-design.md`. Its style system (commit to one base, its exact opposite, one vivid accent and one shape before any screen), ban list and screenshot loop apply either way, because a site that looks AI-made fails the owner however secure it is.
 5. **Emil Kowalski's skills** for motion, interaction feel and library picks. Without them, use `motion.md`. The site's motion level (`motion.md`) decides how much moves, whichever skill sets the values.
 6. Anything else installed.
 
