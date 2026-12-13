@@ -13,7 +13,7 @@ Read in Phase 1 (create the theme file), Phase 3 (fill it from the brand), Phase
 | Colour | `--bg` `--surface` `--surface-2` `--text` `--text-muted` `--border` `--primary` `--primary-contrast` (text on primary) `--accent` `--accent-contrast` `--focus` |
 | Status (fixed, never the brand colour) | `--success` `--warning` `--danger` `--info` |
 | Type families | `--font-display` `--font-body` `--font-mono` |
-| Type scale (with `.type-*` helpers) | `h1` (Heading), `h2` (Medium heading), `h3` (Small heading), `body1` (Body 1), `body2` (Body 2), `paragraph` (Paragraph), `caption` (Caption / Label) — each with font, size, weight, line-height and letter-spacing tokens |
+| Type scale (with `.type-*` helpers) | `display` (Display, for hero headlines), `h1` (Heading), `h2` (Medium heading), `h3` (Small heading), `body1` (Body 1), `body2` (Body 2), `paragraph` (Paragraph), `caption` (Caption / Label), each with font, size, weight, line-height and letter-spacing tokens. Sizes grow smoothly from the mobile size at a 360px screen to the desktop size at 1440px. Display and headings are set big and tight (`visual-design.md`): weight 500 to 600 with negative letter spacing, not heavy capitals |
 | Shape | `--radius-sm` `--radius-md` `--radius-lg` `--radius-full`, `--shadow-1` … `--shadow-3`, `--border-width` |
 | Space | `--space-1` … `--space-12` on a 4px base |
 | Motion | `--duration-instant` `--duration-fast` `--duration-normal` `--duration-slow` `--duration-sheet`, `--duration-enter`, `--ease-out` `--ease-in-out` `--ease-drawer`, `--enter-distance` `--enter-blur` `--stagger` `--press-scale` (Emil Kowalski's skills pick the values when installed; otherwise `motion.md`, including reduced motion). The Brand tab's **Motion level** (Basic, Intermediate, Advanced) is saved as `motion.level` and decides how much moves |
@@ -36,7 +36,8 @@ The owner's later edits in the admin (Phase 6) are stored as the `brand` setting
 
 The setup question gives four modes: **auto** (follow the device; the default), **light only**, **dark only**, or **auto plus a toggle**.
 
-- Use `next-themes` (no flash of the wrong theme) to set `data-theme` and `color-scheme` on `<html>`.
+- Use `next-themes` (no flash of the wrong theme) to set `data-theme` and `color-scheme` on `<html>`. Match its settings to the chosen mode, because a mismatch makes the site ignore the visitor's device: **auto** and **auto plus a toggle** use `defaultTheme="system"` with `enableSystem`; **light only** or **dark only** use `forcedTheme`. Record the mode once in `decisions.md`, in one plain sentence.
+- Check images over both themes: a light-theme fade laid over a dark photo turns it grey. Text over photos sits on a dark fade in both themes, or better, beside the photo (`visual-design.md`).
 - Design both themes on purpose; don't just invert. Dark surfaces are softened (not pure black), the primary colour often needs a lighter step in dark, and shadows give way to borders.
 - The logo needs a dark-background variant. Check transparent product photos on both backgrounds.
 - **Emails stay light** (dark-mode email clients rewrite colours unpredictably), using brand colours that pass contrast on white.
@@ -108,7 +109,8 @@ Record the brand in `blueprint.json` so the **Brand** tab in `blueprint.html` le
   "logo": { "light": "/brand/logo-light.svg", "dark": "/brand/logo-dark.svg", "favicon": "/brand/favicon.svg", "alt": "Atishop" },
   "fonts": { "display": "Fraunces", "body": "Hind Siliguri", "mono": "DM Mono" },
   "typography": {
-    "h1":        { "label": "Heading",         "font": "display", "size": "2.5rem",    "weight": 700, "lineHeight": 1.15, "letterSpacing": "-0.02em" },
+    "display":   { "label": "Display (hero)",  "font": "display", "minSize": "2.75rem", "size": "5.5rem", "weight": 600, "lineHeight": 1.0, "letterSpacing": "-0.04em" },
+    "h1":        { "label": "Heading",         "font": "display", "minSize": "2rem", "size": "3.5rem",    "weight": 600, "lineHeight": 1.08, "letterSpacing": "-0.03em" },
     "h2":        { "label": "Medium heading",  "font": "display", "size": "1.75rem",   "weight": 600, "lineHeight": 1.22, "letterSpacing": "-0.015em" },
     "h3":        { "label": "Small heading",   "font": "display", "size": "1.25rem",   "weight": 600, "lineHeight": 1.3,  "letterSpacing": "-0.01em" },
     "body1":     { "label": "Body 1",          "font": "body",    "size": "1.125rem",  "weight": 400, "lineHeight": 1.6,  "letterSpacing": "0em" },

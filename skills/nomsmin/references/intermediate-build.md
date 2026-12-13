@@ -36,7 +36,7 @@ Follow Advanced Phase 1 in `build-phases.md` without OpenTelemetry tracing and D
 1. Next.js App Router + TypeScript + Tailwind, Postgres + Drizzle, `src/env.ts`, the action result contract and error boundaries.
 2. `blueprint.mjs scaffold`: `theme.css`, `motion.css`, the `Reveal` component, `src/lib/motion.ts` (spring presets), `permissions.ts`, `incidents.ts` and the starter home page. Install `motion` and wrap the app in `<MotionConfig reducedMotion="user">`.
 3. Deploy to staging with its own database, add CI (typecheck, lint, tests) and error monitoring.
-- **Done when:** the branded home page runs on `localhost:3000` and on staging in light and dark mode, with its hero entrance; `check-tokens.mjs` passes; CI is green; and a deliberately thrown error shows up in error monitoring.
+- **Done when:** the branded home page runs on `localhost:3000` and on staging in light and dark mode, with its hero entrance, built from `visual-design.md` patterns and through the screenshot loop with nothing from the ban list left; there's a real favicon; `check-tokens.mjs` passes; CI is green; and a deliberately thrown error shows up in error monitoring.
 
 ## Phase 2: Auth & staff roles
 
@@ -64,6 +64,7 @@ Advanced Phase 5 (`payments-events.md`, `deployment-ops.md` Jobs, risk flags 2 a
 
 Advanced Phases 6 and 7 without the page composer: `content.md` (fixed-section pages, menus, media library, drafts, branding editor with the contrast check) and `customer-side.md` (account area, branded emails and icons, legal pages, SEO, accessibility pass).
 - Finish the site's Intermediate motion and check it against `motion.md` (Reduced motion, Loops and performance, Done when).
+- Run the screenshot loop on every public page (`visual-design.md`) and fix until nothing from the ban list is left.
 - **Done when:** the owner can edit and publish a page's sections without code, a customer can sign up, buy, find their purchase in their account and get the emails, Lighthouse accessibility is 95 or higher on key pages, the sitemap validates, and the motion "Done when" list passes, including reduced motion and a 4x slower CPU.
 
 ## Phase 6: Launch & attack check

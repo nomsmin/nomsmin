@@ -128,7 +128,8 @@ const MAX_PHASE = TRACK.maxPhase;
 
 // ---------- brand defaults, contrast & theme.css ----------
 const DEFAULT_TYPOGRAPHY = {
-  h1:        { label: "Heading",         font: "display", minSize: "1.75rem",  size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+  display:   { label: "Display (hero)",  font: "display", minSize: "2.75rem",  size: "5.5rem",    weight: 600, lineHeight: 1.0,  letterSpacing: "-0.04em" },
+  h1:        { label: "Heading",         font: "display", minSize: "2rem",     size: "3.5rem",    weight: 600, lineHeight: 1.08, letterSpacing: "-0.03em" },
   h2:        { label: "Medium heading",  font: "display", minSize: "1.375rem", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
   h3:        { label: "Small heading",   font: "display", minSize: "1.125rem", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
   body1:     { label: "Body 1",          font: "body",    minSize: "1rem",     size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
@@ -216,6 +217,14 @@ function brandChecks(brand) {
   }
   return rows;
 }
+// Fluid size: grows in a straight line from minSize at a 360px screen to size at 1440px, then stops.
+function fluidSize(min, max) {
+  const toRem = (v) => { const m = String(v || "").trim().match(/^(-?[\d.]+)(rem|px)$/); return m ? (m[2] === "px" ? Number(m[1]) / 16 : Number(m[1])) : null; };
+  const a = toRem(min), b = toRem(max);
+  if (!min || min === max) return max;
+  if (a === null || b === null || b <= a) return `clamp(${min}, calc(${min} + 0.8vw), ${max})`;
+  return `clamp(${min}, calc(${+a.toFixed(4)}rem + ${+((b - a) / 67.5).toFixed(5)} * (100vw - 22.5rem)), ${max})`;
+}
 function renderThemeCss(bp) {
   const b = normaliseBrand(bp.meta.brand, bp.meta.site);
   const c = b.colors, d = b.dark, st = b.status, sh = b.shape, f = b.fonts, ty = b.typography;
@@ -256,7 +265,7 @@ function renderThemeCss(bp) {
     "",
     "  /* Type scale: Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption */",
     ...Object.entries(ty).flatMap(([k, t]) => {
-      const sz = t.minSize && t.minSize !== t.size ? `clamp(${t.minSize}, calc(${t.minSize} + 0.8vw), ${t.size})` : t.size;
+      const sz = fluidSize(t.minSize, t.size);
       return [
         `  --type-${k}-font: ${fontVar(t.font)};`,
         `  --type-${k}-size: ${sz};`,
@@ -1081,7 +1090,9 @@ function clientApp(BP) {
       `  --font-body: "${f.body}", system-ui, sans-serif;`,
       `  --font-mono: "${f.mono}", ui-monospace, SFMono-Regular, Menlo, monospace;`, "",
       ...Object.entries(ty).flatMap(([k, t]) => {
-        const sz = t.minSize && t.minSize !== t.size ? `clamp(${t.minSize}, calc(${t.minSize} + 0.8vw), ${t.size})` : t.size;
+        const toRem = (v) => { const m = String(v || "").trim().match(/^(-?[\d.]+)(rem|px)$/); return m ? (m[2] === "px" ? Number(m[1]) / 16 : Number(m[1])) : null; };
+        const a = toRem(t.minSize), z = toRem(t.size);
+        const sz = !t.minSize || t.minSize === t.size ? t.size : (a === null || z === null || z <= a) ? `clamp(${t.minSize}, calc(${t.minSize} + 0.8vw), ${t.size})` : `clamp(${t.minSize}, calc(${+a.toFixed(4)}rem + ${+((z - a) / 67.5).toFixed(5)} * (100vw - 22.5rem)), ${t.size})`;
         return [
           `  --type-${k}-font: ${fv(t.font)};`, `  --type-${k}-size: ${sz};`, `  --type-${k}-weight: ${t.weight};`,
           `  --type-${k}-leading: ${t.lineHeight};`, `  --type-${k}-tracking: ${t.letterSpacing};`,

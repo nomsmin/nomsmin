@@ -33,31 +33,31 @@ export function trackInfo(track) {
 
 const BASIC_PHASE_REFS = {
   0: { refs: ["basic-build.md"], companions: ["impeccable (optional brand polish)"] },
-  1: { refs: ["basic-build.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)"], companions: ["ponytail (minimal setup)", "emil-kowalski (motion, if installed)"] },
-  2: { refs: ["basic-build.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)", "motion.md (§ your level, Quiet admin)"], companions: ["ponytail", "emil-kowalski (motion, if installed)"] },
+  1: { refs: ["basic-build.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction, if installed)", "emil-kowalski (motion, if installed)"] },
+  2: { refs: ["basic-build.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)", "motion.md (§ your level, Quiet admin)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["ponytail", "emil-kowalski (motion, if installed)"] },
   3: { refs: ["basic-build.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)", "motion.md (§ Reduced motion, Done when)"], companions: ["ponytail"] },
   4: { refs: ["basic-build.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
 };
 
 const INTERMEDIATE_PHASE_REFS = {
   0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)"], companions: ["ponytail (minimal setup)"] },
+  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction)"] },
   2: { refs: ["intermediate-build.md (§ Phase 2)", "roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
-  3: { refs: ["intermediate-build.md (§ Phase 3)", "admin-panel.md", "products-orders.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ Intermediate level, Quiet admin)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  3: { refs: ["intermediate-build.md (§ Phase 3)", "admin-panel.md", "products-orders.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ Intermediate level, Quiet admin)", "visual-design.md (§ Section pattern library, Screenshot loop)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["intermediate-build.md (§ Phase 4)", "payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
-  5: { refs: ["intermediate-build.md (§ Phase 5)", "content.md", "customer-side.md", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ Intermediate level, Reduced motion, Done when)", "performance.md (§ Front end)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  5: { refs: ["intermediate-build.md (§ Phase 5)", "content.md", "customer-side.md", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ Intermediate level, Reduced motion, Done when)", "visual-design.md", "performance.md (§ Front end)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
   6: { refs: ["intermediate-build.md (§ Phase 6)", "launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
 };
 
 const PHASE_REFS = {
   0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)"], companions: ["ponytail (minimal setup)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)", "visual-design.md (§ Ban list, Type, Screenshot loop)"], companions: ["ponytail (minimal setup)"] },
   2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
-  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ your level, Quiet admin; Emil's values win if installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ your level, Quiet admin; Emil's values win if installed)", "visual-design.md (§ Ban list, Screenshot loop)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
   5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
-  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
-  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "motion.md (§ Reduced motion, Loops and performance, Done when)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)", "visual-design.md"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
+  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "motion.md (§ Reduced motion, Loops and performance, Done when)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
   8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
   9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },
 };
@@ -104,13 +104,14 @@ export function initBlueprint(projectDir, { name = "My Site", type = "store", pr
   const pr = LEAN_PRESETS[preset] || LEAN_PRESETS["swiss-saas"];
   const brand = {
     name,
-    tagline: description || `Built with Nomsmin (${info.label}, ${kind}).`,
+    tagline: description || "", // never a tool credit: the owner's own one-line promise goes here
     mode: "auto",
     adminTheme: "neutral-accent",
     logo: { light: "", dark: "", favicon: "", alt: name },
     fonts: pr.fonts,
     typography: {
-      h1:        { label: "Heading",         font: "display", minSize: "1.75rem",  size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+      display:   { label: "Display (hero)",  font: "display", minSize: "2.75rem",  size: "5.5rem",    weight: 600, lineHeight: 1.0,  letterSpacing: "-0.04em" },
+      h1:        { label: "Heading",         font: "display", minSize: "2rem",     size: "3.5rem",    weight: 600, lineHeight: 1.08, letterSpacing: "-0.03em" },
       h2:        { label: "Medium heading",  font: "display", minSize: "1.375rem", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
       h3:        { label: "Small heading",   font: "display", minSize: "1.125rem", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
       body1:     { label: "Body 1",          font: "body",    minSize: "1rem",     size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
@@ -753,9 +754,9 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
         "          </nav>",
         "        </div>",
         "      </header>",
-        '      <section className="mx-auto flex max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-16">',
-        `        <h1 className="type-h1 text-balance enter" style={{ "--i": 0 } as React.CSSProperties}>${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
-        `        <p className="type-body1 text-text-muted enter" style={{ "--i": 1 } as React.CSSProperties}>${(bp.meta.brand?.tagline || bp.meta.description || "Your branded full-stack app is live locally.").replace(/</g, "&lt;")}</p>`,
+        '      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-6 py-24 md:px-10">',
+        `        <h1 className="type-display text-balance enter" style={{ "--i": 0 } as React.CSSProperties}>${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
+        `        <p className="type-body1 max-w-xl text-pretty text-text-muted enter" style={{ "--i": 1 } as React.CSSProperties}>${(bp.meta.brand?.tagline || "Replace this line with what you offer and who it is for, in one plain sentence.").replace(/</g, "&lt;")}</p>`,
         '        <div className="flex flex-wrap gap-3 enter" style={{ "--i": 2 } as React.CSSProperties}>',
         '          <Link href="/sign-in" className="press rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-contrast">Get started</Link>',
         '          <Link href="/admin" className="press rounded-md border border-border bg-surface px-5 py-2.5 font-medium text-text">Open admin</Link>',

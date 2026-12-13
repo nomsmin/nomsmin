@@ -39,7 +39,7 @@ test("blueprint theme-css emits light/dark tokens, fluid clamp() typography, Tai
     assert.match(css, /\[data-theme="dark"\]/);
     assert.match(css, /@theme inline/);
     assert.match(css, /--type-h1-size: clamp\(/);
-    for (const role of ["h1", "h2", "h3", "body1", "body2", "paragraph", "caption"]) {
+    for (const role of ["display", "h1", "h2", "h3", "body1", "body2", "paragraph", "caption"]) {
       assert.match(css, new RegExp(`\\.type-${role}\\b`), `missing .type-${role}`);
       assert.match(css, new RegExp(`--type-${role}-size:`), `missing --type-${role}-size`);
     }
@@ -450,4 +450,28 @@ test("old track names still load: lean is Basic, full or no track is Advanced", 
   } finally {
     fs.rmSync(d, { recursive: true, force: true });
   }
+});
+
+test("fluid type sizes grow evenly between a 360px and a 1440px screen", () => {
+  const d = tmpDir("nomsmin-fluid-");
+  try {
+    assert.equal(runNode(bpScript, ["init", d, "--type", "content"]).status, 0);
+    const css = runNode(bpScript, ["theme-css", d]).stdout;
+    // display: 2.75rem -> 5.5rem over 67.5rem of screen width
+    assert.match(css, /--type-display-size: clamp\(2\.75rem, calc\(2\.75rem \+ 0\.04074 \* \(100vw - 22\.5rem\)\), 5\.5rem\);/);
+    assert.doesNotMatch(css, /\+ 0\.8vw/);
+    const page = runNode(bpScript, ["scaffold", d]);
+    assert.equal(page.status, 0);
+    const home = fs.readFileSync(path.join(d, "src", "app", "page.tsx"), "utf8");
+    assert.match(home, /type-display/);
+    assert.doesNotMatch(home, /Built with Nomsmin/, "no tool credit in the starter page");
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("screenshot.mjs prints usage without needing a browser", () => {
+  const r = runNode(path.join(root, "skills", "nomsmin", "scripts", "screenshot.mjs"), ["--help"]);
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  assert.match(r.stdout, /Usage: node screenshot\.mjs <url>/);
 });

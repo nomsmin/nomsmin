@@ -95,6 +95,8 @@ What a Basic site gets:
 | **Logo strip or marquee** (optional) | A CSS loop that pauses on hover, off-screen and under reduced motion | 30 to 60 s per loop: slow enough to read |
 
 Basic rules:
+- **Only one entrance on first load.** Don't wrap the whole page in a fade or slide (a "page transition" component) on top of the hero's `.enter`: the hero then fades twice and travels double the distance. Page transitions run only when moving between pages, never on the first load.
+- **Vary how sections appear.** Don't give every section the same `<Reveal>`. Mix: images settling from `scale(1.04)` to 1, list rows staggering in, numbers counting up, a headline revealing word by word. The same effect three sections in a row reads as a template (`visual-design.md`).
 - **Don't fade the main hero image.** It should be visible from the first paint, so the page's load-speed score (LCP) isn't held back. Animate the text and buttons around it.
 - **Content must never depend on JavaScript to appear.** The `Reveal` component only hides content after it has loaded and checked the content is below the fold, so search engines, slow phones and failed scripts still see everything.
 - One "wow" moment per page at most (a hero entrance, a number counting up, a drawn line). Everything else stays quiet.

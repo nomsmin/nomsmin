@@ -16,6 +16,7 @@ Example: Atishop, an online store selling everyday products and a few digital do
 
 | Role | Font | Size | Weight | Line height | Tracking |
 | --- | --- | --- | --- | --- | --- |
+| Display (hero) (`display`) | display | `5.5rem` | 600 | 1 | `-0.04em` |
 | Heading (`h1`) | display | `2.5rem` | 700 | 1.15 | `-0.02em` |
 | Medium heading (`h2`) | display | `1.75rem` | 600 | 1.22 | `-0.015em` |
 | Small heading (`h3`) | display | `1.25rem` | 600 | 1.3 | `-0.01em` |
