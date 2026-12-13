@@ -7,7 +7,10 @@ Read in Phase 0 (to draw it), then again at the start and end of every build pha
 | File | What it is | Who writes it |
 | --- | --- | --- |
 | `docs/nomsmin/blueprint.json` | The source of truth: nodes and links | You (the agent) |
-| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, an interactive **Brand** studio (logos, light/dark colours, fonts, full type scale and live preview), the build plan and a Security tab, with a collapsible outline (left) and details panel (right). Opens by double-click | `blueprint.mjs render` |
+| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, an interactive **Brand** studio (presets, logos, auto dark palette, WCAG contrast auto-fixer, fonts, fluid type scale and live preview), inline node editing, the build plan, a Security tab and a plain-language **Maintenance** console. Opens by double-click | `blueprint.mjs render` |
+| `docs/nomsmin/session-brief.md` | Instant `<2 KB` handoff capsule: progress %, active phase, open incidents, recent lessons and next command | `blueprint.mjs brief` |
+| `docs/nomsmin/incidents.json` | Plain-language maintenance log of anything broken (who clicked what, when, why it failed, fix commit and lesson) | `blueprint.mjs incident` |
+| `docs/nomsmin/lessons.md` | Anti-regression memory written when incidents are resolved, read at the start of future phases | `blueprint.mjs incident resolve` |
 | `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
 
 Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
@@ -15,13 +18,24 @@ Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
 ## Commands
 
 ```bash
-node <skill-dir>/scripts/blueprint.mjs validate  <project-dir>          # errors + warnings
-node <skill-dir>/scripts/blueprint.mjs render    <project-dir>          # writes blueprint.html + blueprint.md
-node <skill-dir>/scripts/blueprint.mjs slice     <project-dir> --phase 4  # the build brief for one phase
-node <skill-dir>/scripts/blueprint.mjs check     <project-dir> [--update] # compare with the real code (pages, API routes, permissions)
-node <skill-dir>/scripts/blueprint.mjs theme-css <project-dir> --out src/styles/theme.css # generate theme.css from brand
-node <skill-dir>/scripts/blueprint.mjs tests     <project-dir>            # the attack-test checklist, with ids
-node <skill-dir>/scripts/blueprint.mjs certify   <project-dir> [--verify] # security certificate from the test results
+node <skill-dir>/scripts/blueprint.mjs init-lean      <project-dir> --name "My Shop" --type store --preset warm-craft # 50ms Lean starter
+node <skill-dir>/scripts/blueprint.mjs validate       <project-dir>          # errors + warnings
+node <skill-dir>/scripts/blueprint.mjs render         <project-dir>          # writes blueprint.html + blueprint.md
+node <skill-dir>/scripts/blueprint.mjs slice          <project-dir> --phase 4  # build brief for one phase
+node <skill-dir>/scripts/blueprint.mjs context        <project-dir> --phase 4  # minimal token-budget file list to load
+node <skill-dir>/scripts/blueprint.mjs impact         <project-dir> <node-id>  # blast-radius analysis before editing
+node <skill-dir>/scripts/blueprint.mjs brief          <project-dir> --out docs/nomsmin/session-brief.md
+node <skill-dir>/scripts/blueprint.mjs check          <project-dir> [--update] # AST-aware permission, page, API & thin-page check
+node <skill-dir>/scripts/blueprint.mjs drift          <project-dir>            # full map-vs-code, schema & incident drift audit
+node <skill-dir>/scripts/blueprint.mjs theme-css      <project-dir> --out src/styles/theme.css
+node <skill-dir>/scripts/blueprint.mjs scaffold       <project-dir> [--dry-run] # generate permissions.ts, theme.css, incidents.ts
+node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --out tests/security/blueprint-attack.spec.ts
+node <skill-dir>/scripts/blueprint.mjs ingest-results <project-dir> <report.json> # build security-results.json from Vitest/Playwright JSON
+node <skill-dir>/scripts/blueprint.mjs incident       <add|resolve|list> <project-dir> [flags]
+node <skill-dir>/scripts/blueprint.mjs gate           <project-dir> [--certified] # single release gate (blueprint + drift + tokens + incidents + cert)
+node <skill-dir>/scripts/blueprint.mjs tests          <project-dir>            # the attack-test checklist, with ids
+node <skill-dir>/scripts/blueprint.mjs certify        <project-dir> [--verify] # security certificate from the test results
+node <skill-dir>/scripts/check-tokens.mjs             <project-dir>            # fail on raw hex/rgb/hsl outside theme.css
 ```
 
 `assets/blueprint-example.json` is a complete example (Atishop, an online store selling everyday goods and digital downloads). Copy its shape.

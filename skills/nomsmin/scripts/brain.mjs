@@ -1,0 +1,864 @@
+// Nomsmin Coding Brain, Scaffolder, Proof Engine & Plain-Language Maintenance Console.
+// Imported by blueprint.mjs. Node 18+, zero dependencies.
+
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { scanRawColors } from "./check-tokens.mjs";
+
+const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
+const readText = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return null; } };
+const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
+
+export const LEAN_PHASES = ["Plan", "Live App & Foundation", "Auth, Core & Owner Admin", "Payments & Deploy", "Launch Security Check"];
+
+const LEAN_PHASE_REFS = {
+  0: { refs: ["lean-launch.md"], companions: ["impeccable (optional brand polish)"] },
+  1: { refs: ["lean-launch.md (§ Phase 1)", "brand-theme.md (§ One theme file)"], companions: ["ponytail (minimal setup)"] },
+  2: { refs: ["lean-launch.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)"], companions: ["ponytail"] },
+  3: { refs: ["lean-launch.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)"], companions: ["ponytail"] },
+  4: { refs: ["lean-launch.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
+};
+
+const PHASE_REFS = {
+  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)"], companions: ["ponytail (minimal setup)"] },
+  2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
+  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults — skip Motion defaults if Emil is installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
+  5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
+  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
+  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "ui-patterns.md (§ Reduced motion)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
+  9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },
+};
+
+const LEAN_PRESETS = {
+  "warm-craft": { fonts: { display: "Fraunces", body: "Hind Siliguri", mono: "DM Mono" }, colors: { background: "#faf7f2", surface: "#ffffff", surface2: "#f2ede4", text: "#1f1b16", muted: "#675e55", border: "#e4ddd2", primary: "#2f5d50", accent: "#99682a", focus: "#2f5d50" }, dark: { background: "#14110e", surface: "#1c1814", surface2: "#25201b", text: "#efe9e1", muted: "#a89d90", border: "#312a24", primary: "#7fb8a6", accent: "#d9a55a", focus: "#7fb8a6" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "16px", borderWidth: "1px", spaceBase: "4px" } },
+  "swiss-saas": { fonts: { display: "Plus Jakarta Sans", body: "Inter", mono: "JetBrains Mono" }, colors: { background: "#ffffff", surface: "#f8fafc", surface2: "#f1f5f9", text: "#0f172a", muted: "#475569", border: "#e2e8f0", primary: "#1d4ed8", accent: "#0f766e", focus: "#1d4ed8" }, dark: { background: "#0b0f19", surface: "#111827", surface2: "#1e293b", text: "#f8fafc", muted: "#94a3b8", border: "#1f2937", primary: "#60a5fa", accent: "#2dd4bf", focus: "#60a5fa" }, shape: { radiusSm: "6px", radiusMd: "8px", radiusLg: "12px", borderWidth: "1px", spaceBase: "4px" } },
+  "editorial":  { fonts: { display: "Playfair Display", body: "DM Sans", mono: "DM Mono" }, colors: { background: "#f9f8f6", surface: "#ffffff", surface2: "#f0eee9", text: "#18181b", muted: "#52525b", border: "#e4e4e7", primary: "#18181b", accent: "#92400e", focus: "#18181b" }, dark: { background: "#0f0f10", surface: "#18181b", surface2: "#222226", text: "#f4f4f5", muted: "#a1a1aa", border: "#27272a", primary: "#e4e4e7", accent: "#f59e0b", focus: "#e4e4e7" }, shape: { radiusSm: "2px", radiusMd: "4px", radiusLg: "8px", borderWidth: "1px", spaceBase: "4px" } },
+  "clinical":   { fonts: { display: "Outfit", body: "Inter", mono: "DM Mono" }, colors: { background: "#f8fbfb", surface: "#ffffff", surface2: "#edf5f5", text: "#0f292e", muted: "#47666b", border: "#d6e5e7", primary: "#0e7490", accent: "#15803d", focus: "#0e7490" }, dark: { background: "#0b1517", surface: "#122124", surface2: "#192d31", text: "#ecfeff", muted: "#94b4b8", border: "#20393e", primary: "#22d3ee", accent: "#4ade80", focus: "#22d3ee" }, shape: { radiusSm: "8px", radiusMd: "12px", radiusLg: "18px", borderWidth: "1px", spaceBase: "4px" } },
+  "minimal":    { fonts: { display: "Space Grotesk", body: "Inter", mono: "Fira Code" }, colors: { background: "#ffffff", surface: "#fafafa", surface2: "#f4f4f5", text: "#111111", muted: "#525252", border: "#e5e5e5", primary: "#111111", accent: "#2563eb", focus: "#2563eb" }, dark: { background: "#0a0a0a", surface: "#141414", surface2: "#1f1f1f", text: "#fafafa", muted: "#a3a3a3", border: "#262626", primary: "#fafafa", accent: "#60a5fa", focus: "#60a5fa" }, shape: { radiusSm: "4px", radiusMd: "6px", radiusLg: "10px", borderWidth: "1px", spaceBase: "4px" } },
+  "bold-retail":{ fonts: { display: "Sora", body: "Manrope", mono: "DM Mono" }, colors: { background: "#ffffff", surface: "#fbfbfc", surface2: "#f3f4f6", text: "#111827", muted: "#4b5563", border: "#e5e7eb", primary: "#b91c1c", accent: "#047857", focus: "#b91c1c" }, dark: { background: "#111317", surface: "#191c22", surface2: "#22262e", text: "#f9fafb", muted: "#9ca3af", border: "#2d323c", primary: "#f87171", accent: "#34d399", focus: "#f87171" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "14px", borderWidth: "1px", spaceBase: "4px" } },
+};
+
+export function initLeanBlueprint(projectDir, { name = "My Site", type = "store", preset = "swiss-saas", description = "" } = {}) {
+  const kind = ["store", "saas", "booking", "content"].includes(type) ? type : "store";
+  const pr = LEAN_PRESETS[preset] || LEAN_PRESETS["swiss-saas"];
+  const brand = {
+    name,
+    tagline: description || `Built with Nomsmin Lean Launch (${kind}).`,
+    mode: "auto",
+    adminTheme: "neutral-accent",
+    logo: { light: "", dark: "", favicon: "", alt: name },
+    fonts: pr.fonts,
+    typography: {
+      h1:        { label: "Heading",         font: "display", minSize: "1.75rem",  size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+      h2:        { label: "Medium heading",  font: "display", minSize: "1.375rem", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
+      h3:        { label: "Small heading",   font: "display", minSize: "1.125rem", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
+      body1:     { label: "Body 1",          font: "body",    minSize: "1rem",     size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
+      body2:     { label: "Body 2",          font: "body",    minSize: "0.875rem", size: "0.9375rem", weight: 400, lineHeight: 1.55, letterSpacing: "0em" },
+      paragraph: { label: "Paragraph",       font: "body",    minSize: "0.9375rem",size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
+      caption:   { label: "Caption / Label", font: "body",    minSize: "0.75rem",  size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
+    },
+    colors: pr.colors,
+    dark: pr.dark,
+    status: { success: "#1f884d", warning: "#b7791f", danger: "#c53030", info: "#2563eb" },
+    shape: pr.shape,
+    motion: { preset: "crisp" },
+  };
+
+  const nodes = [
+    { id: "page.home", type: "page", label: "Home", area: "storefront", route: "/", file: "src/app/page.tsx", phase: 1, status: "planned", about: "Live branded landing screen built in Phase 1." },
+    { id: "page.sign-in", type: "page", label: "Sign in", area: "account", access: "public", route: "/sign-in", parent: "page.home", file: "src/app/(account)/sign-in/page.tsx", phase: 2, status: "planned", about: "Email and password login for customers and owner." },
+    { id: "page.admin", type: "page", label: "Owner dashboard", area: "admin", route: "/admin", file: "src/app/admin/page.tsx", phase: 2, status: "planned", about: "Simple owner back office with today's summary and maintenance health." },
+    { id: "perm.admin:access", type: "permission", label: "admin:access", area: "system", phase: 2, status: "planned", about: "Owner access to the admin panel." },
+    { id: "table.user", type: "table", label: "user", area: "system", phase: 2, status: "planned", about: "Single people table for owner and customers." },
+    { id: "table.audit_log", type: "table", label: "audit_log", area: "system", phase: 2, status: "planned", about: "Append-only log of owner actions." },
+  ];
+  const links = [
+    ["page.home", "links", "page.sign-in"],
+    ["page.sign-in", "links", "page.admin"],
+    ["page.admin", "requires", "perm.admin:access"],
+    ["page.admin", "reads", "table.user"],
+  ];
+
+  if (kind === "store") {
+    nodes.push(
+      { id: "page.item", type: "page", label: "Product page", area: "storefront", route: "/p/[slug]", parent: "page.home", file: "src/app/(site)/p/[slug]/page.tsx", phase: 2, status: "planned", about: "Product details, price and buy button." },
+      { id: "page.checkout", type: "page", label: "Checkout", area: "storefront", route: "/checkout", parent: "page.item", file: "src/app/(site)/checkout/page.tsx", phase: 3, status: "planned", about: "Server-priced checkout and payment redirect." },
+      { id: "page.account", type: "page", label: "My orders", area: "account", route: "/account", parent: "page.sign-in", file: "src/app/(account)/account/page.tsx", phase: 3, status: "planned", about: "Customer's own orders and downloads." },
+      { id: "action.product.save", type: "action", label: "Save product", area: "admin", file: "src/modules/products/actions.ts", symbol: "saveProduct", phase: 2, status: "planned", about: "Create or edit a product." },
+      { id: "action.order.checkout", type: "action", label: "Start checkout", area: "storefront", file: "src/modules/orders/actions.ts", symbol: "startCheckout", phase: 3, status: "planned", about: "Computes total on server from DB and creates payment session." },
+      { id: "action.payment.webhook", type: "action", label: "Confirm payment webhook", area: "system", access: "system", verify: "Verify provider webhook signature and deduplicate via webhook_event(provider, event_id).", file: "src/app/api/webhooks/payments/route.ts", phase: 3, status: "planned", about: "Idempotently marks order paid and grants access." },
+      { id: "perm.products:edit", type: "permission", label: "products:edit", area: "system", phase: 2, status: "planned", about: "Create and edit products." },
+      { id: "table.product", type: "table", label: "product", area: "system", phase: 2, status: "planned", about: "Products with integer minor-unit prices." },
+      { id: "table.order", type: "table", label: "order", area: "system", phase: 3, status: "planned", about: "Orders and payment status." },
+      { id: "event.order.paid", type: "event", label: "order.paid", area: "system", phase: 3, status: "planned", about: "Emitted once when payment confirms." },
+      { id: "email.order.confirmed", type: "email", label: "Order confirmation email", area: "system", phase: 3, status: "planned", about: "Receipt sent to customer." },
+      { id: "service.payments", type: "service", label: "Payment provider", area: "system", phase: 3, status: "planned", about: "Stripe, bKash or SSLCommerz." },
+    );
+    links.push(
+      ["page.home", "reads", "table.product"], ["page.item", "reads", "table.product"],
+      ["page.item", "calls", "action.order.checkout"], ["page.checkout", "calls", "action.order.checkout"],
+      ["page.account", "reads", "table.order"], ["page.admin", "calls", "action.product.save"],
+      ["action.product.save", "requires", "perm.products:edit"], ["action.product.save", "writes", "table.product"], ["action.product.save", "writes", "table.audit_log"],
+      ["action.order.checkout", "reads", "table.product"], ["action.order.checkout", "writes", "table.order"], ["action.order.checkout", "uses", "service.payments"],
+      ["action.payment.webhook", "writes", "table.order"], ["action.payment.webhook", "emits", "event.order.paid"],
+      ["event.order.paid", "triggers", "email.order.confirmed"],
+    );
+  } else if (kind === "saas") {
+    nodes.push(
+      { id: "page.app", type: "page", label: "App workspace", area: "account", route: "/app", parent: "page.sign-in", file: "src/app/(account)/app/page.tsx", phase: 2, status: "planned", about: "Authenticated product screen scoped to the signed-in customer." },
+      { id: "page.billing", type: "page", label: "Billing & plan", area: "account", route: "/app/billing", parent: "page.app", file: "src/app/(account)/app/billing/page.tsx", phase: 3, status: "planned", about: "Upgrade, manage subscription and view invoices." },
+      { id: "action.plan.subscribe", type: "action", label: "Subscribe to plan", area: "account", file: "src/modules/billing/actions.ts", symbol: "subscribeToPlan", phase: 3, status: "planned", about: "Creates a server-verified checkout session for the chosen plan." },
+      { id: "action.billing.webhook", type: "action", label: "Sync subscription webhook", area: "system", access: "system", verify: "Verify Stripe webhook signature and deduplicate event_id.", file: "src/app/api/webhooks/billing/route.ts", phase: 3, status: "planned", about: "Updates subscription status and entitlements idempotently." },
+      { id: "action.plan.manage", type: "action", label: "Manage plans", area: "admin", file: "src/modules/billing/admin-actions.ts", symbol: "savePlan", phase: 2, status: "planned", about: "Edit plans and server-enforced limits." },
+      { id: "perm.billing:manage", type: "permission", label: "billing:manage", area: "system", phase: 2, status: "planned", about: "Manage plans and subscriptions." },
+      { id: "table.subscription", type: "table", label: "subscription", area: "system", phase: 2, status: "planned", about: "Active plan, trial and renewal dates." },
+      { id: "event.sub.active", type: "event", label: "subscription.activated", area: "system", phase: 3, status: "planned", about: "Fired when a subscription starts or renews." },
+      { id: "email.welcome", type: "email", label: "Welcome & receipt email", area: "system", phase: 3, status: "planned", about: "Confirms active subscription." },
+      { id: "service.payments", type: "service", label: "Stripe Billing", area: "system", phase: 3, status: "planned", about: "Handles recurring charges and billing portal." },
+    );
+    links.push(
+      ["page.app", "reads", "table.subscription"], ["page.billing", "reads", "table.subscription"], ["page.billing", "calls", "action.plan.subscribe"],
+      ["page.admin", "calls", "action.plan.manage"], ["action.plan.manage", "requires", "perm.billing:manage"], ["action.plan.manage", "writes", "table.audit_log"],
+      ["action.plan.subscribe", "writes", "table.subscription"], ["action.plan.subscribe", "uses", "service.payments"],
+      ["action.billing.webhook", "writes", "table.subscription"], ["action.billing.webhook", "emits", "event.sub.active"],
+      ["event.sub.active", "triggers", "email.welcome"],
+    );
+  } else if (kind === "booking") {
+    nodes.push(
+      { id: "page.book", type: "page", label: "Book a slot", area: "storefront", route: "/book", parent: "page.home", file: "src/app/(site)/book/page.tsx", phase: 2, status: "planned", about: "Pick service, date and available UTC time slot." },
+      { id: "page.account", type: "page", label: "My bookings", area: "account", route: "/account", parent: "page.sign-in", file: "src/app/(account)/account/page.tsx", phase: 2, status: "planned", about: "Upcoming bookings, reschedule and cancel." },
+      { id: "action.booking.create", type: "action", label: "Create booking", area: "storefront", file: "src/modules/bookings/actions.ts", symbol: "createBooking", phase: 2, status: "planned", about: "Locks slot in Postgres (exclusion constraint) and creates booking." },
+      { id: "action.booking.manage", type: "action", label: "Manage schedule", area: "admin", file: "src/modules/bookings/admin-actions.ts", symbol: "updateAvailability", phase: 2, status: "planned", about: "Update services and open hours." },
+      { id: "action.payment.webhook", type: "action", label: "Confirm deposit webhook", area: "system", access: "system", verify: "Verify provider webhook signature and deduplicate event_id.", file: "src/app/api/webhooks/payments/route.ts", phase: 3, status: "planned", about: "Confirms booking deposit idempotently." },
+      { id: "perm.bookings:manage", type: "permission", label: "bookings:manage", area: "system", phase: 2, status: "planned", about: "Manage services, hours and bookings." },
+      { id: "table.booking", type: "table", label: "booking", area: "system", phase: 2, status: "planned", about: "Confirmed and pending bookings stored in UTC." },
+      { id: "event.booking.confirmed", type: "event", label: "booking.confirmed", area: "system", phase: 3, status: "planned", about: "Emitted when a booking is confirmed." },
+      { id: "email.booking.confirm", type: "email", label: "Booking confirmation email", area: "system", phase: 3, status: "planned", about: "Sends date, time and calendar invite." },
+      { id: "service.payments", type: "service", label: "Payment provider", area: "system", phase: 3, status: "planned", about: "Optional deposit or full payment." },
+    );
+    links.push(
+      ["page.book", "reads", "table.booking"], ["page.book", "calls", "action.booking.create"], ["page.account", "reads", "table.booking"],
+      ["page.admin", "calls", "action.booking.manage"], ["action.booking.manage", "requires", "perm.bookings:manage"], ["action.booking.manage", "writes", "table.audit_log"],
+      ["action.booking.create", "writes", "table.booking"], ["action.booking.create", "uses", "service.payments"],
+      ["action.payment.webhook", "writes", "table.booking"], ["action.payment.webhook", "emits", "event.booking.confirmed"],
+      ["event.booking.confirmed", "triggers", "email.booking.confirm"],
+    );
+  } else {
+    nodes.push(
+      { id: "page.contact", type: "page", label: "Contact / quote", area: "storefront", route: "/contact", parent: "page.home", file: "src/app/(site)/contact/page.tsx", phase: 2, status: "planned", about: "Rate-limited inquiry form that lands in the owner inbox." },
+      { id: "action.lead.submit", type: "action", label: "Submit inquiry", area: "storefront", file: "src/modules/leads/actions.ts", symbol: "submitInquiry", phase: 2, status: "planned", about: "Validates inquiry with Zod, rate-limits, and notifies owner." },
+      { id: "action.content.save", type: "action", label: "Save page or post", area: "admin", file: "src/modules/content/actions.ts", symbol: "saveContent", phase: 2, status: "planned", about: "Edit site copy and publish posts." },
+      { id: "perm.content:edit", type: "permission", label: "content:edit", area: "system", phase: 2, status: "planned", about: "Edit and publish site content." },
+      { id: "table.post", type: "table", label: "post", area: "system", phase: 2, status: "planned", about: "Editable pages, case studies and posts." },
+      { id: "table.lead", type: "table", label: "lead", area: "system", phase: 2, status: "planned", about: "Customer inquiries and quote requests." },
+      { id: "event.lead.created", type: "event", label: "lead.created", area: "system", phase: 3, status: "planned", about: "Emitted when a visitor submits an inquiry." },
+      { id: "email.lead.notify", type: "email", label: "Owner lead alert email", area: "system", phase: 3, status: "planned", about: "Emails the owner when a new lead arrives." },
+    );
+    links.push(
+      ["page.home", "reads", "table.post"], ["page.contact", "calls", "action.lead.submit"],
+      ["page.admin", "reads", "table.lead"], ["page.admin", "calls", "action.content.save"],
+      ["action.content.save", "requires", "perm.content:edit"], ["action.content.save", "writes", "table.post"], ["action.content.save", "writes", "table.audit_log"],
+      ["action.lead.submit", "writes", "table.lead"], ["action.lead.submit", "emits", "event.lead.created"],
+      ["event.lead.created", "triggers", "email.lead.notify"],
+    );
+  }
+
+  const bp = {
+    nomsmin_blueprint: 1,
+    site: name,
+    track: "lean",
+    updated: new Date().toISOString().slice(0, 10),
+    description: description || `${name} — Lean Launch (${kind}) starter blueprint. Upgrade to Full System anytime without a rewrite.`,
+    brand,
+    nodes,
+    links,
+  };
+  const outPath = path.join(projectDir, "docs", "nomsmin", "blueprint.json");
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(bp, null, 2) + "\n");
+  return { outPath, bp };
+}
+
+// ---------- AST-like static code checks (zero dependencies) ----------
+export function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:\\])\/\/.*$/gm, "$1");
+}
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Verify permission appears inside an executable guard call, not just a bare string or comment.
+export function hasExecutablePermissionCheck(code, perm, symbol) {
+  const esc = escapeRegExp(perm);
+  // Matches requirePermission(..., "perm"), .permission("perm"), hasPermission(..., "perm"), checkPermission("perm"), can(..., "perm"), assertPermission("perm")
+  const guardRe = new RegExp(`(?:requirePermission|checkPermission|assertPermission|hasPermission|\\.permission|guardPermission|authorize|can)\\s*\\([^\\n;{}]*["'\`]${esc}["'\`]`);
+  if (!symbol) {
+    return guardRe.test(code) || new RegExp(`["'\`]${esc}["'\`]`).test(code);
+  }
+  // If symbol is provided, extract a reasonable slice starting at its declaration so sibling functions can't mask a missing check
+  const symRe = new RegExp(`(?:export\\s+)?(?:async\\s+)?(?:function\\s+${escapeRegExp(symbol)}\\b|(?:const|let|var)\\s+${escapeRegExp(symbol)}\\s*=)`);
+  const m = symRe.exec(code);
+  if (!m) return false;
+  const slice = code.slice(m.index, m.index + 3500);
+  return guardRe.test(slice);
+}
+
+export function isGuardCallPresent(code, perm) {
+  const esc = escapeRegExp(perm);
+  return new RegExp(`(?:requirePermission|checkPermission|assertPermission|hasPermission|\\.permission|guardPermission|authorize|can)\\s*\\([^\\n;{}]*["'\`]${esc}["'\`]`).test(code);
+}
+
+export function detectThinPageViolations(projectDir) {
+  const violations = [];
+  const roots = ["src/app", "app"].map((r) => path.join(projectDir, r)).filter(exists);
+  const directDbImport = /import\s+[^;]*from\s+["'](?:@\/lib\/db|@\/db|\.\.?\/.*\/db|@prisma\/client|drizzle-orm\/node-postgres|pg)["']/;
+  const walk = (dir, inApi) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (["node_modules", ".next"].includes(e.name)) continue;
+        walk(full, inApi || e.name === "api");
+      } else if (!inApi && /^page\.(tsx|jsx|ts|js)$/.test(e.name)) {
+        const text = readText(full);
+        if (!text) continue;
+        const code = stripComments(text);
+        if (directDbImport.test(code)) {
+          violations.push(path.relative(projectDir, full).split(path.sep).join("/"));
+        }
+      }
+    }
+  };
+  roots.forEach((r) => walk(r, false));
+  return violations;
+}
+
+// ---------- 1. Coding Brain: impact (blast-radius analyzer) ----------
+export function renderImpact(bp, nodeId, incidents = []) {
+  const target = bp.byId.get(nodeId);
+  if (!target) {
+    const hints = bp.nodes.filter((n) => n.id.includes(nodeId) || n.label.toLowerCase().includes(nodeId.toLowerCase())).slice(0, 8);
+    return {
+      ok: false,
+      text: `Node "${nodeId}" not found in blueprint.${hints.length ? `\nDid you mean:\n${hints.map((h) => `  - ${h.id} (${h.label})`).join("\n")}` : ""}`,
+    };
+  }
+  const walk = (start, dir) => {
+    const visited = new Set([start]);
+    const order = [];
+    const queue = [{ id: start, depth: 0 }];
+    while (queue.length) {
+      const { id, depth } = queue.shift();
+      const edges = (dir === "up" ? bp.inn.get(id) : bp.out.get(id)) || [];
+      for (const l of edges) {
+        const nextId = dir === "up" ? l.from : l.to;
+        if (!visited.has(nextId)) {
+          visited.add(nextId);
+          const node = bp.byId.get(nextId);
+          if (node) {
+            order.push({ node, linkType: l.type, depth: depth + 1 });
+            queue.push({ id: nextId, depth: depth + 1 });
+          }
+        }
+      }
+    }
+    return order;
+  };
+  const upstream = walk(nodeId, "up");
+  const downstream = walk(nodeId, "down");
+  const allAffected = [target, ...upstream.map((x) => x.node), ...downstream.map((x) => x.node)];
+  const files = [...new Set(allAffected.map((n) => n.file).filter(Boolean))];
+  const perms = [...new Set(allAffected.filter((n) => n.type === "permission").map((n) => n.label))];
+  const tables = [...new Set(allAffected.filter((n) => n.type === "table").map((n) => n.label))];
+  const tests = [];
+  for (const n of allAffected) {
+    if (n.type === "action" && n.access === "staff") tests.push(`authz.${n.id}`);
+    if (n.type === "action" && n.access === "system") tests.push(`verify.${n.id}`);
+    if (n.type === "table") tests.push(`idor.${n.id}`);
+  }
+  const relatedIncidents = incidents.filter((inc) => inc.node === nodeId || allAffected.some((a) => a.id === inc.node));
+
+  const L = [
+    `# Impact analysis: ${target.label} (\`${target.id}\`)`,
+    "",
+    `- **Type:** ${target.type} · **Area:** ${target.area} · **Phase:** ${target.phase ?? "?"} · **Status:** ${target.status}`,
+    ...(target.file ? [`- **File:** \`${target.file}\`${target.symbol ? ` · symbol \`${target.symbol}\`` : ""}`] : []),
+    ...(target.about ? [`- **About:** ${target.about}`] : []),
+    `- **Blast radius:** ${upstream.length} upstream · ${downstream.length} downstream · ${files.length} file(s) to check`,
+    "",
+  ];
+  if (upstream.length) {
+    L.push("## Upstream (what calls, shows or depends on this)");
+    for (const { node, linkType, depth } of upstream) {
+      L.push(`${"  ".repeat(Math.min(depth - 1, 3))}- [${linkType}] **${node.label}** (\`${node.id}\`)${node.file ? ` → \`${node.file}\`` : ""}`);
+    }
+    L.push("");
+  }
+  if (downstream.length) {
+    L.push("## Downstream (what this touches, requires or triggers)");
+    for (const { node, linkType, depth } of downstream) {
+      L.push(`${"  ".repeat(Math.min(depth - 1, 3))}- [${linkType}] **${node.label}** (\`${node.id}\`)${node.file ? ` → \`${node.file}\`` : ""}`);
+    }
+    L.push("");
+  }
+  if (files.length) {
+    L.push("## Exact files to inspect before editing (minimal context)");
+    for (const f of files) L.push(`- \`${f}\``);
+    L.push("");
+  }
+  if (perms.length || tables.length) {
+    L.push("## Invariants to preserve");
+    if (perms.length) L.push(`- **Permissions:** \`${perms.join("`, `")}\``);
+    if (tables.length) L.push(`- **Tables:** ${tables.join(", ")}`);
+    L.push("");
+  }
+  if (tests.length) {
+    L.push("## Security tests to re-run after changing this");
+    for (const t of [...new Set(tests)]) L.push(`- \`${t}\``);
+    L.push("");
+  }
+  if (relatedIncidents.length) {
+    L.push("## Past / open maintenance incidents on this path");
+    for (const inc of relatedIncidents) {
+      L.push(`- **${inc.id}** (${inc.status}, ${inc.severity}): ${inc.summary}`);
+    }
+    L.push("");
+  }
+  L.push("Tip: if Graphify is installed, also run `graphify query` on this symbol for deep code-level call sites.");
+  return { ok: true, text: L.join("\n"), files, upstream, downstream };
+}
+
+// ---------- 2. Coding Brain: context (token-budget router) ----------
+export function renderContext(bp, projectDir, phase, phasesList) {
+  const isLean = bp.meta.track === "lean";
+  const cfg = (isLean ? LEAN_PHASE_REFS[phase] : PHASE_REFS[phase]) || { refs: [], companions: [] };
+  const inPhase = bp.nodes.filter((n) => n.phase === phase);
+  const phaseFiles = [...new Set(inPhase.map((n) => n.file).filter(Boolean))];
+  const docsDir = exists(path.join(projectDir, "docs", "nomsmin")) ? "docs/nomsmin" : "docs/nodmin";
+  const memFiles = ["session-brief.md", "decisions.md", "progress.md", "lessons.md", "incidents.json"]
+    .filter((f) => exists(path.join(projectDir, docsDir, f)))
+    .map((f) => `${docsDir}/${f}`);
+  const hasGraph = exists(path.join(projectDir, "graphify-out"));
+
+  const L = [
+    `# Token-budget context for Phase ${phase}: ${phasesList[phase]} (${bp.meta.site}${isLean ? " · Lean Launch" : ""})`,
+    "",
+    "Load **only** the files/sections below so you stay fast and accurate without burning context:",
+    "",
+    "## 1. Nomsmin references to read",
+    ...cfg.refs.map((r) => `- \`references/${r}\``),
+    "",
+    "## 2. Project memory to read",
+    ...(memFiles.length ? memFiles.map((f) => `- \`${f}\``) : [`- \`${docsDir}/decisions.md\` and \`${docsDir}/progress.md\` (create in Phase 0)`]),
+    ...(hasGraph ? ["- `graphify-out/GRAPH_REPORT.md` (query with Graphify instead of grepping whole repo)"] : ["- No Graphify graph yet — use `blueprint.mjs impact <project> <node-id>` before editing shared nodes"]),
+    "",
+    "## 3. Companion skills to consult (optional, never a blocker)",
+    ...cfg.companions.map((c) => `- ${c}`),
+    "",
+    `## 4. Blueprint files owned by Phase ${phase} (${phaseFiles.length} file${phaseFiles.length === 1 ? "" : "s"})`,
+    ...(phaseFiles.length ? phaseFiles.map((f) => `- \`${f}\``) : ["- (none assigned yet — run `blueprint.mjs slice` to inspect)"]),
+    "",
+    "## 5. Pre-edit & post-edit commands",
+    `- Before editing a shared node: \`node <skill-dir>/scripts/blueprint.mjs impact <project> <node-id>\``,
+    `- After building Phase ${phase}: \`node <skill-dir>/scripts/blueprint.mjs drift <project>\` then \`blueprint.mjs check <project> --update\``,
+  ];
+  return L.join("\n");
+}
+
+// ---------- 3. Coding Brain: session-brief (instant handoff capsule) ----------
+export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesList) {
+  const isLean = bp.meta.track === "lean";
+  const maxPhase = isLean ? 4 : 9;
+  const counts = { tested: 0, built: 0, building: 0, planned: 0 };
+  for (const n of bp.nodes) counts[n.status] = (counts[n.status] || 0) + 1;
+  const total = bp.nodes.length || 1;
+  const donePct = Math.round(((counts.built + counts.tested) / total) * 100);
+  let activePhase = 0;
+  for (let p = 0; p <= maxPhase; p++) {
+    const items = bp.nodes.filter((n) => n.phase === p);
+    if (items.some((n) => n.status === "building" || n.status === "planned")) { activePhase = p; break; }
+    if (items.length) activePhase = Math.min(p + 1, maxPhase);
+  }
+  const openInc = incidents.filter((i) => i.status !== "fixed");
+  const lessonsPath = path.join(docsDir, "lessons.md");
+  const lessonsText = readText(lessonsPath) || "";
+  const recentLessons = lessonsText.split(/\r?\n/).filter((l) => l.startsWith("- ")).slice(-5);
+
+  const L = [
+    `# Session Brief: ${bp.meta.site}`,
+    `generated: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`,
+    "",
+    `- **Track:** ${isLean ? "Lean Launch (4 phases)" : "Full System (10 phases)"}`,
+    `- **Progress:** ${donePct}% built (${counts.tested} tested · ${counts.built} built · ${counts.building} building · ${counts.planned} planned of ${bp.nodes.length})`,
+    `- **Active phase:** Phase ${activePhase} (${phasesList[activePhase]})`,
+    `- **Open incidents:** ${openInc.length}${openInc.length ? ` (${openInc.slice(0, 3).map((i) => `${i.id}: ${i.summary}`).join("; ")})` : " — system healthy"}`,
+    `- **Next command:** \`blueprint.mjs context . --phase ${activePhase}\` and \`blueprint.mjs slice . --phase ${activePhase}\``,
+    "",
+    "## Recent lessons (never repeat these)",
+    ...(recentLessons.length ? recentLessons : ["- None recorded yet."]),
+    "",
+  ];
+  return L.join("\n");
+}
+
+// ---------- 4. Coding Brain: drift (map vs filesystem + schema + thin-page) ----------
+export function runDrift(bp, projectDir, checkResult, incidents = []) {
+  const thinViolations = detectThinPageViolations(projectDir);
+
+  // Detect schema tables in Prisma / Drizzle and compare to blueprint table nodes
+  const codeTables = new Set();
+  const prismaPath = ["prisma/schema.prisma", "src/prisma/schema.prisma"].map((p) => path.join(projectDir, p)).find(exists);
+  if (prismaPath) {
+    const t = readText(prismaPath) || "";
+    for (const m of t.matchAll(/^\s*model\s+(\w+)\s*{/gm)) codeTables.add(m[1].toLowerCase());
+  }
+  const walkSchemas = (dir) => {
+    if (!exists(dir)) return;
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory() && !["node_modules", ".next", ".git"].includes(e.name)) walkSchemas(full);
+      else if (e.isFile() && /\.(ts|js|mjs)$/.test(e.name)) {
+        const t = readText(full) || "";
+        for (const m of t.matchAll(/pgTable\(\s*["'`](\w+)["'`]/g)) codeTables.add(m[1].toLowerCase());
+      }
+    }
+  };
+  walkSchemas(path.join(projectDir, "src", "lib", "db"));
+  walkSchemas(path.join(projectDir, "src", "modules"));
+
+  const plannedTables = new Set(bp.nodes.filter((n) => n.type === "table").map((n) => n.id.replace(/^table\./, "").toLowerCase()));
+  const plannedTableLabels = new Set(bp.nodes.filter((n) => n.type === "table").map((n) => n.label.toLowerCase()));
+  const unmappedTables = [...codeTables].filter((t) => !plannedTables.has(t) && !plannedTableLabels.has(t) && !["session", "account", "verification", "two_factor"].includes(t));
+
+  // Detect unmapped module action/query files
+  const mappedFiles = new Set(bp.nodes.filter((n) => n.file).map((n) => n.file));
+  const unmappedModuleFiles = [];
+  const modRoot = path.join(projectDir, "src", "modules");
+  if (exists(modRoot)) {
+    const walkMods = (d) => {
+      let entries = [];
+      try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+      for (const e of entries) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walkMods(full);
+        else if (/(actions|route)\.(ts|tsx|js)$/.test(e.name)) {
+          const rel = path.relative(projectDir, full).split(path.sep).join("/");
+          if (!mappedFiles.has(rel)) unmappedModuleFiles.push(rel);
+        }
+      }
+    };
+    walkMods(modRoot);
+  }
+
+  const openCriticalHigh = incidents.filter((i) => i.status !== "fixed" && ["critical", "high"].includes(i.severity));
+  const report = {
+    ...checkResult.report,
+    thinPageViolations: thinViolations,
+    unmappedTables,
+    unmappedModuleFiles,
+    openCriticalHighIncidents: openCriticalHigh,
+  };
+
+  const hasErrors = Boolean(
+    report.missingPermissionCheck.length ||
+    report.builtButMissing.length ||
+    report.thinPageViolations.length ||
+    report.openCriticalHighIncidents.length
+  );
+
+  const L = [
+    `# Coding Brain drift audit: ${bp.meta.site}`,
+    "",
+    checkResult.text,
+    "",
+    "## Architectural & Brain Checks",
+    `- Thin-page rule (no direct DB imports in pages): ${thinViolations.length ? `✗ ${thinViolations.length} violation(s)` : "✓ clean"}`,
+    ...thinViolations.map((f) => `  - \`${f}\` imports DB directly — move queries into \`src/modules/*/queries.ts\``),
+    `- Schema tables vs blueprint: ${unmappedTables.length ? `! ${unmappedTables.length} table(s) in code not on map (${unmappedTables.join(", ")})` : "✓ in sync"}`,
+    `- Module action files vs blueprint: ${unmappedModuleFiles.length ? `! ${unmappedModuleFiles.length} unmapped action file(s)` : "✓ in sync"}`,
+    ...unmappedModuleFiles.map((f) => `  - \`${f}\``),
+    `- Open high/critical maintenance incidents: ${openCriticalHigh.length ? `✗ ${openCriticalHigh.length} open` : "✓ none"}`,
+    ...openCriticalHigh.map((i) => `  - **${i.id}** (${i.severity}): ${i.summary}`),
+  ];
+  return { text: L.join("\n"), report, hasErrors };
+}
+
+// ---------- 5. Deterministic Scaffolder ----------
+export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false, force = false } = {}) {
+  const perms = bp.nodes.filter((n) => n.type === "permission").map((n) => ({ id: n.id, key: n.label, about: n.about || "" }));
+  const saPerms = perms.filter((p) => /manage_admins|impersonate|purge|backups|integrations/.test(p.key)).map((p) => p.key);
+  const actionsAndPages = bp.nodes.filter((n) => ["page", "action"].includes(n.type)).map((n) => ({ id: n.id, label: n.label, route: n.route || "" }));
+
+  const files = [
+    {
+      rel: "src/lib/auth/permissions.ts",
+      content: [
+        `// Generated by Nomsmin from docs/nomsmin/blueprint.json (${bp.meta.site}).`,
+        `// Re-run \`blueprint.mjs scaffold\` whenever permissions change so typos fail the build.`,
+        "",
+        "export const PERMISSIONS = {",
+        ...perms.map((p) => `  ${JSON.stringify(p.key)}: ${JSON.stringify(p.about || p.key)},`),
+        "} as const;",
+        "",
+        "export type Permission = keyof typeof PERMISSIONS;",
+        "",
+        `export const SUPER_ADMIN_ONLY: ReadonlySet<Permission> = new Set([${saPerms.map((k) => JSON.stringify(k)).join(", ")}]);`,
+        "",
+        "export type StaffRole = 'super_admin' | 'admin' | 'moderator' | 'customer';",
+        "",
+        "export function hasPermission(role: StaffRole, granted: readonly string[], perm: Permission): boolean {",
+        "  if (role === 'super_admin') return true;",
+        "  if (role === 'admin') return !SUPER_ADMIN_ONLY.has(perm);",
+        "  if (role === 'moderator') return granted.includes(perm);",
+        "  return false;",
+        "}",
+        "",
+      ].join("\n"),
+    },
+    {
+      rel: "src/styles/theme.css",
+      content: renderThemeCss(bp),
+    },
+    {
+      rel: "src/lib/maintenance/incidents.ts",
+      content: [
+        `// Generated by Nomsmin from docs/nomsmin/blueprint.json (${bp.meta.site}).`,
+        "// Plain-language Maintenance Console reporter: turns runtime failures into",
+        "// human sentences linked to exact Blueprint nodes (never logs passwords or tokens).",
+        "",
+        "export const BLUEPRINT_NODES = {",
+        ...actionsAndPages.map((n) => `  ${JSON.stringify(n.id)}: { label: ${JSON.stringify(n.label)}, route: ${JSON.stringify(n.route)} },`),
+        "} as const;",
+        "",
+        "export type BlueprintNodeId = keyof typeof BLUEPRINT_NODES;",
+        "",
+        "export interface PlainIncidentInput {",
+        "  node: BlueprintNodeId;",
+        "  who: string;        // e.g. 'Customer #usr_123' or 'Moderator Sara' (no passwords/tokens)",
+        "  what: string;       // e.g. 'clicked Place Order'",
+        "  cause: string;      // plain English reason, e.g. 'bKash payment API timed out'",
+        "  severity: 'critical' | 'high' | 'medium' | 'low';",
+        "  route?: string;",
+        "  requestId?: string;",
+        "}",
+        "",
+        "export function formatIncidentSentence(input: PlainIncidentInput, at = new Date()): string {",
+        "  const node = BLUEPRINT_NODES[input.node];",
+        "  const where = input.route || node?.route || node?.label || input.node;",
+        "  const when = at.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';",
+        "  return `At ${when}, ${input.who} ${input.what} on ${where}, and it failed because ${input.cause}.`;",
+        "}",
+        "",
+      ].join("\n"),
+    },
+    {
+      rel: "src/app/page.tsx",
+      content: [
+        `// Starter branded first screen generated by Nomsmin for ${bp.meta.site}.`,
+        "// Uses only tokens from src/styles/theme.css — zero raw colour literals.",
+        'import Link from "next/link";',
+        "",
+        "export default function HomePage() {",
+        "  return (",
+        '    <main className="min-h-dvh bg-bg text-text flex flex-col">',
+        '      <header className="border-b border-border bg-surface">',
+        '        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">',
+        `          <span className="type-h3">${bp.meta.site.replace(/</g, "&lt;")}</span>`,
+        '          <nav className="flex items-center gap-4 text-sm text-text-muted">',
+        '            <Link href="/sign-in" className="hover:text-text">Sign in</Link>',
+        '            <Link href="/admin" className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-contrast">Admin</Link>',
+        "          </nav>",
+        "        </div>",
+        "      </header>",
+        '      <section className="mx-auto flex max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-16">',
+        `        <h1 className="type-h1 text-balance">${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
+        `        <p className="type-body1 text-text-muted">${(bp.meta.brand?.tagline || bp.meta.description || "Your branded full-stack app is live locally.").replace(/</g, "&lt;")}</p>`,
+        '        <div className="flex flex-wrap gap-3">',
+        '          <Link href="/sign-in" className="rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-contrast">Get started</Link>',
+        '          <Link href="/admin" className="rounded-md border border-border bg-surface px-5 py-2.5 font-medium text-text">Open admin</Link>',
+        "        </div>",
+        "      </section>",
+        "    </main>",
+        "  );",
+        "}",
+        "",
+      ].join("\n"),
+    },
+  ];
+
+  const written = [], skipped = [];
+  for (const f of files) {
+    const dest = path.join(projectDir, f.rel);
+    if (exists(dest) && !force) {
+      skipped.push(f.rel);
+      continue;
+    }
+    if (!dryRun) {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, f.content);
+    }
+    written.push(f.rel);
+  }
+  const L = [
+    `# Deterministic scaffold: ${bp.meta.site}${dryRun ? " (dry run)" : ""}`,
+    "",
+    ...written.map((r) => `- ✓ ${dryRun ? "would write" : "wrote"} \`${r}\``),
+    ...skipped.map((r) => `- · skipped existing \`${r}\` (pass \`--force\` to overwrite)`),
+  ];
+  return { text: L.join("\n"), written, skipped };
+}
+
+// ---------- 6. Proof Engine: scaffold-tests ----------
+export function renderScaffoldTests(bp, requiredChecksFn) {
+  const req = requiredChecksFn(bp);
+  const staffActions = bp.nodes.filter((n) => n.type === "action" && n.access === "staff");
+  const sysActions = bp.nodes.filter((n) => n.type === "action" && n.access === "system");
+  const idorIds = req.ids.filter((id) => id.startsWith("idor."));
+
+  const L = [
+    `// Generated by Nomsmin from docs/nomsmin/blueprint.json (${bp.meta.site}).`,
+    "// Wire each test to your real staging/test client, then run Vitest with --reporter=json",
+    "// and feed the output to: node <skill-dir>/scripts/blueprint.mjs ingest-results <project> <report.json>",
+    "",
+    'import { describe, it, expect } from "vitest";',
+    "",
+    `describe("Nomsmin security attack suite: ${bp.meta.site}", () => {`,
+    '  describe("authorization", () => {',
+    ...staffActions.map((n) => {
+      const id = `authz.${n.id}`;
+      return `    it("[${id}] ${n.label.replace(/"/g, "'")} rejects unauthorized caller with 403", async () => {\n      // TODO: call ${n.file || "action"} as a moderator/customer lacking required permission\n      expect.fail("Implement direct server-side 403 check for ${id}");\n    });`;
+    }),
+    "  });",
+    "",
+    '  describe("payments", () => {',
+    ...sysActions.map((n) => {
+      const id = `verify.${n.id}`;
+      return `    it("[${id}] ${n.label.replace(/"/g, "'")} rejects forged requests and is idempotent", async () => {\n      // Trust rule: ${(n.verify || "verify signature").replace(/\n/g, " ")}\n      expect.fail("Implement forged + replay test for ${id}");\n    });`;
+    }),
+    "  });",
+    "",
+    '  describe("idor", () => {',
+    ...(idorIds.length
+      ? idorIds.map((id) => `    it("[${id}] user A cannot access user B record", async () => {\n      expect.fail("Implement cross-user IDOR test for ${id}");\n    });`)
+      : ['    it("[idor.general] user A cannot read user B private rows", async () => {\n      expect.fail("Implement IDOR check");\n    });']),
+    "  });",
+    "",
+    '  describe("core-categories", () => {',
+    '    it("[auth.rate-limit] login rate limit trips with 429", async () => { expect.fail("Implement rate-limit test"); });',
+    '    it("[injection.xss] stored XSS payloads are inert", async () => { expect.fail("Implement XSS check"); });',
+    '    it("[network.headers] CSP, HSTS, nosniff and Referrer-Policy present", async () => { expect.fail("Implement headers check"); });',
+    '    it("[secrets.bundle] no secrets in client bundle or git history", async () => { expect.fail("Implement secrets check"); });',
+    '    it("[api.validation] unknown fields and oversized payloads rejected", async () => { expect.fail("Implement API validation check"); });',
+    "  });",
+    "});",
+    "",
+  ];
+  return L.join("\n");
+}
+
+// ---------- 7. Proof Engine: ingest-results (Vitest / Playwright JSON -> security-results.json) ----------
+function inferCategory(id, title = "") {
+  const s = `${id} ${title}`.toLowerCase();
+  if (s.startsWith("authz.") || /\b(permission|role|403|admin-protects)\b/.test(s)) return "authorization";
+  if (s.startsWith("idor.") || /\bidor\b/.test(s)) return "idor";
+  if (s.startsWith("verify.") || /\b(webhook|payment|refund|price|coupon|money)\b/.test(s)) return "payments";
+  if (s.startsWith("auth.") || /\b(login|2fa|session|password|reset|rate-limit)\b/.test(s)) return "auth";
+  if (s.startsWith("injection.") || /\b(xss|sql|upload|ssrf|redirect)\b/.test(s)) return "injection";
+  if (s.startsWith("network.") || /\b(header|csp|hsts|cors|https|exposed)\b/.test(s)) return "network";
+  if (s.startsWith("secrets.") || /\b(secret|gitleaks|bundle|audit|env)\b/.test(s)) return "secrets";
+  return "api";
+}
+
+function inferSeverity(category) {
+  if (["authorization", "idor", "payments", "secrets"].includes(category)) return "high";
+  if (["auth", "injection"].includes(category)) return "high";
+  return "medium";
+}
+
+export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl = "" } = {}) {
+  const rawReport = readJson(reportFile);
+  if (!rawReport) throw new Error(`Could not read JSON test report at ${reportFile}`);
+
+  const checks = [];
+  const extractId = (title) => {
+    const m = String(title || "").match(/\[([a-z0-9._-]+)\]/i);
+    return m ? m[1] : null;
+  };
+  const mapStatus = (st) => {
+    const s = String(st || "").toLowerCase();
+    if (["passed", "expected", "pass", "ok"].includes(s)) return "pass";
+    if (["failed", "unexpected", "fail", "timedout"].includes(s)) return "fail";
+    return "todo";
+  };
+
+  // Vitest / Jest JSON format: { testResults: [ { name, assertionResults: [ { fullName, title, status } ] } ] }
+  if (Array.isArray(rawReport.testResults)) {
+    for (const suite of rawReport.testResults) {
+      const evidence = suite.name ? path.relative(projectDir, suite.name).split(path.sep).join("/") : path.basename(reportFile);
+      for (const a of suite.assertionResults || []) {
+        const title = a.title || a.fullName || "";
+        const id = extractId(title) || extractId(a.fullName) || title.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 64);
+        const category = inferCategory(id, a.fullName || title);
+        checks.push({
+          id,
+          title: title.replace(/^\[[^\]]+\]\s*/, ""),
+          category,
+          severity: inferSeverity(category),
+          status: mapStatus(a.status),
+          evidence,
+        });
+      }
+    }
+  }
+  // Playwright JSON format: { suites: [ ... specs -> tests -> results ] }
+  else if (Array.isArray(rawReport.suites)) {
+    const walkSuite = (s, file) => {
+      const f = s.file || file || path.basename(reportFile);
+      for (const sp of s.specs || []) {
+        const title = sp.title || "";
+        const id = extractId(title) || title.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "").slice(0, 64);
+        const statuses = (sp.tests || []).flatMap((t) => (t.results || []).map((r) => r.status));
+        const st = statuses.includes("failed") || statuses.includes("timedOut") ? "fail" : statuses.includes("passed") ? "pass" : "todo";
+        const category = inferCategory(id, `${s.title || ""} ${title}`);
+        checks.push({ id, title: title.replace(/^\[[^\]]+\]\s*/, ""), category, severity: inferSeverity(category), status: st, evidence: f });
+      }
+      for (const child of s.suites || []) walkSuite(child, f);
+    };
+    rawReport.suites.forEach((s) => walkSuite(s, ""));
+  } else {
+    throw new Error("Unsupported JSON report format. Expected Vitest/Jest (`testResults`) or Playwright (`suites`).");
+  }
+
+  let gitSha = null;
+  try {
+    const r = spawnSync("git", ["-C", projectDir, "rev-parse", "--short", "HEAD"], { encoding: "utf8", timeout: 5000 });
+    if (r.status === 0) gitSha = r.stdout.trim();
+  } catch {}
+
+  const out = {
+    tool: Array.isArray(rawReport.testResults) ? "vitest (ingested by Nomsmin)" : "playwright (ingested by Nomsmin)",
+    target: targetUrl || "staging",
+    ran_at: new Date().toISOString(),
+    commit: gitSha,
+    source_report: path.basename(reportFile),
+    checks,
+  };
+  const outPath = path.join(docsDir, "security-results.json");
+  fs.mkdirSync(docsDir, { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
+  const passed = checks.filter((c) => c.status === "pass").length;
+  const failed = checks.filter((c) => c.status === "fail").length;
+  return { outPath, total: checks.length, passed, failed, gitSha };
+}
+
+// ---------- 8. Plain-Language Maintenance Console (incidents.json + lessons.md) ----------
+export function loadIncidents(docsDir) {
+  const data = readJson(path.join(docsDir, "incidents.json"));
+  return Array.isArray(data?.incidents) ? data.incidents : [];
+}
+
+export function saveIncidents(docsDir, site, incidents) {
+  fs.mkdirSync(docsDir, { recursive: true });
+  const outPath = path.join(docsDir, "incidents.json");
+  const payload = {
+    nomsmin_incidents: 1,
+    site,
+    updated: new Date().toISOString(),
+    incidents,
+  };
+  fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n");
+  return outPath;
+}
+
+export function addIncident(bp, docsDir, opts) {
+  const list = loadIncidents(docsDir);
+  const nextNum = list.reduce((max, i) => Math.max(max, Number(String(i.id || "").replace(/\D/g, "")) || 0), 0) + 1;
+  const id = `INC-${String(nextNum).padStart(2, "0")}`;
+  const node = opts.node ? bp.byId.get(opts.node) : null;
+  const when = new Date().toISOString();
+  const who = opts.who || "A user";
+  const what = opts.what || (node ? `used ${node.label}` : "triggered an action");
+  const where = opts.route || node?.route || node?.label || "the site";
+  const cause = opts.cause || "an unexpected error occurred";
+  const severity = ["critical", "high", "medium", "low"].includes(opts.severity) ? opts.severity : "high";
+  const summary = `At ${when.replace("T", " ").slice(0, 16)} UTC, ${who} ${what} on ${where}, and it failed because ${cause}.`;
+  const entry = {
+    id,
+    status: "open",
+    severity,
+    occurred_at: when,
+    node: node ? node.id : (opts.node || null),
+    route: where,
+    who,
+    what,
+    cause,
+    summary,
+    count: 1,
+    next_step: opts.nextStep || "Run `blueprint.mjs impact` on this node, write a failing regression test, fix it, then resolve this incident.",
+    fix: null,
+    commit: null,
+    resolved_at: null,
+    lesson: null,
+  };
+  list.unshift(entry);
+  const outPath = saveIncidents(docsDir, bp.meta.site, list);
+  return { entry, outPath };
+}
+
+export function resolveIncident(bp, docsDir, id, opts) {
+  const list = loadIncidents(docsDir);
+  const inc = list.find((i) => i.id.toLowerCase() === String(id).toLowerCase());
+  if (!inc) return { ok: false, message: `Incident "${id}" not found in incidents.json.` };
+  inc.status = "fixed";
+  inc.resolved_at = new Date().toISOString();
+  inc.fix = opts.fix || "Fixed and verified with regression test.";
+  if (opts.commit) inc.commit = opts.commit;
+  if (opts.lesson) inc.lesson = opts.lesson;
+  saveIncidents(docsDir, bp.meta.site, list);
+
+  if (opts.lesson) {
+    const lessonsPath = path.join(docsDir, "lessons.md");
+    const header = exists(lessonsPath) ? "" : `# Project lessons: ${bp.meta.site}\n\nAnti-regression memory written when bugs or incidents are fixed. Read at the start of every phase so solved mistakes never return.\n\n`;
+    const line = `- **${inc.id}** (${inc.resolved_at.slice(0, 10)}${inc.node ? `, \`${inc.node}\`` : ""}): ${opts.lesson}\n`;
+    fs.appendFileSync(lessonsPath, header + line);
+  }
+  return { ok: true, entry: inc };
+}
+
+// ---------- 9. Single Release Gate ----------
+export function runReleaseGate(bp, v, projectDir, docsDir, driftResult, { certified = false } = {}) {
+  const failures = [];
+  if (v.errors.length) failures.push(`blueprint.json has ${v.errors.length} validation error(s)`);
+  if (driftResult.report.missingPermissionCheck.length) failures.push(`${driftResult.report.missingPermissionCheck.length} staff action(s) missing server-side permission checks`);
+  if (driftResult.report.builtButMissing.length) failures.push(`${driftResult.report.builtButMissing.length} built/tested node(s) missing files`);
+  if (driftResult.report.thinPageViolations.length) failures.push(`${driftResult.report.thinPageViolations.length} page(s) import the database directly (violates thin-page rule)`);
+  if (driftResult.report.openCriticalHighIncidents.length) failures.push(`${driftResult.report.openCriticalHighIncidents.length} open high/critical maintenance incident(s)`);
+
+  const tokenScan = scanRawColors(projectDir);
+  if (tokenScan.findings.length) failures.push(`${tokenScan.findings.length} raw colour literal(s) outside theme.css`);
+
+  if (certified) {
+    const cert = readJson(path.join(docsDir, "certificate.json"));
+    if (!cert) failures.push("no security certificate.json (run `blueprint.mjs certify`)");
+    else if (Date.parse(cert.valid_until) < Date.now()) failures.push(`security certificate expired on ${cert.valid_until.slice(0, 10)}`);
+  }
+
+  const L = [
+    `# Nomsmin release gate: ${bp.meta.site}`,
+    "",
+    ...(failures.length
+      ? [`✗ **GATE FAILED (${failures.length} blocker${failures.length === 1 ? "" : "s"})**`, ...failures.map((f) => `  - ${f}`)]
+      : ["✓ **GATE PASSED** — blueprint valid, permissions checked, no thin-page DB leaks, no raw colours outside theme.css, no open high/critical incidents" + (certified ? ", security certificate valid." : ".")]),
+  ];
+  return { ok: failures.length === 0, text: L.join("\n"), failures };
+}

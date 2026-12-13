@@ -1,0 +1,25 @@
+{
+  "nomsmin_incidents": 1,
+  "site": "Atishop",
+  "updated": "2026-12-13T00:00:00.000Z",
+  "incidents": [
+    {
+      "id": "INC-01",
+      "status": "fixed",
+      "severity": "high",
+      "occurred_at": "2026-12-10T11:20:00.000Z",
+      "node": "action.order.place",
+      "route": "/checkout",
+      "who": "Test shopper Rahim",
+      "what": "clicked Place Order",
+      "cause": "bKash payment callback timed out after 8 seconds",
+      "summary": "At 2026-12-10 11:20 UTC, Test shopper Rahim clicked Place Order on /checkout, and it failed because bKash payment callback timed out after 8 seconds.",
+      "count": 2,
+      "next_step": "Run `blueprint.mjs impact` on this node, write a failing regression test, fix it, then resolve this incident.",
+      "fix": "Added 10s AbortSignal timeout and left the order in pending_payment so the 15-minute reconciliation job confirms it safely.",
+      "commit": "933524c",
+      "resolved_at": "2026-12-10T12:05:00.000Z",
+      "lesson": "Always set AbortSignal.timeout() on payment provider requests and reconcile stuck pending_payment orders instead of failing silently."
+    }
+  ]
+}
