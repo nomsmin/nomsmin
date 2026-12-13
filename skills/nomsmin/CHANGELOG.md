@@ -2,6 +2,9 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 1.3.2 (2026-12-14)
+- **A plugin for every agent, not just Claude Code:** the repo now ships native plugin files for Codex (`.codex-plugin/` plus a marketplace in `.agents/plugins/`), Cursor (`.cursor-plugin/`), Kimi Code (`.kimi-plugin/`), Gemini CLI (`gemini-extension.json`) and Pi (the `pi` key in `package.json`). GitHub Copilot CLI reads the existing `.claude-plugin/` files. All of them point at the same `skills/` folder, so there is still one skill to maintain. Install commands for each agent are in `docs/install.md`; `npx nomsmin` still installs into every agent at once. *Applies to existing sites:* no.
+
 ## 1.3.1 (2026-12-14)
 - **The installer remembers your companion skills:** it now checks every agent's skill folder (and Claude Code's plugin cache) for Impeccable, Emil Kowalski's skills, Ponytail, REA and the optional ones. If all the recommended ones are there, it says so and doesn't ask again; otherwise the picker ticks only the missing ones and marks the rest "installed". `--with-companions` installs only what's missing. *Applies to existing sites:* no.
 

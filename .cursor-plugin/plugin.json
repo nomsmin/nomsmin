@@ -1,0 +1,33 @@
+{
+  "name": "nomsmin",
+  "displayName": "Nomsmin",
+  "version": "1.3.2",
+  "description": "Plans and builds a complete, secure web system (Next.js, Postgres, admin panel with roles, 2FA and audit logs) one tested phase at a time, with a visual blueprint of every page and connection.",
+  "author": {
+    "name": "Noman Sadi",
+    "url": "https://github.com/NomanSadi"
+  },
+  "homepage": "https://github.com/nomsmin/nomsmin",
+  "repository": "https://github.com/nomsmin/nomsmin",
+  "license": "MIT",
+  "keywords": [
+    "admin-panel",
+    "fullstack",
+    "nextjs",
+    "postgres",
+    "security",
+    "rbac",
+    "blueprint",
+    "agent-skills"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "admin-panel",
+    "fullstack",
+    "security",
+    "nextjs",
+    "postgres",
+    "blueprint"
+  ],
+  "skills": "./skills/"
+}

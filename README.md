@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-2c56c9">
+  <img alt="Version 1.3.2" src="https://img.shields.io/badge/version-1.3.2-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -41,12 +41,18 @@ It plans first, builds one phase at a time, and tests and commits each phase bef
 npx nomsmin
 ```
 
-Or, in Claude Code, as a plugin:
+Or as a plugin, in the agent you use:
 
-```
-/plugin marketplace add nomsmin/nomsmin
-/plugin install nomsmin@nomsmin
-```
+| Agent | Command |
+|---|---|
+| Claude Code | `/plugin marketplace add nomsmin/nomsmin` then `/plugin install nomsmin@nomsmin` |
+| Codex | `codex plugin marketplace add nomsmin/nomsmin` then `/plugins` |
+| Copilot CLI | `copilot plugin install nomsmin/nomsmin` |
+| Gemini CLI | `gemini extensions install https://github.com/nomsmin/nomsmin` |
+| Kimi Code | `/plugins install https://github.com/nomsmin/nomsmin` |
+| Pi | `pi install npm:nomsmin` |
+
+Cursor, OpenCode, Hermes, Grok Build and OpenClaw: use `npx nomsmin`.
 
 It then offers the recommended companion skills (design, motion, write-less-code, rebuild). It asks first; say no and nothing else is installed.
 

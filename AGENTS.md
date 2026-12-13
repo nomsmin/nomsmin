@@ -11,7 +11,7 @@ An agent skill. The product is the folder `skills/nomsmin/`: `SKILL.md`, `refere
 3. **SKILL.md stays short.** It holds what the skill does, the setup questions, the build order, the safety rules and the conflict precedence. Long lists go in `references/`, loaded only in their phase.
 4. **Safety rules are the floor.** A change may never weaken the ten safety rules in `SKILL.md` without an explicit discussion in the PR.
 5. **Plain words.** The skill's users are vibe coders and designers. Instructions explain *why*, and user-facing text avoids jargon.
-6. **Version every change.** Bump `metadata.version` in `SKILL.md`, `package.json` and `.claude-plugin/*.json` together, and add a `CHANGELOG.md` entry in `skills/nomsmin/`. Mark entries that should be offered to sites built with an older version as *applies to existing sites*.
+6. **Version every change.** Bump `metadata.version` in `SKILL.md`, `package.json`, `.claude-plugin/*.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.kimi-plugin/plugin.json` and `gemini-extension.json` together (CI checks they match), and add a `CHANGELOG.md` entry in `skills/nomsmin/`. Mark entries that should be offered to sites built with an older version as *applies to existing sites*.
 
 ## Checks to run before finishing
 ```bash
@@ -32,6 +32,10 @@ skills/nomsmin/          the skill (this is what gets installed)
 examples/atishop/       example project: blueprint.json + rendered blueprint.html/.md
 install.mjs             cross-agent installer
 docs/                   GitHub Pages site: index.html (landing), demo/ (live blueprint), assets/ (README images); features.md, install.md, faq.md (detail linked from the README)
-.claude-plugin/         Claude Code plugin marketplace manifest
+.claude-plugin/         Claude Code plugin + marketplace (GitHub Copilot CLI reads these too)
+.codex-plugin/          Codex plugin manifest (.agents/plugins/marketplace.json is its marketplace)
+.cursor-plugin/         Cursor plugin manifest
+.kimi-plugin/           Kimi Code plugin manifest
+gemini-extension.json   Gemini CLI extension manifest (package.json "pi" key is the Pi package)
 .github/                CI, issue and PR templates
 ```
