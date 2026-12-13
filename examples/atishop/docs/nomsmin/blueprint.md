@@ -9,7 +9,7 @@ Example: Atishop, an online store selling everyday products and a few digital do
 ## Brand
 
 - Tagline: Everyday essentials and digital downloads, delivered across Bangladesh.
-- Fonts: display **Fraunces**, body **Hind Siliguri**, mono **DM Mono**
+- Fonts: display **Bricolage Grotesque**, body **Hind Siliguri**, mono **DM Mono**
 - Theme mode: auto · Admin theme: neutral-accent
 
 ### Type scale
@@ -29,22 +29,22 @@ Example: Atishop, an online store selling everyday products and a few digital do
 
 | Theme | Pair | Colours | Contrast | Needs |
 | --- | --- | --- | --- | --- |
-| light | body text | `#1f1b16` on `#faf7f2` | 16.02:1 ✓ | 4.5:1 |
-| light | secondary text | `#675e55` on `#faf7f2` | 5.94:1 ✓ | 4.5:1 |
-| light | body text on surface | `#1f1b16` on `#ffffff` | 17.12:1 ✓ | 4.5:1 |
-| light | secondary text on surface | `#675e55` on `#ffffff` | 6.35:1 ✓ | 4.5:1 |
-| light | primary colour (links, buttons, focus) | `#2f5d50` on `#faf7f2` | 7.01:1 ✓ | 3:1 |
-| light | accent colour | `#99682a` on `#faf7f2` | 4.50:1 ✓ | 3:1 |
-| light | focus ring | `#2f5d50` on `#faf7f2` | 7.01:1 ✓ | 3:1 |
-| light | button text on primary (white) | `#ffffff` on `#2f5d50` | 7.49:1 ✓ | 4.5:1 |
-| dark | body text | `#efe9e1` on `#14110e` | 15.60:1 ✓ | 4.5:1 |
-| dark | secondary text | `#a89d90` on `#14110e` | 7.07:1 ✓ | 4.5:1 |
-| dark | body text on surface | `#efe9e1` on `#1c1814` | 14.63:1 ✓ | 4.5:1 |
-| dark | secondary text on surface | `#a89d90` on `#1c1814` | 6.63:1 ✓ | 4.5:1 |
-| dark | primary colour (links, buttons, focus) | `#7fb8a6` on `#14110e` | 8.34:1 ✓ | 3:1 |
-| dark | accent colour | `#d9a55a` on `#14110e` | 8.49:1 ✓ | 3:1 |
-| dark | focus ring | `#7fb8a6` on `#14110e` | 8.34:1 ✓ | 3:1 |
-| dark | button text on primary (near-black) | `#111111` on `#7fb8a6` | 8.37:1 ✓ | 4.5:1 |
+| light | body text | `#0a0a0a` on `#ffffff` | 19.80:1 ✓ | 4.5:1 |
+| light | secondary text | `#5e5e5e` on `#ffffff` | 6.48:1 ✓ | 4.5:1 |
+| light | body text on surface | `#0a0a0a` on `#f5f5f5` | 18.16:1 ✓ | 4.5:1 |
+| light | secondary text on surface | `#5e5e5e` on `#f5f5f5` | 5.95:1 ✓ | 4.5:1 |
+| light | primary colour (links, buttons, focus) | `#e8460f` on `#ffffff` | 3.95:1 ✓ | 3:1 |
+| light | accent colour | `#0a0a0a` on `#ffffff` | 19.80:1 ✓ | 3:1 |
+| light | focus ring | `#e8460f` on `#ffffff` | 3.95:1 ✓ | 3:1 |
+| light | button text on primary (near-black) | `#111111` on `#e8460f` | 4.78:1 ✓ | 4.5:1 |
+| dark | body text | `#f4f4f0` on `#0a0a0a` | 17.96:1 ✓ | 4.5:1 |
+| dark | secondary text | `#a3a3a3` on `#0a0a0a` | 7.85:1 ✓ | 4.5:1 |
+| dark | body text on surface | `#f4f4f0` on `#141414` | 16.71:1 ✓ | 4.5:1 |
+| dark | secondary text on surface | `#a3a3a3` on `#141414` | 7.30:1 ✓ | 4.5:1 |
+| dark | primary colour (links, buttons, focus) | `#ff6a2b` on `#0a0a0a` | 6.93:1 ✓ | 3:1 |
+| dark | accent colour | `#f4f4f0` on `#0a0a0a` | 17.96:1 ✓ | 3:1 |
+| dark | focus ring | `#ff6a2b` on `#0a0a0a` | 6.93:1 ✓ | 3:1 |
+| dark | button text on primary (near-black) | `#111111` on `#ff6a2b` | 6.61:1 ✓ | 4.5:1 |
 
 ## Site map
 
