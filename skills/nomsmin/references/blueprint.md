@@ -18,6 +18,7 @@ Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
 ## Commands
 
 ```bash
+node <skill-dir>/scripts/blueprint.mjs init-lean      <project-dir> --name "My Shop" --type store --preset warm-craft # 50ms Lean starter
 node <skill-dir>/scripts/blueprint.mjs validate       <project-dir>          # errors + warnings
 node <skill-dir>/scripts/blueprint.mjs render         <project-dir>          # writes blueprint.html + blueprint.md
 node <skill-dir>/scripts/blueprint.mjs slice          <project-dir> --phase 4  # build brief for one phase

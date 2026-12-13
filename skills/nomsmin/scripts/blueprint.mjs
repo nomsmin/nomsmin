@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Nomsmin blueprint tool. Node 18+, no dependencies.
 //
+//   node blueprint.mjs init-lean      <project-dir> --name <site> [--type store|saas|booking|content] [--preset <id>]
 //   node blueprint.mjs validate       <project-dir | blueprint.json>
 //   node blueprint.mjs render         <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
 //   node blueprint.mjs slice          <project-dir | blueprint.json> --phase <0-9>
@@ -27,6 +28,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
+  LEAN_PHASES, initLeanBlueprint,
   stripComments, hasExecutablePermissionCheck, detectThinPageViolations,
   renderImpact, renderContext, renderSessionBrief, runDrift,
   scaffoldProject, renderScaffoldTests, ingestTestResults,
@@ -65,12 +67,24 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
+  console.log("Usage: node blueprint.mjs <init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
 
 const NOMSMIN_VERSION = ((() => { try { return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "SKILL.md"), "utf8"); } catch { return ""; } })().match(/version:\s*"?([\d.]+)/) || [])[1] || "?";
+
+// init-lean creates a starter blueprint before loading it
+if (cmd === "init-lean") {
+  const dir = path.resolve(target);
+  const { outPath } = initLeanBlueprint(dir, {
+    name: opt("name") || path.basename(dir),
+    type: opt("type") || "store",
+    preset: opt("preset") || "swiss-saas",
+    description: opt("description") || "",
+  });
+  console.log(`✓ Created Lean Launch blueprint at ${path.relative(process.cwd(), outPath) || outPath}`);
+}
 
 // ---------- load + normalise ----------
 const jsonPath = target.endsWith(".json") ? path.resolve(target)
@@ -100,9 +114,11 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: bp.track === "lean" ? "lean" : "full", updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
+const ACTIVE_PHASES = BP.meta.track === "lean" ? LEAN_PHASES : PHASES;
+const MAX_PHASE = BP.meta.track === "lean" ? 4 : 9;
 
 // ---------- brand defaults, contrast & theme.css ----------
 const DEFAULT_TYPOGRAPHY = {
@@ -496,7 +512,7 @@ function renderMarkdown(bp, v) {
       L.push(`### ${n.label}${n.route ? ` (\`${n.route}\`)` : ""}`);
       const facts = [`id \`${n.id}\``, `area ${n.area}`];
       if (n.access) facts.push(`access ${n.access}`);
-      if (n.phase !== undefined) facts.push(`phase ${n.phase} (${PHASES[n.phase]})`);
+      if (n.phase !== undefined) facts.push(`phase ${n.phase} (${ACTIVE_PHASES[n.phase] || "?"})`);
       facts.push(`status ${n.status}`);
       L.push(`- ${facts.join(" · ")}`);
       if (n.file) L.push(`- File: \`${n.file}\``);
@@ -521,7 +537,7 @@ function renderMarkdown(bp, v) {
 function renderSlice(bp, phase) {
   const inPhase = bp.nodes.filter((n) => n.phase === phase);
   const ids = new Set(inPhase.map((n) => n.id));
-  const L = [`# Phase ${phase}: ${PHASES[phase]} (build brief for ${bp.meta.site})`, ""];
+  const L = [`# Phase ${phase}: ${ACTIVE_PHASES[phase]} (build brief for ${bp.meta.site}${bp.meta.track === "lean" ? " · Lean Launch" : ""})`, ""];
   if (!inPhase.length) { L.push("Nothing in the blueprint is assigned to this phase."); return L.join("\n"); }
   const todo = inPhase.filter((n) => n.status === "planned" || n.status === "building");
   L.push(`${inPhase.length} items in this phase, ${todo.length} still to build. Build to these file paths. If reality differs, update blueprint.json first.`, "");
@@ -903,7 +919,7 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 
 // Runs in the browser. Embedded via Function.prototype.toString, so it must be self-contained.
 function clientApp(BP) {
-  const PH = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Core features", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
+  const PH = BP.phases || ["Plan", "Foundation", "Auth and roles", "Admin shell", "Core features", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
   const KIND = { page: ["Page", "var(--k-page)"], section: ["Section", "var(--k-section)"], action: ["Action", "var(--k-action)"], permission: ["Permission", "var(--k-permission)"],
     table: ["Data table", "var(--k-table)"], event: ["Event", "var(--k-event)"], email: ["Email", "var(--k-effect)"], job: ["Background job", "var(--k-effect)"], service: ["Outside service", "var(--k-effect)"],
     area: ["Area", "var(--k-area)"], root: ["Site", "var(--k-area)"], group: ["Group", "var(--k-area)"] };
@@ -1076,7 +1092,7 @@ function clientApp(BP) {
     ].join("\n");
   }
   function buildUpdatedBlueprintJson() {
-    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, updated: new Date().toISOString().slice(0, 10) };
+    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, ...(BP.track === "lean" ? { track: "lean" } : {}), updated: new Date().toISOString().slice(0, 10) };
     if (BP.description) outObj.description = BP.description;
     outObj.brand = brandState;
     outObj.nodes = BP.nodes;
@@ -1280,7 +1296,7 @@ function clientApp(BP) {
   // ---------- build plan ----------
   function renderPlan() {
     let html = "";
-    for (let ph = 0; ph <= 9; ph++) {
+    for (let ph = 0; ph < PH.length; ph++) {
       const items = BP.nodes.filter((n) => n.phase === ph && (state.area === "all" || n.area === state.area) && matches(n)); if (!items.length) continue;
       const d = items.filter(done).length, pct = Math.round((d / items.length) * 100);
       const groups = Object.keys(LAYER).map((t) => [t, items.filter((n) => n.type === t)]).filter(([, a]) => a.length);
@@ -1772,7 +1788,8 @@ function clientApp(BP) {
 }
 
 function renderHtml(bp, v, { fragment, security, certificate, incidents }) {
-  const data = { site: bp.meta.site, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
+  const phases = bp.meta.track === "lean" ? LEAN_PHASES : PHASES;
+  const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
     security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [] };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
@@ -1784,7 +1801,7 @@ ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${
 <div class="app" id="app">
   <header class="topbar">
     <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
-    <div class="site"><b>${esc(bp.meta.site)}</b><span>Nomsmin blueprint${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
+    <div class="site"><b>${esc(bp.meta.site)}</b><span>${bp.meta.track === "lean" ? "Lean Launch" : "Nomsmin blueprint"}${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
     <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button><button data-view="maintenance">Maintenance</button></nav>
     <span class="spacer"></span>
     <div class="overall" id="overall"></div>
@@ -1829,7 +1846,8 @@ function requiredChecks(bp) {
     ...bp.nodes.filter((n) => n.type === "action" && n.access === "system").map((n) => `verify.${n.id}`),
     ...perUserTables(bp).map((n) => `idor.${n.id}`),
   ];
-  const categories = ["auth", "authorization", "idor", "injection", "network", "secrets", "api", ...(moneyActions(bp).length ? ["payments"] : [])];
+  const hasAccount = perUserTables(bp).length > 0 || bp.nodes.some((n) => n.area === "account");
+  const categories = ["auth", "authorization", ...(hasAccount ? ["idor"] : []), "injection", "network", "secrets", "api", ...(moneyActions(bp).length ? ["payments"] : [])];
   return { ids, categories };
 }
 function readJsonIf(p) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } }
@@ -1917,7 +1935,14 @@ const v = validate(BP);
 const docsDir = path.dirname(jsonPath);
 const incidents = loadIncidents(docsDir);
 
-if (cmd === "validate") {
+if (cmd === "init-lean") {
+  const htmlFile = path.join(docsDir, "blueprint.html"), mdFile = path.join(docsDir, "blueprint.md");
+  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: false, security: null, certificate: null, incidents }));
+  fs.writeFileSync(mdFile, renderMarkdown(BP, v));
+  console.log(`✓ Validated (${BP.nodes.length} nodes, ${BP.links.length} links) and rendered blueprint.html + blueprint.md`);
+  console.log("  Next: open blueprint.html (Brand tab) to customize logo/colours, then run `blueprint.mjs scaffold <project>` for Phase 1.");
+  process.exit(v.errors.length ? 1 : 0);
+} else if (cmd === "validate") {
   console.log(`Blueprint: ${BP.meta.site} (${BP.nodes.length} nodes, ${BP.links.length} links)`);
   if (!v.errors.length && !v.warnings.length) console.log("✓ No problems found.");
   if (v.errors.length) { console.log(`\n${v.errors.length} error(s):`); v.errors.forEach((e) => console.log("  ✗ " + e)); }
@@ -1941,12 +1966,12 @@ if (cmd === "validate") {
   if (v.errors.length) console.log(`(${v.errors.length} validation error(s) are shown as a warning on the page. Run validate.)`);
 } else if (cmd === "slice") {
   const phase = Number(opt("phase"));
-  if (!Number.isInteger(phase) || phase < 0 || phase > 9) { console.error("Give --phase 0-9"); process.exit(1); }
+  if (!Number.isInteger(phase) || phase < 0 || phase > MAX_PHASE) { console.error(`Give --phase 0-${MAX_PHASE}`); process.exit(1); }
   console.log(renderSlice(BP, phase));
 } else if (cmd === "context") {
   const phase = Number(opt("phase"));
-  if (!Number.isInteger(phase) || phase < 0 || phase > 9) { console.error("Give --phase 0-9"); process.exit(1); }
-  console.log(renderContext(BP, projectDir, phase, PHASES));
+  if (!Number.isInteger(phase) || phase < 0 || phase > MAX_PHASE) { console.error(`Give --phase 0-${MAX_PHASE}`); process.exit(1); }
+  console.log(renderContext(BP, projectDir, phase, ACTIVE_PHASES));
 } else if (cmd === "impact") {
   const nodeId = rest.find((a) => !a.startsWith("--"));
   if (!nodeId) { console.error("Give a node id, e.g.: blueprint.mjs impact <project> action.order.refund"); process.exit(1); }
@@ -1954,7 +1979,7 @@ if (cmd === "validate") {
   console.log(res.text);
   process.exit(res.ok ? 0 : 1);
 } else if (cmd === "brief") {
-  const brief = renderSessionBrief(BP, projectDir, docsDir, incidents, PHASES);
+  const brief = renderSessionBrief(BP, projectDir, docsDir, incidents, ACTIVE_PHASES);
   if (opt("out")) {
     const outFile = path.resolve(opt("out"));
     fs.mkdirSync(path.dirname(outFile), { recursive: true });

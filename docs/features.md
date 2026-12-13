@@ -10,7 +10,8 @@ The first thing Nomsmin asks is how you want to begin.
 
 | Start | What happens |
 | --- | --- |
-| From scratch | Answer a few setup questions, approve the blueprint, build phase by phase. |
+| From scratch — Lean Launch | 4 fast phases for solo founders & MVPs: 5 quick questions, instant `init-lean` blueprint, live branded screen on `localhost:3000` in Phase 1, full security gate at launch, zero-rewrite upgrade to Full System anytime. |
+| From scratch — Full System | Answer setup questions, approve the blueprint, build all 10 phases with moderator permissions, 2FA, page composer and staging. |
 | Rebuild my site | Give it your existing site (yours or a client's, with permission). It recaptures the look across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
 | Add to a project | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
 | A quick demo | A clickable system in hours: seeded data, a role switcher and a fake checkout behind a password, built so it upgrades into the real thing without a rewrite. |

@@ -10,18 +10,178 @@ const exists = (p) => { try { fs.accessSync(p); return true; } catch { return fa
 const readText = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return null; } };
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
 
+export const LEAN_PHASES = ["Plan", "Live App & Foundation", "Auth, Core & Owner Admin", "Payments & Deploy", "Launch Security Check"];
+
+const LEAN_PHASE_REFS = {
+  0: { refs: ["lean-launch.md"], companions: ["impeccable (optional brand polish)"] },
+  1: { refs: ["lean-launch.md (§ Phase 1)", "brand-theme.md (§ One theme file)"], companions: ["ponytail (minimal setup)"] },
+  2: { refs: ["lean-launch.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)"], companions: ["ponytail"] },
+  3: { refs: ["lean-launch.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)"], companions: ["ponytail"] },
+  4: { refs: ["lean-launch.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
+};
+
 const PHASE_REFS = {
-  0: { refs: ["architecture.md", "blueprint.md", "brand-theme.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["architecture.md", "build-phases.md", "brand-theme.md", "forms-errors-media.md", "deployment-ops.md", "security.md"], companions: ["ponytail (minimal setup)"] },
-  2: { refs: ["roles-permissions.md", "security.md"], companions: ["ponytail", "security-review (if installed)"] },
-  3: { refs: ["admin-panel.md", "ui-patterns.md", "brand-theme.md", "forms-errors-media.md", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
-  4: { refs: ["products-orders.md", "forms-errors-media.md", "performance.md"], companions: ["ponytail", "graphify (impact queries)"] },
-  5: { refs: ["payments-events.md", "deployment-ops.md", "risk-flags.md"], companions: ["ponytail", "graphify"] },
-  6: { refs: ["content.md", "ui-patterns.md", "brand-theme.md", "forms-errors-media.md"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
-  7: { refs: ["customer-side.md", "brand-theme.md", "performance.md", "ui-patterns.md"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
-  8: { refs: ["launch-check.md", "attack-tests.md", "security.md", "performance.md", "deployment-ops.md", "maintenance-console.md"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
+  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)"], companions: ["ponytail (minimal setup)"] },
+  2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
+  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults — skip Motion defaults if Emil is installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
+  5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
+  6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
+  7: { refs: ["customer-side.md", "performance.md (§ Front end)", "ui-patterns.md (§ Reduced motion)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
+  8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
   9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },
 };
+
+const LEAN_PRESETS = {
+  "warm-craft": { fonts: { display: "Fraunces", body: "Hind Siliguri", mono: "DM Mono" }, colors: { background: "#faf7f2", surface: "#ffffff", surface2: "#f2ede4", text: "#1f1b16", muted: "#675e55", border: "#e4ddd2", primary: "#2f5d50", accent: "#99682a", focus: "#2f5d50" }, dark: { background: "#14110e", surface: "#1c1814", surface2: "#25201b", text: "#efe9e1", muted: "#a89d90", border: "#312a24", primary: "#7fb8a6", accent: "#d9a55a", focus: "#7fb8a6" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "16px", borderWidth: "1px", spaceBase: "4px" } },
+  "swiss-saas": { fonts: { display: "Plus Jakarta Sans", body: "Inter", mono: "JetBrains Mono" }, colors: { background: "#ffffff", surface: "#f8fafc", surface2: "#f1f5f9", text: "#0f172a", muted: "#475569", border: "#e2e8f0", primary: "#1d4ed8", accent: "#0f766e", focus: "#1d4ed8" }, dark: { background: "#0b0f19", surface: "#111827", surface2: "#1e293b", text: "#f8fafc", muted: "#94a3b8", border: "#1f2937", primary: "#60a5fa", accent: "#2dd4bf", focus: "#60a5fa" }, shape: { radiusSm: "6px", radiusMd: "8px", radiusLg: "12px", borderWidth: "1px", spaceBase: "4px" } },
+  "editorial":  { fonts: { display: "Playfair Display", body: "DM Sans", mono: "DM Mono" }, colors: { background: "#f9f8f6", surface: "#ffffff", surface2: "#f0eee9", text: "#18181b", muted: "#52525b", border: "#e4e4e7", primary: "#18181b", accent: "#92400e", focus: "#18181b" }, dark: { background: "#0f0f10", surface: "#18181b", surface2: "#222226", text: "#f4f4f5", muted: "#a1a1aa", border: "#27272a", primary: "#e4e4e7", accent: "#f59e0b", focus: "#e4e4e7" }, shape: { radiusSm: "2px", radiusMd: "4px", radiusLg: "8px", borderWidth: "1px", spaceBase: "4px" } },
+  "clinical":   { fonts: { display: "Outfit", body: "Inter", mono: "DM Mono" }, colors: { background: "#f8fbfb", surface: "#ffffff", surface2: "#edf5f5", text: "#0f292e", muted: "#47666b", border: "#d6e5e7", primary: "#0e7490", accent: "#15803d", focus: "#0e7490" }, dark: { background: "#0b1517", surface: "#122124", surface2: "#192d31", text: "#ecfeff", muted: "#94b4b8", border: "#20393e", primary: "#22d3ee", accent: "#4ade80", focus: "#22d3ee" }, shape: { radiusSm: "8px", radiusMd: "12px", radiusLg: "18px", borderWidth: "1px", spaceBase: "4px" } },
+  "minimal":    { fonts: { display: "Space Grotesk", body: "Inter", mono: "Fira Code" }, colors: { background: "#ffffff", surface: "#fafafa", surface2: "#f4f4f5", text: "#111111", muted: "#525252", border: "#e5e5e5", primary: "#111111", accent: "#2563eb", focus: "#2563eb" }, dark: { background: "#0a0a0a", surface: "#141414", surface2: "#1f1f1f", text: "#fafafa", muted: "#a3a3a3", border: "#262626", primary: "#fafafa", accent: "#60a5fa", focus: "#60a5fa" }, shape: { radiusSm: "4px", radiusMd: "6px", radiusLg: "10px", borderWidth: "1px", spaceBase: "4px" } },
+  "bold-retail":{ fonts: { display: "Sora", body: "Manrope", mono: "DM Mono" }, colors: { background: "#ffffff", surface: "#fbfbfc", surface2: "#f3f4f6", text: "#111827", muted: "#4b5563", border: "#e5e7eb", primary: "#b91c1c", accent: "#047857", focus: "#b91c1c" }, dark: { background: "#111317", surface: "#191c22", surface2: "#22262e", text: "#f9fafb", muted: "#9ca3af", border: "#2d323c", primary: "#f87171", accent: "#34d399", focus: "#f87171" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "14px", borderWidth: "1px", spaceBase: "4px" } },
+};
+
+export function initLeanBlueprint(projectDir, { name = "My Site", type = "store", preset = "swiss-saas", description = "" } = {}) {
+  const kind = ["store", "saas", "booking", "content"].includes(type) ? type : "store";
+  const pr = LEAN_PRESETS[preset] || LEAN_PRESETS["swiss-saas"];
+  const brand = {
+    name,
+    tagline: description || `Built with Nomsmin Lean Launch (${kind}).`,
+    mode: "auto",
+    adminTheme: "neutral-accent",
+    logo: { light: "", dark: "", favicon: "", alt: name },
+    fonts: pr.fonts,
+    typography: {
+      h1:        { label: "Heading",         font: "display", minSize: "1.75rem",  size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+      h2:        { label: "Medium heading",  font: "display", minSize: "1.375rem", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
+      h3:        { label: "Small heading",   font: "display", minSize: "1.125rem", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
+      body1:     { label: "Body 1",          font: "body",    minSize: "1rem",     size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
+      body2:     { label: "Body 2",          font: "body",    minSize: "0.875rem", size: "0.9375rem", weight: 400, lineHeight: 1.55, letterSpacing: "0em" },
+      paragraph: { label: "Paragraph",       font: "body",    minSize: "0.9375rem",size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
+      caption:   { label: "Caption / Label", font: "body",    minSize: "0.75rem",  size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
+    },
+    colors: pr.colors,
+    dark: pr.dark,
+    status: { success: "#1f884d", warning: "#b7791f", danger: "#c53030", info: "#2563eb" },
+    shape: pr.shape,
+    motion: { preset: "crisp" },
+  };
+
+  const nodes = [
+    { id: "page.home", type: "page", label: "Home", area: "storefront", route: "/", file: "src/app/page.tsx", phase: 1, status: "planned", about: "Live branded landing screen built in Phase 1." },
+    { id: "page.sign-in", type: "page", label: "Sign in", area: "account", access: "public", route: "/sign-in", parent: "page.home", file: "src/app/(account)/sign-in/page.tsx", phase: 2, status: "planned", about: "Email and password login for customers and owner." },
+    { id: "page.admin", type: "page", label: "Owner dashboard", area: "admin", route: "/admin", file: "src/app/admin/page.tsx", phase: 2, status: "planned", about: "Simple owner back office with today's summary and maintenance health." },
+    { id: "perm.admin:access", type: "permission", label: "admin:access", area: "system", phase: 2, status: "planned", about: "Owner access to the admin panel." },
+    { id: "table.user", type: "table", label: "user", area: "system", phase: 2, status: "planned", about: "Single people table for owner and customers." },
+    { id: "table.audit_log", type: "table", label: "audit_log", area: "system", phase: 2, status: "planned", about: "Append-only log of owner actions." },
+  ];
+  const links = [
+    ["page.home", "links", "page.sign-in"],
+    ["page.sign-in", "links", "page.admin"],
+    ["page.admin", "requires", "perm.admin:access"],
+    ["page.admin", "reads", "table.user"],
+  ];
+
+  if (kind === "store") {
+    nodes.push(
+      { id: "page.item", type: "page", label: "Product page", area: "storefront", route: "/p/[slug]", parent: "page.home", file: "src/app/(site)/p/[slug]/page.tsx", phase: 2, status: "planned", about: "Product details, price and buy button." },
+      { id: "page.checkout", type: "page", label: "Checkout", area: "storefront", route: "/checkout", parent: "page.item", file: "src/app/(site)/checkout/page.tsx", phase: 3, status: "planned", about: "Server-priced checkout and payment redirect." },
+      { id: "page.account", type: "page", label: "My orders", area: "account", route: "/account", parent: "page.sign-in", file: "src/app/(account)/account/page.tsx", phase: 3, status: "planned", about: "Customer's own orders and downloads." },
+      { id: "action.product.save", type: "action", label: "Save product", area: "admin", file: "src/modules/products/actions.ts", symbol: "saveProduct", phase: 2, status: "planned", about: "Create or edit a product." },
+      { id: "action.order.checkout", type: "action", label: "Start checkout", area: "storefront", file: "src/modules/orders/actions.ts", symbol: "startCheckout", phase: 3, status: "planned", about: "Computes total on server from DB and creates payment session." },
+      { id: "action.payment.webhook", type: "action", label: "Confirm payment webhook", area: "system", access: "system", verify: "Verify provider webhook signature and deduplicate via webhook_event(provider, event_id).", file: "src/app/api/webhooks/payments/route.ts", phase: 3, status: "planned", about: "Idempotently marks order paid and grants access." },
+      { id: "perm.products:edit", type: "permission", label: "products:edit", area: "system", phase: 2, status: "planned", about: "Create and edit products." },
+      { id: "table.product", type: "table", label: "product", area: "system", phase: 2, status: "planned", about: "Products with integer minor-unit prices." },
+      { id: "table.order", type: "table", label: "order", area: "system", phase: 3, status: "planned", about: "Orders and payment status." },
+      { id: "event.order.paid", type: "event", label: "order.paid", area: "system", phase: 3, status: "planned", about: "Emitted once when payment confirms." },
+      { id: "email.order.confirmed", type: "email", label: "Order confirmation email", area: "system", phase: 3, status: "planned", about: "Receipt sent to customer." },
+      { id: "service.payments", type: "service", label: "Payment provider", area: "system", phase: 3, status: "planned", about: "Stripe, bKash or SSLCommerz." },
+    );
+    links.push(
+      ["page.home", "reads", "table.product"], ["page.item", "reads", "table.product"],
+      ["page.item", "calls", "action.order.checkout"], ["page.checkout", "calls", "action.order.checkout"],
+      ["page.account", "reads", "table.order"], ["page.admin", "calls", "action.product.save"],
+      ["action.product.save", "requires", "perm.products:edit"], ["action.product.save", "writes", "table.product"], ["action.product.save", "writes", "table.audit_log"],
+      ["action.order.checkout", "reads", "table.product"], ["action.order.checkout", "writes", "table.order"], ["action.order.checkout", "uses", "service.payments"],
+      ["action.payment.webhook", "writes", "table.order"], ["action.payment.webhook", "emits", "event.order.paid"],
+      ["event.order.paid", "triggers", "email.order.confirmed"],
+    );
+  } else if (kind === "saas") {
+    nodes.push(
+      { id: "page.app", type: "page", label: "App workspace", area: "account", route: "/app", parent: "page.sign-in", file: "src/app/(account)/app/page.tsx", phase: 2, status: "planned", about: "Authenticated product screen scoped to the signed-in customer." },
+      { id: "page.billing", type: "page", label: "Billing & plan", area: "account", route: "/app/billing", parent: "page.app", file: "src/app/(account)/app/billing/page.tsx", phase: 3, status: "planned", about: "Upgrade, manage subscription and view invoices." },
+      { id: "action.plan.subscribe", type: "action", label: "Subscribe to plan", area: "account", file: "src/modules/billing/actions.ts", symbol: "subscribeToPlan", phase: 3, status: "planned", about: "Creates a server-verified checkout session for the chosen plan." },
+      { id: "action.billing.webhook", type: "action", label: "Sync subscription webhook", area: "system", access: "system", verify: "Verify Stripe webhook signature and deduplicate event_id.", file: "src/app/api/webhooks/billing/route.ts", phase: 3, status: "planned", about: "Updates subscription status and entitlements idempotently." },
+      { id: "action.plan.manage", type: "action", label: "Manage plans", area: "admin", file: "src/modules/billing/admin-actions.ts", symbol: "savePlan", phase: 2, status: "planned", about: "Edit plans and server-enforced limits." },
+      { id: "perm.billing:manage", type: "permission", label: "billing:manage", area: "system", phase: 2, status: "planned", about: "Manage plans and subscriptions." },
+      { id: "table.subscription", type: "table", label: "subscription", area: "system", phase: 2, status: "planned", about: "Active plan, trial and renewal dates." },
+      { id: "event.sub.active", type: "event", label: "subscription.activated", area: "system", phase: 3, status: "planned", about: "Fired when a subscription starts or renews." },
+      { id: "email.welcome", type: "email", label: "Welcome & receipt email", area: "system", phase: 3, status: "planned", about: "Confirms active subscription." },
+      { id: "service.payments", type: "service", label: "Stripe Billing", area: "system", phase: 3, status: "planned", about: "Handles recurring charges and billing portal." },
+    );
+    links.push(
+      ["page.app", "reads", "table.subscription"], ["page.billing", "reads", "table.subscription"], ["page.billing", "calls", "action.plan.subscribe"],
+      ["page.admin", "calls", "action.plan.manage"], ["action.plan.manage", "requires", "perm.billing:manage"], ["action.plan.manage", "writes", "table.audit_log"],
+      ["action.plan.subscribe", "writes", "table.subscription"], ["action.plan.subscribe", "uses", "service.payments"],
+      ["action.billing.webhook", "writes", "table.subscription"], ["action.billing.webhook", "emits", "event.sub.active"],
+      ["event.sub.active", "triggers", "email.welcome"],
+    );
+  } else if (kind === "booking") {
+    nodes.push(
+      { id: "page.book", type: "page", label: "Book a slot", area: "storefront", route: "/book", parent: "page.home", file: "src/app/(site)/book/page.tsx", phase: 2, status: "planned", about: "Pick service, date and available UTC time slot." },
+      { id: "page.account", type: "page", label: "My bookings", area: "account", route: "/account", parent: "page.sign-in", file: "src/app/(account)/account/page.tsx", phase: 2, status: "planned", about: "Upcoming bookings, reschedule and cancel." },
+      { id: "action.booking.create", type: "action", label: "Create booking", area: "storefront", file: "src/modules/bookings/actions.ts", symbol: "createBooking", phase: 2, status: "planned", about: "Locks slot in Postgres (exclusion constraint) and creates booking." },
+      { id: "action.booking.manage", type: "action", label: "Manage schedule", area: "admin", file: "src/modules/bookings/admin-actions.ts", symbol: "updateAvailability", phase: 2, status: "planned", about: "Update services and open hours." },
+      { id: "action.payment.webhook", type: "action", label: "Confirm deposit webhook", area: "system", access: "system", verify: "Verify provider webhook signature and deduplicate event_id.", file: "src/app/api/webhooks/payments/route.ts", phase: 3, status: "planned", about: "Confirms booking deposit idempotently." },
+      { id: "perm.bookings:manage", type: "permission", label: "bookings:manage", area: "system", phase: 2, status: "planned", about: "Manage services, hours and bookings." },
+      { id: "table.booking", type: "table", label: "booking", area: "system", phase: 2, status: "planned", about: "Confirmed and pending bookings stored in UTC." },
+      { id: "event.booking.confirmed", type: "event", label: "booking.confirmed", area: "system", phase: 3, status: "planned", about: "Emitted when a booking is confirmed." },
+      { id: "email.booking.confirm", type: "email", label: "Booking confirmation email", area: "system", phase: 3, status: "planned", about: "Sends date, time and calendar invite." },
+      { id: "service.payments", type: "service", label: "Payment provider", area: "system", phase: 3, status: "planned", about: "Optional deposit or full payment." },
+    );
+    links.push(
+      ["page.book", "reads", "table.booking"], ["page.book", "calls", "action.booking.create"], ["page.account", "reads", "table.booking"],
+      ["page.admin", "calls", "action.booking.manage"], ["action.booking.manage", "requires", "perm.bookings:manage"], ["action.booking.manage", "writes", "table.audit_log"],
+      ["action.booking.create", "writes", "table.booking"], ["action.booking.create", "uses", "service.payments"],
+      ["action.payment.webhook", "writes", "table.booking"], ["action.payment.webhook", "emits", "event.booking.confirmed"],
+      ["event.booking.confirmed", "triggers", "email.booking.confirm"],
+    );
+  } else {
+    nodes.push(
+      { id: "page.contact", type: "page", label: "Contact / quote", area: "storefront", route: "/contact", parent: "page.home", file: "src/app/(site)/contact/page.tsx", phase: 2, status: "planned", about: "Rate-limited inquiry form that lands in the owner inbox." },
+      { id: "action.lead.submit", type: "action", label: "Submit inquiry", area: "storefront", file: "src/modules/leads/actions.ts", symbol: "submitInquiry", phase: 2, status: "planned", about: "Validates inquiry with Zod, rate-limits, and notifies owner." },
+      { id: "action.content.save", type: "action", label: "Save page or post", area: "admin", file: "src/modules/content/actions.ts", symbol: "saveContent", phase: 2, status: "planned", about: "Edit site copy and publish posts." },
+      { id: "perm.content:edit", type: "permission", label: "content:edit", area: "system", phase: 2, status: "planned", about: "Edit and publish site content." },
+      { id: "table.post", type: "table", label: "post", area: "system", phase: 2, status: "planned", about: "Editable pages, case studies and posts." },
+      { id: "table.lead", type: "table", label: "lead", area: "system", phase: 2, status: "planned", about: "Customer inquiries and quote requests." },
+      { id: "event.lead.created", type: "event", label: "lead.created", area: "system", phase: 3, status: "planned", about: "Emitted when a visitor submits an inquiry." },
+      { id: "email.lead.notify", type: "email", label: "Owner lead alert email", area: "system", phase: 3, status: "planned", about: "Emails the owner when a new lead arrives." },
+    );
+    links.push(
+      ["page.home", "reads", "table.post"], ["page.contact", "calls", "action.lead.submit"],
+      ["page.admin", "reads", "table.lead"], ["page.admin", "calls", "action.content.save"],
+      ["action.content.save", "requires", "perm.content:edit"], ["action.content.save", "writes", "table.post"], ["action.content.save", "writes", "table.audit_log"],
+      ["action.lead.submit", "writes", "table.lead"], ["action.lead.submit", "emits", "event.lead.created"],
+      ["event.lead.created", "triggers", "email.lead.notify"],
+    );
+  }
+
+  const bp = {
+    nomsmin_blueprint: 1,
+    site: name,
+    track: "lean",
+    updated: new Date().toISOString().slice(0, 10),
+    description: description || `${name} — Lean Launch (${kind}) starter blueprint. Upgrade to Full System anytime without a rewrite.`,
+    brand,
+    nodes,
+    links,
+  };
+  const outPath = path.join(projectDir, "docs", "nomsmin", "blueprint.json");
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(bp, null, 2) + "\n");
+  return { outPath, bp };
+}
 
 // ---------- AST-like static code checks (zero dependencies) ----------
 export function stripComments(src) {
@@ -178,7 +338,8 @@ export function renderImpact(bp, nodeId, incidents = []) {
 
 // ---------- 2. Coding Brain: context (token-budget router) ----------
 export function renderContext(bp, projectDir, phase, phasesList) {
-  const cfg = PHASE_REFS[phase] || { refs: [], companions: [] };
+  const isLean = bp.meta.track === "lean";
+  const cfg = (isLean ? LEAN_PHASE_REFS[phase] : PHASE_REFS[phase]) || { refs: [], companions: [] };
   const inPhase = bp.nodes.filter((n) => n.phase === phase);
   const phaseFiles = [...new Set(inPhase.map((n) => n.file).filter(Boolean))];
   const docsDir = exists(path.join(projectDir, "docs", "nomsmin")) ? "docs/nomsmin" : "docs/nodmin";
@@ -188,9 +349,9 @@ export function renderContext(bp, projectDir, phase, phasesList) {
   const hasGraph = exists(path.join(projectDir, "graphify-out"));
 
   const L = [
-    `# Token-budget context for Phase ${phase}: ${phasesList[phase]} (${bp.meta.site})`,
+    `# Token-budget context for Phase ${phase}: ${phasesList[phase]} (${bp.meta.site}${isLean ? " · Lean Launch" : ""})`,
     "",
-    "Load **only** the files below so you stay fast and accurate without burning context:",
+    "Load **only** the files/sections below so you stay fast and accurate without burning context:",
     "",
     "## 1. Nomsmin references to read",
     ...cfg.refs.map((r) => `- \`references/${r}\``),
@@ -214,15 +375,17 @@ export function renderContext(bp, projectDir, phase, phasesList) {
 
 // ---------- 3. Coding Brain: session-brief (instant handoff capsule) ----------
 export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesList) {
+  const isLean = bp.meta.track === "lean";
+  const maxPhase = isLean ? 4 : 9;
   const counts = { tested: 0, built: 0, building: 0, planned: 0 };
   for (const n of bp.nodes) counts[n.status] = (counts[n.status] || 0) + 1;
   const total = bp.nodes.length || 1;
   const donePct = Math.round(((counts.built + counts.tested) / total) * 100);
   let activePhase = 0;
-  for (let p = 0; p <= 9; p++) {
+  for (let p = 0; p <= maxPhase; p++) {
     const items = bp.nodes.filter((n) => n.phase === p);
     if (items.some((n) => n.status === "building" || n.status === "planned")) { activePhase = p; break; }
-    if (items.length) activePhase = Math.min(p + 1, 9);
+    if (items.length) activePhase = Math.min(p + 1, maxPhase);
   }
   const openInc = incidents.filter((i) => i.status !== "fixed");
   const lessonsPath = path.join(docsDir, "lessons.md");
@@ -233,6 +396,7 @@ export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesLis
     `# Session Brief: ${bp.meta.site}`,
     `generated: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`,
     "",
+    `- **Track:** ${isLean ? "Lean Launch (4 phases)" : "Full System (10 phases)"}`,
     `- **Progress:** ${donePct}% built (${counts.tested} tested · ${counts.built} built · ${counts.building} building · ${counts.planned} planned of ${bp.nodes.length})`,
     `- **Active phase:** Phase ${activePhase} (${phasesList[activePhase]})`,
     `- **Open incidents:** ${openInc.length}${openInc.length ? ` (${openInc.slice(0, 3).map((i) => `${i.id}: ${i.summary}`).join("; ")})` : " — system healthy"}`,
@@ -393,6 +557,39 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
         "  const where = input.route || node?.route || node?.label || input.node;",
         "  const when = at.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';",
         "  return `At ${when}, ${input.who} ${input.what} on ${where}, and it failed because ${input.cause}.`;",
+        "}",
+        "",
+      ].join("\n"),
+    },
+    {
+      rel: "src/app/page.tsx",
+      content: [
+        `// Starter branded first screen generated by Nomsmin for ${bp.meta.site}.`,
+        "// Uses only tokens from src/styles/theme.css — zero raw colour literals.",
+        'import Link from "next/link";',
+        "",
+        "export default function HomePage() {",
+        "  return (",
+        '    <main className="min-h-dvh bg-bg text-text flex flex-col">',
+        '      <header className="border-b border-border bg-surface">',
+        '        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">',
+        `          <span className="type-h3">${bp.meta.site.replace(/</g, "&lt;")}</span>`,
+        '          <nav className="flex items-center gap-4 text-sm text-text-muted">',
+        '            <Link href="/sign-in" className="hover:text-text">Sign in</Link>',
+        '            <Link href="/admin" className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-contrast">Admin</Link>',
+        "          </nav>",
+        "        </div>",
+        "      </header>",
+        '      <section className="mx-auto flex max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-16">',
+        `        <h1 className="type-h1 text-balance">${bp.meta.site.replace(/</g, "&lt;")}</h1>`,
+        `        <p className="type-body1 text-text-muted">${(bp.meta.brand?.tagline || bp.meta.description || "Your branded full-stack app is live locally.").replace(/</g, "&lt;")}</p>`,
+        '        <div className="flex flex-wrap gap-3">',
+        '          <Link href="/sign-in" className="rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-contrast">Get started</Link>',
+        '          <Link href="/admin" className="rounded-md border border-border bg-surface px-5 py-2.5 font-medium text-text">Open admin</Link>',
+        "        </div>",
+        "      </section>",
+        "    </main>",
+        "  );",
         "}",
         "",
       ].join("\n"),

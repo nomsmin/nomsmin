@@ -47,16 +47,17 @@ node <this-skill-dir>/scripts/check-companions.mjs <project-dir>
 - **scan-project** reports the framework, auth, ORM, database, user tables, admin routes, payment libraries and red flags.
 - **check-companions** finds which companion skills are installed across every agent's skill folders (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok, Kimi, OpenClaw, Copilot), flags overlaps, and says what to install, skip or replace. Read `references/companion-skills.md` to act on the result. Missing companions are a recommendation, never a blocker.
 
-Then ask **the first question before anything else: how should we start?**
+Then ask **the first question before anything else: how should we start, and which track?**
 
 | Start | When | Read |
 | --- | --- | --- |
-| **From scratch** | A brand-new site | continue to Step 2 |
-| **Rebuild my existing site** | The user wants their current site's look recreated on a proper system (needs a URL or export; the site must be theirs or a client's, with permission) | `site-rebuild.md` first, then Step 2 |
-| **Add to a project I already have** | scan-project found an existing app | `existing-project.md` first (stop and ask, never merge: two auth systems or two user tables is the classic disaster), then Step 2 |
-| **A quick demo** | Something to show a client or test an idea, not a live site | `demo-mode.md`, then a short Step 2 |
+| **From scratch — Lean Launch (recommended for solo builders / MVPs)** | 4 fast phases, live branded screen on `localhost:3000` in 10 minutes, zero enterprise bloat, upgrades to Full System anytime without a rewrite | `lean-launch.md` (run `blueprint.mjs init-lean` in Phase 0) |
+| **From scratch — Full System** | Team with staff/moderators, multi-tenant SaaS, page composer, staging + full 10-phase enterprise pipeline | continue to Step 2 |
+| **Rebuild my existing site** | Recreate your own (or authorized client's) site look on a proper system | `site-rebuild.md` first, then Step 2 |
+| **Add to a project I already have** | `scan-project` found an existing app | `existing-project.md` first (stop and ask, never merge auth/user tables), then Step 2 |
+| **A quick demo** | Clickable pitch prototype, not a live site | `demo-mode.md`, then a short Step 2 |
 
-Record the choice as `start_mode` in `decisions.md`. Rebuild and demo still go through the setup questions and the blueprint; they change how the build runs, not whether it's planned.
+Record `start_mode` and `track` (`lean` | `full`) in `decisions.md`. Lean Launch skips heavy ceremony (5 setup questions, `blueprint.mjs init-lean`, 1–2 references per phase) while keeping the core safety floor (server-side auth, server-side money, secret hygiene, backups).
 
 ## Step 2: Setup questions
 
@@ -85,7 +86,7 @@ One phase at a time. Load **only** the reference files listed for the phase you'
 | # | Phase | What gets built | Read |
 | --- | --- | --- | --- |
 | 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (visual map + Brand studio for logos, colours, fonts & type scale). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `brand-theme.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `design-reference.md`, `existing-project.md` or `multi-tenant.md` by start mode |
-| 1 | Foundation | Next.js + Postgres, local Docker stack, folders, env validation, migrations, generated `theme.css`, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md`, `build-phases.md`, `brand-theme.md`, `forms-errors-media.md`, `deployment-ops.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
+| 1 | Foundation & first live screen | Next.js + Postgres, generated `theme.css` + **working branded home screen on `localhost:3000`**, env validation, migrations, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md` (§ 1–3), `build-phases.md`, `brand-theme.md`, `forms-errors-media.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
 | 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator (plus the pack's roles), permission checklist, server-side checks, audit log | `roles-permissions.md`, the pack, `security.md` (Auth) |
 | 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, plain-language Maintenance Console (`/admin/maintenance`), the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md`, `forms-errors-media.md`, `maintenance-console.md`, the pack |
 | 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons, presigned uploads | `products-orders.md`, `forms-errors-media.md`, the pack, `performance.md` (Back end) |

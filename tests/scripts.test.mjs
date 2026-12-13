@@ -214,6 +214,97 @@ test("Scaffolder, Proof Engine (scaffold-tests + ingest-results), Maintenance Co
   }
 });
 
+test("End-to-end dogfood: Lean Launch full lifecycle (init-lean -> scaffold -> build -> drift -> ingest -> certify -> gate --certified)", () => {
+  // Verify all 4 Lean types generate valid, zero-error blueprints
+  for (const kind of ["store", "saas", "booking", "content"]) {
+    const d = tmpDir(`nomsmin-lean-${kind}-`);
+    try {
+      const init = runNode(bpScript, ["init-lean", d, "--name", `Demo ${kind}`, "--type", kind, "--preset", "warm-craft"]);
+      assert.equal(init.status, 0, `${kind} init-lean failed: ${init.stderr || init.stdout}`);
+      const val = runNode(bpScript, ["validate", d]);
+      assert.equal(val.status, 0, `${kind} validate failed: ${val.stderr || val.stdout}`);
+      assert.match(val.stdout, /No problems found/);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  // Full Phase 0 -> Phase 4 dogfood build of a Lean Launch store
+  const dir = tmpDir("nomsmin-dogfood-");
+  try {
+    // Phase 0: init-lean generates blueprint.json + blueprint.html + blueprint.md
+    assert.equal(runNode(bpScript, ["init-lean", dir, "--name", "PixelKit", "--type", "store", "--preset", "swiss-saas"]).status, 0);
+    const html = fs.readFileSync(path.join(dir, "docs", "nomsmin", "blueprint.html"), "utf8");
+    assert.match(html, /Lean Launch/);
+
+    // Context router in Lean mode stays minimal (only 2 refs, not 6!)
+    const ctx1 = runNode(bpScript, ["context", dir, "--phase", "1"]);
+    assert.equal(ctx1.status, 0);
+    assert.match(ctx1.stdout, /lean-launch\.md/);
+    assert.doesNotMatch(ctx1.stdout, /deployment-ops\.md/);
+
+    // Phase 1: scaffold emits theme.css + permissions.ts + incidents.ts + branded starter src/app/page.tsx
+    assert.equal(runNode(bpScript, ["scaffold", dir]).status, 0);
+    assert.ok(fs.existsSync(path.join(dir, "src", "app", "page.tsx")));
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+
+    // Phase 2 & 3: build all planned files cleanly with real requirePermission() guards
+    const write = (rel, body) => {
+      const p = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, body);
+    };
+    write("src/app/(account)/sign-in/page.tsx", "export default function SignIn() { return null; }\n");
+    write("src/app/admin/page.tsx", "export default function Admin() { return null; }\n");
+    write("src/app/(site)/p/[slug]/page.tsx", "export default function Product() { return null; }\n");
+    write("src/app/(site)/checkout/page.tsx", "export default function Checkout() { return null; }\n");
+    write("src/app/(account)/account/page.tsx", "export default function Account() { return null; }\n");
+    write("src/modules/products/actions.ts", 'export async function saveProduct(actor: any) { await requirePermission(actor, "products:edit"); return { ok: true }; }\n');
+    write("src/modules/orders/actions.ts", "export async function startCheckout() { return { ok: true }; }\n");
+    write("src/app/api/webhooks/payments/route.ts", "export async function POST() { return new Response('ok'); }\n");
+
+    const chk = runNode(bpScript, ["check", dir, "--update"]);
+    assert.equal(chk.status, 0, chk.stderr || chk.stdout);
+    const dr = runNode(bpScript, ["drift", dir]);
+    assert.equal(dr.status, 0, dr.stderr || dr.stdout);
+
+    // Phase 4: scaffold-tests -> ingest-results (passing all required checks) -> certify -> verify -> gate --certified
+    const specFile = path.join(dir, "tests", "security", "attack.spec.ts");
+    assert.equal(runNode(bpScript, ["scaffold-tests", dir, "--out", specFile]).status, 0);
+
+    const vitestJson = path.join(dir, "vitest-report.json");
+    fs.writeFileSync(vitestJson, JSON.stringify({
+      testResults: [{
+        name: specFile,
+        assertionResults: [
+          { title: "[authz.action.product.save] rejects unauthorized caller", status: "passed" },
+          { title: "[verify.action.payment.webhook] rejects forged and replays safely", status: "passed" },
+          { title: "[idor.table.order] blocks cross-user order access", status: "passed" },
+          { title: "[auth.rate-limit] login rate limit works", status: "passed" },
+          { title: "[injection.xss] stored XSS inert", status: "passed" },
+          { title: "[network.headers] CSP and HSTS set", status: "passed" },
+          { title: "[secrets.bundle] no leaked keys", status: "passed" },
+          { title: "[api.validation] unknown fields rejected", status: "passed" },
+        ],
+      }],
+    }));
+    assert.equal(runNode(bpScript, ["ingest-results", dir, vitestJson, "--target", "https://pixelkit.test"]).status, 0);
+    const cert = runNode(bpScript, ["certify", dir]);
+    assert.equal(cert.status, 0, cert.stderr || cert.stdout);
+    assert.equal(runNode(bpScript, ["certify", dir, "--verify"]).status, 0);
+    const gate = runNode(bpScript, ["gate", dir, "--certified"]);
+    assert.equal(gate.status, 0, gate.stderr || gate.stdout);
+    assert.match(gate.stdout, /GATE PASSED/);
+
+    // Session brief reports Lean Launch & 100% built (pages/actions)
+    const br = runNode(bpScript, ["brief", dir]);
+    assert.equal(br.status, 0);
+    assert.match(br.stdout, /Lean Launch \(4 phases\)/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("scan-project detects conflicts and red flags in eval fixture", () => {
   const r = runNode(scanScript, [evalProject]);
   assert.equal(r.status, 0, r.stderr || r.stdout);
