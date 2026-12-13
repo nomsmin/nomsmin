@@ -51,6 +51,22 @@ Do **not** install ECC's hooks, rules or its full set of 300+ skills wholesale: 
 4. **Other admin-panel or full-stack builder skills** (for example "admin-panel", "saas-builder", "dashboard-design"): within a Nomsmin project, Nomsmin owns the plan, structure and security rules. Dashboard-design skills can still help with KPI tiles and charts in Phase 3 if they don't contradict `admin-panel.md`. Tell the user which wins and why.
 5. **Older or duplicate copies of Nomsmin itself:** compare versions. Offer to replace the older one so the agents don't load two different Nomsmins.
 
+## Phase-by-phase Skill Conductor (check before editing, never replace)
+
+Nomsmin never replaces your companion skills. It coordinates them so the agent loads less and checks the impact of a change before making it. **Before building or modifying any feature, run the Nomsmin Brain first, then consult the active companion (with built-in zero-dependency fallbacks if a companion isn't installed):**
+
+| Step / Phase | Check Nomsmin first | Companion to consult | Zero-dependency fallback (if uninstalled) |
+| --- | --- | --- | --- |
+| **Start of any session / phase** | `blueprint.mjs brief` + `context --phase N` + `slice --phase N` | **Graphify** (`GRAPH_REPORT.md` / `graphify query`) | `blueprint.mjs impact <project> <node-id>` walks the full blueprint graph directly |
+| **Before editing shared code** | `blueprint.mjs impact <project> <node-id>` | **Graphify** for deep call sites | `blueprint.mjs impact` + `drift` list exact files, permissions and tests |
+| **Phase 0 (Blueprint review)** | `blueprint.mjs validate` | **EGM / Goldfish** fresh-context review of `blueprint.md` | Walk the user through `blueprint.html` (Map, Flow, Brand) |
+| **Phases 1–9 (Writing code)** | `blueprint.mjs scaffold` + `check` + `drift` | **Ponytail** (minimal code, zero bloat, `ponytail-review` before commit) | Follow `architecture.md` reuse & thin-page rules; `blueprint.mjs drift` enforces thin pages |
+| **Phases 3, 6, 7 (UI & Brand)** | `blueprint.html` **Brand** tab + `theme-css` + `check-tokens.mjs` | **Impeccable** (visual direction, critique, anti-AI-slop) | `brand-theme.md` presets, WCAG auto-fixer and `ui-patterns.md` Card spec |
+| **Phases 3, 6, 7 (Motion & Mobile)** | `theme.css` motion tokens | **Emil Kowalski skills** (`animate`, `break-ui`, `mobile-native`) | Built-in motion defaults & reduced-motion rules in `ui-patterns.md` |
+| **Rebuild mode** | `scripts/pixel-diff.mjs` | **REA** (reconstruct owned/authorized sites) | Browser screenshot + computed-token capture (`site-rebuild.md`) |
+| **Marketing / Demo shots** | `demo-mode.md` | **Stageshow** (faux product UI & cursor demos) | Real screenshots from seeded staging |
+| **Phase 8 (Release gate)** | `blueprint.mjs scaffold-tests`, `ingest-results`, `certify`, `gate` | **Verification / Browser QA / Security Review** (ECC) | `attack-tests.md` + `security.md` find-fix-retest loop + `blueprint.mjs gate` |
+
 ## Who wins what
 
 | Job | Winner | Others |

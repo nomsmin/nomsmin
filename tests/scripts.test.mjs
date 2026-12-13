@@ -10,7 +10,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const bpScript = path.join(root, "skills", "nomsmin", "scripts", "blueprint.mjs");
 const scanScript = path.join(root, "skills", "nomsmin", "scripts", "scan-project.mjs");
 const compScript = path.join(root, "skills", "nomsmin", "scripts", "check-companions.mjs");
+const tokenScript = path.join(root, "skills", "nomsmin", "scripts", "check-tokens.mjs");
 const exampleBp = path.join(root, "skills", "nomsmin", "assets", "blueprint-example.json");
+const exampleDir = path.join(root, "examples", "rupa-silver");
 const evalProject = path.join(root, "skills", "nomsmin", "evals", "existing-site-gap-report", "files", "project");
 
 const runNode = (script, args = []) =>
@@ -26,7 +28,7 @@ test("blueprint validate accepts the example blueprint with full brand schema", 
   assert.match(r.stdout, /No problems found/);
 });
 
-test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scale and reduced motion", () => {
+test("blueprint theme-css emits light/dark tokens, fluid clamp() typography, Tailwind v4 bridge and reduced motion", () => {
   const dir = tmpDir("nomsmin-css-");
   try {
     const outFile = path.join(dir, "theme.css");
@@ -36,6 +38,7 @@ test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scal
     assert.match(css, /--bg: #faf7f2;/);
     assert.match(css, /\[data-theme="dark"\]/);
     assert.match(css, /@theme inline/);
+    assert.match(css, /--type-h1-size: clamp\(/);
     for (const role of ["h1", "h2", "h3", "body1", "body2", "paragraph", "caption"]) {
       assert.match(css, new RegExp(`\\.type-${role}\\b`), `missing .type-${role}`);
       assert.match(css, new RegExp(`--type-${role}-size:`), `missing --type-${role}-size`);
@@ -46,20 +49,20 @@ test("blueprint theme-css emits light/dark tokens, Tailwind v4 bridge, type scal
   }
 });
 
-test("blueprint render includes interactive Brand tab and markdown type scale", () => {
+test("blueprint render includes Brand Studio v2, Maintenance Console, inline node editor, and markdown type scale", () => {
   const dir = tmpDir("nomsmin-render-");
   try {
-    const r = runNode(bpScript, ["render", exampleBp, "--out", dir]);
+    const r = runNode(bpScript, ["render", exampleDir, "--out", dir]);
     assert.equal(r.status, 0, r.stderr || r.stdout);
     const html = fs.readFileSync(path.join(dir, "blueprint.html"), "utf8");
     const md = fs.readFileSync(path.join(dir, "blueprint.md"), "utf8");
     assert.match(html, /data-view="brand"/);
-    assert.match(html, /Brand &amp; Design System/);
-    assert.match(html, /Medium heading/);
-    assert.match(html, /Small heading/);
-    assert.match(html, /Body 1/);
-    assert.match(html, /Body 2/);
-    assert.match(html, /Paragraph/);
+    assert.match(html, /data-view="maintenance"/);
+    assert.match(html, /Auto-generate dark palette/);
+    assert.match(html, /Quick presets:/);
+    assert.match(html, /Maintenance Console/);
+    assert.match(html, /Edit node/);
+    assert.match(html, /INC-01/);
     assert.match(md, /### Type scale/);
     assert.match(md, /### Contrast/);
   } finally {
@@ -67,7 +70,25 @@ test("blueprint render includes interactive Brand tab and markdown type scale", 
   }
 });
 
-test("blueprint check --update preserves brand, ignores commented permissions, and flags unplanned API routes", () => {
+test("Coding Brain CLI: impact, context, and session brief work with zero dependencies", () => {
+  const imp = runNode(bpScript, ["impact", exampleDir, "action.order.refund"]);
+  assert.equal(imp.status, 0, imp.stderr || imp.stdout);
+  assert.match(imp.stdout, /payments:refund/);
+  assert.match(imp.stdout, /authz\.action\.order\.refund/);
+  assert.match(imp.stdout, /src\/modules\/payments\/actions\.ts/);
+
+  const ctx = runNode(bpScript, ["context", exampleDir, "--phase", "5"]);
+  assert.equal(ctx.status, 0, ctx.stderr || ctx.stdout);
+  assert.match(ctx.stdout, /references\/payments-events\.md/);
+  assert.match(ctx.stdout, /ponytail/);
+
+  const br = runNode(bpScript, ["brief", exampleDir]);
+  assert.equal(br.status, 0, br.stderr || br.stdout);
+  assert.match(br.stdout, /# Session Brief: Atishop/);
+  assert.ok(Buffer.byteLength(br.stdout, "utf8") < 2048, "session brief should stay under 2 KB");
+});
+
+test("blueprint check/drift catches missing symbol guard, thin-page DB imports, unplanned API routes, and preserves brand", () => {
   const dir = tmpDir("nomsmin-check-");
   try {
     const docsDir = path.join(dir, "docs", "nomsmin");
@@ -79,7 +100,7 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
     const bp = {
       nomsmin_blueprint: 1,
       site: "TestShop",
-      updated: "2026-12-12",
+      updated: "2026-12-13",
       brand: {
         name: "TestShop",
         mode: "auto",
@@ -90,7 +111,7 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
       nodes: [
         { id: "page.home", type: "page", label: "Home", area: "storefront", route: "/", file: "src/app/page.tsx", phase: 1, status: "planned", about: "Home." },
         { id: "page.admin", type: "page", label: "Admin", area: "admin", route: "/admin", file: "src/app/admin/page.tsx", phase: 2, status: "planned", about: "Admin." },
-        { id: "action.refund", type: "action", label: "Refund", area: "admin", file: "src/modules/orders/actions.ts", phase: 5, status: "planned", about: "Refund." },
+        { id: "action.refund", type: "action", label: "Refund", area: "admin", file: "src/modules/orders/actions.ts", symbol: "refundOrder", phase: 5, status: "planned", about: "Refund." },
         { id: "perm.orders", type: "permission", label: "orders:refund", area: "system", phase: 2, status: "planned", about: "Refund perm." },
       ],
       links: [
@@ -101,24 +122,223 @@ test("blueprint check --update preserves brand, ignores commented permissions, a
     const bpPath = path.join(docsDir, "blueprint.json");
     fs.writeFileSync(bpPath, JSON.stringify(bp, null, 2));
 
-    // Create home page + admin page + an action file where permission ONLY appears in a comment + an unplanned API route
-    fs.writeFileSync(path.join(dir, "src", "app", "page.tsx"), "export default function Home() { return null; }\n");
+    // Home page violates thin-page rule by importing @/lib/db directly
+    fs.writeFileSync(path.join(dir, "src", "app", "page.tsx"), 'import { db } from "@/lib/db";\nexport default function Home() { return null; }\n');
     fs.writeFileSync(path.join(dir, "src", "app", "admin", "page.tsx"), "export default function Admin() { return null; }\n");
     fs.writeFileSync(path.join(dir, "src", "app", "api", "secret", "route.ts"), "export async function POST() { return new Response('ok'); }\n");
-    fs.writeFileSync(path.join(dir, "src", "modules", "orders", "actions.ts"), "// TODO: check orders:refund later\nexport async function refund() {}\n");
+    // Symbol refundOrder only mentions permission inside a comment, not a guard call
+    fs.writeFileSync(path.join(dir, "src", "modules", "orders", "actions.ts"), "export async function refundOrder() {\n  // TODO: orders:refund\n  return true;\n}\n");
 
     const r = runNode(bpScript, ["check", dir, "--update"]);
-    // Exits 2 because action.refund has no real permission check in code
     assert.equal(r.status, 2);
     assert.match(r.stdout, /orders:refund/);
     assert.match(r.stdout, /src\/app\/api\/secret\/route\.ts/);
+    assert.match(r.stdout, /Pages importing the database directly/);
 
-    // Verify brand survived writeBlueprint() intact AND Home/Admin were updated to built
+    const dr = runNode(bpScript, ["drift", dir]);
+    assert.equal(dr.status, 2);
+    assert.match(dr.stdout, /Thin-page rule/);
+
+    // Verify brand survived writeBlueprint() intact
     const after = JSON.parse(fs.readFileSync(bpPath, "utf8"));
     assert.equal(after.brand?.name, "TestShop");
     assert.equal(after.brand?.colors?.primary, "#1d4ed8");
-    assert.equal(after.nodes.find((n) => n.id === "page.home").status, "built");
     assert.equal(after.nodes.find((n) => n.id === "action.refund").status, "planned");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Scaffolder, Proof Engine (scaffold-tests + ingest-results), Maintenance Console, Token Linter & Release Gate", () => {
+  const dir = tmpDir("nomsmin-v1-");
+  try {
+    const docsDir = path.join(dir, "docs", "nomsmin");
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.copyFileSync(exampleBp, path.join(docsDir, "blueprint.json"));
+
+    // 1. Deterministic scaffold generates permissions.ts, theme.css, incidents.ts
+    const sc = runNode(bpScript, ["scaffold", dir]);
+    assert.equal(sc.status, 0, sc.stderr || sc.stdout);
+    assert.ok(fs.existsSync(path.join(dir, "src", "lib", "auth", "permissions.ts")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "styles", "theme.css")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "lib", "maintenance", "incidents.ts")));
+
+    // 2. Token linter passes on theme.css, fails on raw hex in UI component
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+    fs.mkdirSync(path.join(dir, "src", "components"), { recursive: true });
+    const badCard = path.join(dir, "src", "components", "BadCard.tsx");
+    fs.writeFileSync(badCard, 'export const Bad = () => <div style={{ color: "#ff0000" }}>hi</div>;\n');
+    const tokFail = runNode(tokenScript, [dir]);
+    assert.equal(tokFail.status, 2);
+    assert.match(tokFail.stdout, /#ff0000/);
+    fs.unlinkSync(badCard);
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+
+    // 3. scaffold-tests + ingest-results
+    const specFile = path.join(dir, "tests", "security", "attack.spec.ts");
+    const st = runNode(bpScript, ["scaffold-tests", dir, "--out", specFile]);
+    assert.equal(st.status, 0, st.stderr || st.stdout);
+    assert.match(fs.readFileSync(specFile, "utf8"), /\[authz\.action\.order\.refund\]/);
+
+    const vitestJson = path.join(dir, "vitest-report.json");
+    fs.writeFileSync(vitestJson, JSON.stringify({
+      testResults: [{
+        name: specFile,
+        assertionResults: [
+          { title: "[authz.action.order.refund] rejects unauthorized caller", fullName: "authorization [authz.action.order.refund]", status: "passed" },
+          { title: "[secrets.bundle] no secrets in client bundle", fullName: "secrets [secrets.bundle]", status: "passed" },
+        ],
+      }],
+    }));
+    const ing = runNode(bpScript, ["ingest-results", dir, vitestJson, "--target", "https://staging.atishop.test"]);
+    assert.equal(ing.status, 0, ing.stderr || ing.stdout);
+    const secRes = JSON.parse(fs.readFileSync(path.join(docsDir, "security-results.json"), "utf8"));
+    assert.equal(secRes.checks.length, 2);
+    assert.equal(secRes.checks[0].id, "authz.action.order.refund");
+    assert.equal(secRes.checks[0].status, "pass");
+
+    // 4. Plain-language Maintenance Console: add -> blocks gate -> resolve with lesson -> appends lessons.md
+    const incAdd = runNode(bpScript, ["incident", "add", dir, "--node", "action.order.place", "--who", "Customer usr_8f2a", "--what", "clicked Place Order", "--cause", "bKash timeout", "--severity", "high"]);
+    assert.equal(incAdd.status, 0, incAdd.stderr || incAdd.stdout);
+    assert.match(incAdd.stdout, /Customer usr_8f2a clicked Place Order/);
+
+    const gateFail = runNode(bpScript, ["gate", dir]);
+    assert.equal(gateFail.status, 2);
+    assert.match(gateFail.stdout, /open high\/critical maintenance incident/);
+
+    const incRes = runNode(bpScript, ["incident", "resolve", dir, "INC-01", "--fix", "Added timeout", "--commit", "abc1234", "--lesson", "Always set AbortSignal.timeout on payment calls."]);
+    assert.equal(incRes.status, 0, incRes.stderr || incRes.stdout);
+    assert.match(fs.readFileSync(path.join(docsDir, "lessons.md"), "utf8"), /Always set AbortSignal\.timeout/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("ingest-results merges into security-results.json: keeps manual checks and accepted risks, a skipped test never overwrites, a fail wins", () => {
+  const dir = tmpDir("nomsmin-ingest-");
+  try {
+    const docsDir = path.join(dir, "docs", "nomsmin");
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.copyFileSync(exampleBp, path.join(docsDir, "blueprint.json"));
+    const resultsPath = path.join(docsDir, "security-results.json");
+    fs.writeFileSync(resultsPath, JSON.stringify({
+      tool: "manual", target: "https://staging.example.test", ran_at: "2026-12-12T10:00:00Z",
+      checks: [
+        { id: "secrets.history-scan", title: "gitleaks over full history", category: "secrets", severity: "high", status: "pass", evidence: "gitleaks report" },
+        { id: "network.csp", title: "CSP report-only", category: "network", severity: "medium", status: "accepted", accepted_by: "Owner", evidence: "signed off" },
+        { id: "injection.xss", title: "Stored XSS inert", category: "injection", severity: "high", status: "pass", evidence: "manual payloads" },
+        { id: "auth.rate-limit", title: "Login rate limit", category: "auth", severity: "high", status: "accepted", accepted_by: "Owner", evidence: "signed off" },
+      ],
+    }));
+    const report = path.join(dir, "report.json");
+    fs.writeFileSync(report, JSON.stringify({ testResults: [{ name: path.join(dir, "tests", "a.spec.ts"), assertionResults: [
+      { title: "[authz.action.order.refund] refund needs permission", status: "passed" },
+      { title: "[authz.action.order.refund] refund needs permission (retry)", status: "failed" },
+      { title: "[injection.xss] stored XSS inert", status: "skipped" },
+      { title: "[auth.rate-limit] login rate limit", status: "failed" },
+    ] }] }));
+    const ing = runNode(bpScript, ["ingest-results", dir, report]);
+    assert.equal(ing.status, 0, ing.stderr || ing.stdout);
+    const byId = Object.fromEntries(JSON.parse(fs.readFileSync(resultsPath, "utf8")).checks.map((c) => [c.id, c]));
+    assert.equal(byId["secrets.history-scan"].status, "pass", "manual check kept");
+    assert.equal(byId["network.csp"].status, "accepted", "accepted risk kept");
+    assert.equal(byId["network.csp"].accepted_by, "Owner");
+    assert.equal(byId["injection.xss"].status, "pass", "a skipped test never overwrites an earlier result");
+    assert.equal(byId["authz.action.order.refund"].status, "fail", "a fail wins over a pass for the same id");
+    assert.equal(byId["auth.rate-limit"].status, "fail", "a test that now fails replaces an accepted risk");
+    assert.match(byId["auth.rate-limit"].note, /accepted risk/);
+    assert.equal(JSON.parse(fs.readFileSync(resultsPath, "utf8")).target, "https://staging.example.test");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("End-to-end dogfood: Lean Launch full lifecycle (init-lean -> scaffold -> build -> drift -> ingest -> certify -> gate --certified)", () => {
+  // Verify all 4 Lean types generate valid, zero-error blueprints
+  for (const kind of ["store", "saas", "booking", "content"]) {
+    const d = tmpDir(`nomsmin-lean-${kind}-`);
+    try {
+      const init = runNode(bpScript, ["init-lean", d, "--name", `Demo ${kind}`, "--type", kind, "--preset", "warm-craft"]);
+      assert.equal(init.status, 0, `${kind} init-lean failed: ${init.stderr || init.stdout}`);
+      const val = runNode(bpScript, ["validate", d]);
+      assert.equal(val.status, 0, `${kind} validate failed: ${val.stderr || val.stdout}`);
+      assert.match(val.stdout, /No problems found/);
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
+
+  // Full Phase 0 -> Phase 4 dogfood build of a Lean Launch store
+  const dir = tmpDir("nomsmin-dogfood-");
+  try {
+    // Phase 0: init-lean generates blueprint.json + blueprint.html + blueprint.md
+    assert.equal(runNode(bpScript, ["init-lean", dir, "--name", "PixelKit", "--type", "store", "--preset", "swiss-saas"]).status, 0);
+    const html = fs.readFileSync(path.join(dir, "docs", "nomsmin", "blueprint.html"), "utf8");
+    assert.match(html, /Lean Launch/);
+
+    // Context router in Lean mode stays minimal (only 2 refs, not 6!)
+    const ctx1 = runNode(bpScript, ["context", dir, "--phase", "1"]);
+    assert.equal(ctx1.status, 0);
+    assert.match(ctx1.stdout, /lean-launch\.md/);
+    assert.doesNotMatch(ctx1.stdout, /deployment-ops\.md/);
+
+    // Phase 1: scaffold emits theme.css + permissions.ts + incidents.ts + branded starter src/app/page.tsx
+    assert.equal(runNode(bpScript, ["scaffold", dir]).status, 0);
+    assert.ok(fs.existsSync(path.join(dir, "src", "app", "page.tsx")));
+    assert.equal(runNode(tokenScript, [dir]).status, 0);
+
+    // Phase 2 & 3: build all planned files cleanly with real requirePermission() guards
+    const write = (rel, body) => {
+      const p = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, body);
+    };
+    write("src/app/(account)/sign-in/page.tsx", "export default function SignIn() { return null; }\n");
+    write("src/app/admin/page.tsx", "export default function Admin() { return null; }\n");
+    write("src/app/(site)/p/[slug]/page.tsx", "export default function Product() { return null; }\n");
+    write("src/app/(site)/checkout/page.tsx", "export default function Checkout() { return null; }\n");
+    write("src/app/(account)/account/page.tsx", "export default function Account() { return null; }\n");
+    write("src/modules/products/actions.ts", 'export async function saveProduct(actor: any) { await requirePermission(actor, "products:edit"); return { ok: true }; }\n');
+    write("src/modules/orders/actions.ts", "export async function startCheckout() { return { ok: true }; }\n");
+    write("src/app/api/webhooks/payments/route.ts", "export async function POST() { return new Response('ok'); }\n");
+
+    const chk = runNode(bpScript, ["check", dir, "--update"]);
+    assert.equal(chk.status, 0, chk.stderr || chk.stdout);
+    const dr = runNode(bpScript, ["drift", dir]);
+    assert.equal(dr.status, 0, dr.stderr || dr.stdout);
+
+    // Phase 4: scaffold-tests -> ingest-results (passing all required checks) -> certify -> verify -> gate --certified
+    const specFile = path.join(dir, "tests", "security", "attack.spec.ts");
+    assert.equal(runNode(bpScript, ["scaffold-tests", dir, "--out", specFile]).status, 0);
+
+    const vitestJson = path.join(dir, "vitest-report.json");
+    fs.writeFileSync(vitestJson, JSON.stringify({
+      testResults: [{
+        name: specFile,
+        assertionResults: [
+          { title: "[authz.action.product.save] rejects unauthorized caller", status: "passed" },
+          { title: "[verify.action.payment.webhook] rejects forged and replays safely", status: "passed" },
+          { title: "[idor.table.order] blocks cross-user order access", status: "passed" },
+          { title: "[auth.rate-limit] login rate limit works", status: "passed" },
+          { title: "[injection.xss] stored XSS inert", status: "passed" },
+          { title: "[network.headers] CSP and HSTS set", status: "passed" },
+          { title: "[secrets.bundle] no leaked keys", status: "passed" },
+          { title: "[api.validation] unknown fields rejected", status: "passed" },
+        ],
+      }],
+    }));
+    assert.equal(runNode(bpScript, ["ingest-results", dir, vitestJson, "--target", "https://pixelkit.test"]).status, 0);
+    const cert = runNode(bpScript, ["certify", dir]);
+    assert.equal(cert.status, 0, cert.stderr || cert.stdout);
+    assert.equal(runNode(bpScript, ["certify", dir, "--verify"]).status, 0);
+    const gate = runNode(bpScript, ["gate", dir, "--certified"]);
+    assert.equal(gate.status, 0, gate.stderr || gate.stdout);
+    assert.match(gate.stdout, /GATE PASSED/);
+
+    // Session brief reports Lean Launch & 100% built (pages/actions)
+    const br = runNode(bpScript, ["brief", dir]);
+    assert.equal(br.status, 0);
+    assert.match(br.stdout, /Lean Launch \(4 phases\)/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

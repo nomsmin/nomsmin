@@ -1,13 +1,23 @@
 #!/usr/bin/env node
 // Nomsmin blueprint tool. Node 18+, no dependencies.
 //
-//   node blueprint.mjs validate  <project-dir | blueprint.json>
-//   node blueprint.mjs render    <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
-//   node blueprint.mjs slice     <project-dir | blueprint.json> --phase <0-9>
-//   node blueprint.mjs check     <project-dir> [--update]
-//   node blueprint.mjs theme-css <project-dir | blueprint.json> [--out <file>]
-//   node blueprint.mjs tests     <project-dir | blueprint.json>
-//   node blueprint.mjs certify   <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
+//   node blueprint.mjs init-lean      <project-dir> --name <site> [--type store|saas|booking|content] [--preset <id>]
+//   node blueprint.mjs validate       <project-dir | blueprint.json>
+//   node blueprint.mjs render         <project-dir | blueprint.json> [--out <dir>] [--html-file <path>] [--fragment]
+//   node blueprint.mjs slice          <project-dir | blueprint.json> --phase <0-9>
+//   node blueprint.mjs context        <project-dir | blueprint.json> --phase <0-9>
+//   node blueprint.mjs impact         <project-dir | blueprint.json> <node-id>
+//   node blueprint.mjs brief          <project-dir> [--out <file>]
+//   node blueprint.mjs check          <project-dir> [--update]
+//   node blueprint.mjs drift          <project-dir>
+//   node blueprint.mjs theme-css      <project-dir | blueprint.json> [--out <file>]
+//   node blueprint.mjs scaffold       <project-dir> [--dry-run] [--force]
+//   node blueprint.mjs scaffold-tests <project-dir | blueprint.json> [--out <file>]
+//   node blueprint.mjs ingest-results <project-dir> <vitest-or-playwright-report.json> [--target <url>]
+//   node blueprint.mjs incident       <add|resolve|list> <project-dir> [flags]
+//   node blueprint.mjs gate           <project-dir> [--certified]
+//   node blueprint.mjs tests          <project-dir | blueprint.json>
+//   node blueprint.mjs certify        <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
 //
 // The blueprint lives at <project>/docs/nomsmin/blueprint.json (see references/blueprint.md).
 // render writes blueprint.html (interactive visual map, works offline) and blueprint.md
@@ -17,8 +27,20 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import {
+  LEAN_PHASES, initLeanBlueprint,
+  stripComments, hasExecutablePermissionCheck, detectThinPageViolations,
+  renderImpact, renderContext, renderSessionBrief, runDrift,
+  scaffoldProject, renderScaffoldTests, ingestTestResults,
+  loadIncidents, addIncident, resolveIncident, runReleaseGate,
+} from "./brain.mjs";
 
-const [cmd, target, ...rest] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const cmd = argv[0];
+// For `incident <subcmd> <project> ...`, target is argv[2]; otherwise argv[1]
+const subCmd = cmd === "incident" ? argv[1] : null;
+const target = cmd === "incident" ? argv[2] : argv[1];
+const rest = cmd === "incident" ? argv.slice(3) : argv.slice(2);
 const opt = (name) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : undefined; };
 const flag = (name) => rest.includes(`--${name}`);
 const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
@@ -45,12 +67,24 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <validate|render|slice|check|theme-css|tests|certify> <project-dir|blueprint.json> [--phase N] [--update] [--out dir|file] [--fragment]");
+  console.log("Usage: node blueprint.mjs <init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
 
 const NOMSMIN_VERSION = ((() => { try { return fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "SKILL.md"), "utf8"); } catch { return ""; } })().match(/version:\s*"?([\d.]+)/) || [])[1] || "?";
+
+// init-lean creates a starter blueprint before loading it
+if (cmd === "init-lean") {
+  const dir = path.resolve(target);
+  const { outPath } = initLeanBlueprint(dir, {
+    name: opt("name") || path.basename(dir),
+    type: opt("type") || "store",
+    preset: opt("preset") || "swiss-saas",
+    description: opt("description") || "",
+  });
+  console.log(`✓ Created Lean Launch blueprint at ${path.relative(process.cwd(), outPath) || outPath}`);
+}
 
 // ---------- load + normalise ----------
 const jsonPath = target.endsWith(".json") ? path.resolve(target)
@@ -80,19 +114,21 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: bp.track === "lean" ? "lean" : "full", updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
+const ACTIVE_PHASES = BP.meta.track === "lean" ? LEAN_PHASES : PHASES;
+const MAX_PHASE = BP.meta.track === "lean" ? 4 : 9;
 
 // ---------- brand defaults, contrast & theme.css ----------
 const DEFAULT_TYPOGRAPHY = {
-  h1:        { label: "Heading",         font: "display", size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
-  h2:        { label: "Medium heading",  font: "display", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
-  h3:        { label: "Small heading",   font: "display", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
-  body1:     { label: "Body 1",          font: "body",    size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
-  body2:     { label: "Body 2",          font: "body",    size: "0.9375rem", weight: 400, lineHeight: 1.55, letterSpacing: "0em" },
-  paragraph: { label: "Paragraph",       font: "body",    size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
-  caption:   { label: "Caption / Label", font: "body",    size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
+  h1:        { label: "Heading",         font: "display", minSize: "1.75rem",  size: "2.5rem",    weight: 700, lineHeight: 1.15, letterSpacing: "-0.02em" },
+  h2:        { label: "Medium heading",  font: "display", minSize: "1.375rem", size: "1.75rem",   weight: 600, lineHeight: 1.22, letterSpacing: "-0.015em" },
+  h3:        { label: "Small heading",   font: "display", minSize: "1.125rem", size: "1.25rem",   weight: 600, lineHeight: 1.3,  letterSpacing: "-0.01em" },
+  body1:     { label: "Body 1",          font: "body",    minSize: "1rem",     size: "1.125rem",  weight: 400, lineHeight: 1.6,  letterSpacing: "0em" },
+  body2:     { label: "Body 2",          font: "body",    minSize: "0.875rem", size: "0.9375rem", weight: 400, lineHeight: 1.55, letterSpacing: "0em" },
+  paragraph: { label: "Paragraph",       font: "body",    minSize: "0.9375rem",size: "1rem",      weight: 400, lineHeight: 1.65, letterSpacing: "0em" },
+  caption:   { label: "Caption / Label", font: "body",    minSize: "0.75rem",  size: "0.8125rem", weight: 500, lineHeight: 1.4,  letterSpacing: "0.01em" },
 };
 const DEFAULT_BRAND = {
   name: "", tagline: "", mode: "auto", adminTheme: "neutral-accent",
@@ -210,13 +246,16 @@ function renderThemeCss(bp) {
     `  --font-mono: "${f.mono}", ui-monospace, SFMono-Regular, Menlo, monospace;`,
     "",
     "  /* Type scale: Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption */",
-    ...Object.entries(ty).flatMap(([k, t]) => [
-      `  --type-${k}-font: ${fontVar(t.font)};`,
-      `  --type-${k}-size: ${t.size};`,
-      `  --type-${k}-weight: ${t.weight};`,
-      `  --type-${k}-leading: ${t.lineHeight};`,
-      `  --type-${k}-tracking: ${t.letterSpacing};`,
-    ]),
+    ...Object.entries(ty).flatMap(([k, t]) => {
+      const sz = t.minSize && t.minSize !== t.size ? `clamp(${t.minSize}, calc(${t.minSize} + 0.8vw), ${t.size})` : t.size;
+      return [
+        `  --type-${k}-font: ${fontVar(t.font)};`,
+        `  --type-${k}-size: ${sz};`,
+        `  --type-${k}-weight: ${t.weight};`,
+        `  --type-${k}-leading: ${t.lineHeight};`,
+        `  --type-${k}-tracking: ${t.letterSpacing};`,
+      ];
+    }),
     "",
     "  /* Shape and spacing */",
     `  --radius-sm: ${sh.radiusSm};`,
@@ -473,7 +512,7 @@ function renderMarkdown(bp, v) {
       L.push(`### ${n.label}${n.route ? ` (\`${n.route}\`)` : ""}`);
       const facts = [`id \`${n.id}\``, `area ${n.area}`];
       if (n.access) facts.push(`access ${n.access}`);
-      if (n.phase !== undefined) facts.push(`phase ${n.phase} (${PHASES[n.phase]})`);
+      if (n.phase !== undefined) facts.push(`phase ${n.phase} (${ACTIVE_PHASES[n.phase] || "?"})`);
       facts.push(`status ${n.status}`);
       L.push(`- ${facts.join(" · ")}`);
       if (n.file) L.push(`- File: \`${n.file}\``);
@@ -498,7 +537,7 @@ function renderMarkdown(bp, v) {
 function renderSlice(bp, phase) {
   const inPhase = bp.nodes.filter((n) => n.phase === phase);
   const ids = new Set(inPhase.map((n) => n.id));
-  const L = [`# Phase ${phase}: ${PHASES[phase]} (build brief for ${bp.meta.site})`, ""];
+  const L = [`# Phase ${phase}: ${ACTIVE_PHASES[phase]} (build brief for ${bp.meta.site}${bp.meta.track === "lean" ? " · Lean Launch" : ""})`, ""];
   if (!inPhase.length) { L.push("Nothing in the blueprint is assigned to this phase."); return L.join("\n"); }
   const todo = inPhase.filter((n) => n.status === "planned" || n.status === "building");
   L.push(`${inPhase.length} items in this phase, ${todo.length} still to build. Build to these file paths. If reality differs, update blueprint.json first.`, "");
@@ -544,9 +583,6 @@ function renderSlice(bp, phase) {
 }
 
 // ---------- check against code ----------
-function stripComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
-}
 function routeFromFile(rel) {
   const parts = rel.split("/");
   const appIdx = parts.lastIndexOf("app");
@@ -575,7 +611,7 @@ function findAppFiles(dir) {
   return { pages, apiRoutes };
 }
 function check(bp, dir, update) {
-  const report = { markBuilt: [], missingPermissionCheck: [], builtButMissing: [], unplannedPages: [], unplannedApiRoutes: [], plannedMissing: 0 };
+  const report = { markBuilt: [], missingPermissionCheck: [], builtButMissing: [], unplannedPages: [], unplannedApiRoutes: [], thinPageViolations: [], plannedMissing: 0 };
   const read = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return null; } };
   for (const n of bp.nodes) {
     if (!n.file || !["page", "action", "section"].includes(n.type)) continue;
@@ -588,7 +624,7 @@ function check(bp, dir, update) {
     const code = stripComments(text);
     const symbolOk = !n.symbol || code.includes(n.symbol);
     const perms = n.type === "action" ? outOf(bp, n.id, "requires").map((p) => lbl(bp, p)) : [];
-    const missingPerms = perms.filter((p) => !code.includes(p));
+    const missingPerms = perms.filter((p) => !hasExecutablePermissionCheck(code, p, n.symbol));
     if (n.type === "action" && n.access === "staff" && missingPerms.length) report.missingPermissionCheck.push({ n, missingPerms });
     if ((n.status === "planned" || n.status === "building") && symbolOk && !missingPerms.length) report.markBuilt.push(n);
   }
@@ -603,17 +639,22 @@ function check(bp, dir, update) {
     if (plannedFiles.has(f) || plannedRoutes.has(routeFromFile(f)) || routeFromFile(f) === "/api/health") continue;
     report.unplannedApiRoutes.push(`${f} (${routeFromFile(f)})`);
   }
+  report.thinPageViolations = detectThinPageViolations(dir);
   if (update && report.markBuilt.length) {
     const ids = new Set(report.markBuilt.map((n) => n.id));
     for (const n of raw.nodes) if (ids.has(n.id)) n.status = "built";
     writeBlueprint(jsonPath, raw);
   }
   const L = [`# Blueprint check: ${bp.meta.site}`, ""];
-  L.push(`- ${report.markBuilt.length} item(s) ${update ? "marked" : "can be marked"} built (file exists${report.markBuilt.some((n) => n.type === "action") ? ", permission strings found in code" : ""})${report.markBuilt.length ? ": " + report.markBuilt.map((n) => n.label).join(", ") : ""}`);
+  L.push(`- ${report.markBuilt.length} item(s) ${update ? "marked" : "can be marked"} built (file exists${report.markBuilt.some((n) => n.type === "action") ? ", executable permission guard found" : ""})${report.markBuilt.length ? ": " + report.markBuilt.map((n) => n.label).join(", ") : ""}`);
   L.push(`- ${report.plannedMissing} planned file(s) don't exist yet`);
   if (report.missingPermissionCheck.length) {
-    L.push("", "## ⚠️ Staff actions whose file never checks their permission in code (comments ignored)");
-    for (const { n, missingPerms } of report.missingPermissionCheck) L.push(`- ${n.label} → \`${n.file}\` should check \`${missingPerms.join("`, `")}\``);
+    L.push("", "## ⚠️ Staff actions missing an executable server-side permission check");
+    for (const { n, missingPerms } of report.missingPermissionCheck) L.push(`- ${n.label} → \`${n.file}\`${n.symbol ? ` (\`${n.symbol}\`)` : ""} must guard \`${missingPerms.join("`, `")}\``);
+  }
+  if (report.thinPageViolations.length) {
+    L.push("", "## ⚠️ Pages importing the database directly (use src/modules/*/queries.ts instead)");
+    for (const p of report.thinPageViolations) L.push(`- \`${p}\``);
   }
   if (report.builtButMissing.length) {
     L.push("", "## Marked built/tested but the file is missing");
@@ -627,7 +668,7 @@ function check(bp, dir, update) {
     L.push("", "## API routes in the code that aren't on the map (verify auth/validation and add to blueprint.json)");
     for (const p of report.unplannedApiRoutes) L.push(`- ${p}`);
   }
-  L.push("", "Note: file checks are hints. Several actions often share one file; add a `symbol` (function name) to an action for a precise check.");
+  L.push("", "Note: add a `symbol` (exported function name) to an action so Nomsmin verifies the guard inside that exact function.");
   if (update) L.push("", "Re-run `render` to refresh blueprint.html and blueprint.md.");
   return { text: L.join("\n"), report };
 }
@@ -842,7 +883,14 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .b-swatch .b-sw-meta input[type="text"] { border: 0; background: transparent; color: var(--ink); font: 500 12px var(--mono); padding: 0; width: 100%; }
 .b-type-table { display: grid; gap: 10px; }
 .b-type-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: var(--surface-2); }
-.b-type-controls { display: grid; grid-template-columns: 140px repeat(5, minmax(78px, 1fr)); gap: 8px; align-items: end; }
+.b-type-controls { display: grid; grid-template-columns: 132px repeat(6, minmax(66px, 1fr)); gap: 8px; align-items: end; }
+.m-inc { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; background: var(--surface-2); }
+.m-inc.open { border-left: 4px solid var(--bad); }
+.m-inc.fixed { border-left: 4px solid var(--ok); opacity: .85; }
+.m-sentence { font-size: 14.5px; font-weight: 500; line-height: 1.45; margin: 0; }
+.m-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.ed-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface-2); display: grid; gap: 8px; margin-top: 12px; }
+.ed-box textarea { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 9px; font: 13px/1.4 var(--font); resize: vertical; }
 .b-type-sample { border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink); overflow-wrap: anywhere; }
 .b-preview { border-radius: 16px; border: 1px solid var(--pv-border); background: var(--pv-bg); color: var(--pv-text); padding: 20px; display: grid; gap: 16px; }
 .b-pv-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: var(--pv-bw) solid var(--pv-border); }
@@ -871,7 +919,7 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 
 // Runs in the browser. Embedded via Function.prototype.toString, so it must be self-contained.
 function clientApp(BP) {
-  const PH = ["Plan", "Foundation", "Auth and roles", "Admin shell", "Core features", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
+  const PH = BP.phases || ["Plan", "Foundation", "Auth and roles", "Admin shell", "Core features", "Payments", "Website content", "Customer side", "Launch check", "Add-ons"];
   const KIND = { page: ["Page", "var(--k-page)"], section: ["Section", "var(--k-section)"], action: ["Action", "var(--k-action)"], permission: ["Permission", "var(--k-permission)"],
     table: ["Data table", "var(--k-table)"], event: ["Event", "var(--k-event)"], email: ["Email", "var(--k-effect)"], job: ["Background job", "var(--k-effect)"], service: ["Outside service", "var(--k-effect)"],
     area: ["Area", "var(--k-area)"], root: ["Site", "var(--k-area)"], group: ["Group", "var(--k-area)"] };
@@ -891,12 +939,76 @@ function clientApp(BP) {
   const store = { get(k, d) { try { const v = localStorage.getItem("nomsmin:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("nomsmin:" + k, JSON.stringify(v)); } catch {} } };
   const narrow = () => window.matchMedia("(max-width: 900px)").matches;
   const state = { view: "map", area: "all", q: "", sel: null, collapsed: new Set(store.get("collapsed", [])), cams: {}, fitted: {}, touched: {},
-    brandTheme: "light", previewTheme: "light",
+    brandTheme: "light", previewTheme: "light", incFilter: "all", editingNode: false, addingNode: false,
     left: store.get("left", null) ?? !narrow(), right: store.get("right", null) ?? !narrow() };
   const brandKey = "brand:" + (BP.site || "site");
+  const incKey = "incidents:" + (BP.site || "site");
   const clone = (x) => JSON.parse(JSON.stringify(x));
   let brandState = store.get(brandKey, null) || clone(BP.brand);
+  let incState = store.get(incKey, null) || clone(BP.incidents || []);
   const saveBrand = () => store.set(brandKey, brandState);
+  const saveInc = () => store.set(incKey, incState);
+  const BRAND_PRESETS = {
+    "warm-craft": { label: "Warm Craft", fonts: { display: "Fraunces", body: "Hind Siliguri", mono: "DM Mono" }, colors: { background: "#faf7f2", surface: "#ffffff", surface2: "#f2ede4", text: "#1f1b16", muted: "#675e55", border: "#e4ddd2", primary: "#2f5d50", accent: "#99682a", focus: "#2f5d50" }, dark: { background: "#14110e", surface: "#1c1814", surface2: "#25201b", text: "#efe9e1", muted: "#a89d90", border: "#312a24", primary: "#7fb8a6", accent: "#d9a55a", focus: "#7fb8a6" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "16px", borderWidth: "1px", spaceBase: "4px" } },
+    "swiss-saas": { label: "Swiss SaaS", fonts: { display: "Plus Jakarta Sans", body: "Inter", mono: "JetBrains Mono" }, colors: { background: "#ffffff", surface: "#f8fafc", surface2: "#f1f5f9", text: "#0f172a", muted: "#475569", border: "#e2e8f0", primary: "#1d4ed8", accent: "#0f766e", focus: "#1d4ed8" }, dark: { background: "#0b0f19", surface: "#111827", surface2: "#1e293b", text: "#f8fafc", muted: "#94a3b8", border: "#1f2937", primary: "#60a5fa", accent: "#2dd4bf", focus: "#60a5fa" }, shape: { radiusSm: "6px", radiusMd: "8px", radiusLg: "12px", borderWidth: "1px", spaceBase: "4px" } },
+    "editorial":  { label: "Editorial Luxury", fonts: { display: "Playfair Display", body: "DM Sans", mono: "DM Mono" }, colors: { background: "#f9f8f6", surface: "#ffffff", surface2: "#f0eee9", text: "#18181b", muted: "#52525b", border: "#e4e4e7", primary: "#18181b", accent: "#92400e", focus: "#18181b" }, dark: { background: "#0f0f10", surface: "#18181b", surface2: "#222226", text: "#f4f4f5", muted: "#a1a1aa", border: "#27272a", primary: "#e4e4e7", accent: "#f59e0b", focus: "#e4e4e7" }, shape: { radiusSm: "2px", radiusMd: "4px", radiusLg: "8px", borderWidth: "1px", spaceBase: "4px" } },
+    "clinical":   { label: "Clinical Trust", fonts: { display: "Outfit", body: "Inter", mono: "DM Mono" }, colors: { background: "#f8fbfb", surface: "#ffffff", surface2: "#edf5f5", text: "#0f292e", muted: "#47666b", border: "#d6e5e7", primary: "#0e7490", accent: "#15803d", focus: "#0e7490" }, dark: { background: "#0b1517", surface: "#122124", surface2: "#192d31", text: "#ecfeff", muted: "#94b4b8", border: "#20393e", primary: "#22d3ee", accent: "#4ade80", focus: "#22d3ee" }, shape: { radiusSm: "8px", radiusMd: "12px", radiusLg: "18px", borderWidth: "1px", spaceBase: "4px" } },
+    "minimal":    { label: "Minimal Studio", fonts: { display: "Space Grotesk", body: "Inter", mono: "Fira Code" }, colors: { background: "#ffffff", surface: "#fafafa", surface2: "#f4f4f5", text: "#111111", muted: "#525252", border: "#e5e5e5", primary: "#111111", accent: "#2563eb", focus: "#2563eb" }, dark: { background: "#0a0a0a", surface: "#141414", surface2: "#1f1f1f", text: "#fafafa", muted: "#a3a3a3", border: "#262626", primary: "#fafafa", accent: "#60a5fa", focus: "#60a5fa" }, shape: { radiusSm: "4px", radiusMd: "6px", radiusLg: "10px", borderWidth: "1px", spaceBase: "4px" } },
+    "bold-retail":{ label: "Bold Retail", fonts: { display: "Sora", body: "Manrope", mono: "DM Mono" }, colors: { background: "#ffffff", surface: "#fbfbfc", surface2: "#f3f4f6", text: "#111827", muted: "#4b5563", border: "#e5e7eb", primary: "#b91c1c", accent: "#047857", focus: "#b91c1c" }, dark: { background: "#111317", surface: "#191c22", surface2: "#22262e", text: "#f9fafb", muted: "#9ca3af", border: "#2d323c", primary: "#f87171", accent: "#34d399", focus: "#f87171" }, shape: { radiusSm: "6px", radiusMd: "10px", radiusLg: "14px", borderWidth: "1px", spaceBase: "4px" } },
+  };
+  function hexToHsl(hex) {
+    const h = fullHex(hex).slice(1);
+    const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let hh = 0, s = 0, l = (max + min) / 2;
+    if (d) { s = l > 0.5 ? d / (2 - max - min) : d / (max + min); hh = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? ((b - r) / d + 2) : ((r - g) / d + 4); hh *= 60; }
+    return [hh, s * 100, l * 100];
+  }
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12; const a = s * Math.min(l, 1 - l);
+    const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, "0");
+    return "#" + f(0) + f(8) + f(4);
+  }
+  function snapContrast(fgHex, bgHex, minRatio) {
+    if (!HEX_RE.test(fgHex || "") || !HEX_RE.test(bgHex || "")) return fgHex;
+    if (cr(fgHex, bgHex) >= minRatio) return fgHex;
+    const [h, s, l0] = hexToHsl(fgHex);
+    const bgDark = lum(bgHex) < 0.25;
+    for (let step = 2; step <= 96; step += 2) {
+      const candL = bgDark ? Math.min(96, l0 + step) : Math.max(4, l0 - step);
+      const cand = hslToHex(h, Math.min(s, bgDark ? 85 : s), candL);
+      if (cr(cand, bgHex) >= minRatio) return cand;
+    }
+    return bgDark ? "#f5f5f5" : "#111111";
+  }
+  function generateDarkFromLight(b) {
+    const [bh, bs] = hexToHsl(b.colors.background);
+    const [ph, ps, pl] = hexToHsl(b.colors.primary);
+    const [ah, as, al] = hexToHsl(b.colors.accent);
+    const tintS = Math.min(bs, 16);
+    b.dark.background = hslToHex(bh, tintS, 7);
+    b.dark.surface = hslToHex(bh, tintS, 11);
+    b.dark.surface2 = hslToHex(bh, tintS, 15);
+    b.dark.border = hslToHex(bh, tintS, 21);
+    b.dark.text = hslToHex(bh, Math.min(tintS, 10), 93);
+    b.dark.muted = hslToHex(bh, Math.min(tintS, 10), 66);
+    b.dark.primary = snapContrast(hslToHex(ph, Math.min(ps, 82), Math.max(pl, 62)), b.dark.background, 4.5);
+    b.dark.accent = snapContrast(hslToHex(ah, Math.min(as, 82), Math.max(al, 62)), b.dark.background, 3.5);
+    b.dark.focus = b.dark.primary;
+    saveBrand();
+  }
+  function autoFixContrast(b) {
+    for (const pal of [b.colors, b.dark]) {
+      pal.text = snapContrast(pal.text, pal.background, 4.5);
+      pal.muted = snapContrast(pal.muted, pal.background, 4.5);
+      pal.text = snapContrast(pal.text, pal.surface, 4.5);
+      pal.muted = snapContrast(pal.muted, pal.surface, 4.5);
+      pal.primary = snapContrast(pal.primary, pal.background, 3.1);
+      pal.accent = snapContrast(pal.accent, pal.background, 3.1);
+      pal.focus = snapContrast(pal.focus || pal.primary, pal.background, 3.1);
+    }
+    saveBrand();
+  }
   const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
   const fullHex = (h) => { if (!HEX_RE.test(h || "")) return "#000000"; let s = h.slice(1); if (s.length === 3) s = s.split("").map((c) => c + c).join(""); return "#" + s.toLowerCase(); };
   const lum = (hex) => { let h = fullHex(hex).slice(1); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -949,10 +1061,13 @@ function clientApp(BP) {
       `  --font-display: "${f.display}", system-ui, sans-serif;`,
       `  --font-body: "${f.body}", system-ui, sans-serif;`,
       `  --font-mono: "${f.mono}", ui-monospace, SFMono-Regular, Menlo, monospace;`, "",
-      ...Object.entries(ty).flatMap(([k, t]) => [
-        `  --type-${k}-font: ${fv(t.font)};`, `  --type-${k}-size: ${t.size};`, `  --type-${k}-weight: ${t.weight};`,
-        `  --type-${k}-leading: ${t.lineHeight};`, `  --type-${k}-tracking: ${t.letterSpacing};`,
-      ]), "",
+      ...Object.entries(ty).flatMap(([k, t]) => {
+        const sz = t.minSize && t.minSize !== t.size ? `clamp(${t.minSize}, calc(${t.minSize} + 0.8vw), ${t.size})` : t.size;
+        return [
+          `  --type-${k}-font: ${fv(t.font)};`, `  --type-${k}-size: ${sz};`, `  --type-${k}-weight: ${t.weight};`,
+          `  --type-${k}-leading: ${t.lineHeight};`, `  --type-${k}-tracking: ${t.letterSpacing};`,
+        ];
+      }), "",
       `  --radius-sm: ${sh.radiusSm};`, `  --radius-md: ${sh.radiusMd};`, `  --radius-lg: ${sh.radiusLg};`, `  --radius-full: 9999px;`, `  --border-width: ${sh.borderWidth};`,
       ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `  --space-${n}: ${n * basePx}px;`), "",
       `  --duration-instant: ${dur[0]};`, `  --duration-fast: ${dur[1]};`, `  --duration-normal: ${dur[2]};`, `  --duration-slow: ${dur[3]};`, `  --duration-sheet: ${dur[4]};`,
@@ -977,7 +1092,7 @@ function clientApp(BP) {
     ].join("\n");
   }
   function buildUpdatedBlueprintJson() {
-    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, updated: new Date().toISOString().slice(0, 10) };
+    const outObj = { nomsmin_blueprint: 1, site: brandState.name || BP.site, ...(BP.track === "lean" ? { track: "lean" } : {}), updated: new Date().toISOString().slice(0, 10) };
     if (BP.description) outObj.description = BP.description;
     outObj.brand = brandState;
     outObj.nodes = BP.nodes;
@@ -1181,7 +1296,7 @@ function clientApp(BP) {
   // ---------- build plan ----------
   function renderPlan() {
     let html = "";
-    for (let ph = 0; ph <= 9; ph++) {
+    for (let ph = 0; ph < PH.length; ph++) {
       const items = BP.nodes.filter((n) => n.phase === ph && (state.area === "all" || n.area === state.area) && matches(n)); if (!items.length) continue;
       const d = items.filter(done).length, pct = Math.round((d / items.length) * 100);
       const groups = Object.keys(LAYER).map((t) => [t, items.filter((n) => n.type === t)]).filter(([, a]) => a.length);
@@ -1254,6 +1369,10 @@ function clientApp(BP) {
             <button class="btn" data-b-act="reset">Reset</button>
           </div>
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:10px">
+          <span class="muted" style="font-size:12px;margin-right:4px">Quick presets:</span>
+          ${Object.entries(BRAND_PRESETS).map(([pid, pr]) => `<button class="ref" data-b-preset="${pid}"><span class="b-mini-dots"><i style="background:${pr.colors.primary}"></i><i style="background:${pr.colors.accent}"></i></span>${esc(pr.label)}</button>`).join("")}
+        </div>
       </article>
 
       <article class="card">
@@ -1287,13 +1406,14 @@ function clientApp(BP) {
           <input type="color" data-b-path="status.${k}" value="${esc(fullHex(b.status[k]))}" aria-label="${esc(lblText)} colour">
           <div class="b-sw-meta"><span>${lblText}</span><input type="text" data-b-path="status.${k}" value="${esc(b.status[k] || "")}"></div>
         </div>`).join("")}</div>
-        <div style="margin-top:6px"><span class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Live WCAG 2.2 AA contrast check (${passCount}/${contrastList.length} pass)</span>
+        <div style="margin-top:6px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Live WCAG 2.2 AA contrast check (${passCount}/${contrastList.length} pass)</span>
+          <div class="b-actions"><button class="ref" data-b-act="gen-dark">Auto-generate dark palette</button>${passCount < contrastList.length ? `<button class="ref" style="border-color:var(--ok);color:var(--ok)" data-b-act="fix-contrast">Auto-fix failing contrast</button>` : ""}</div></div>
           <div class="chips" style="margin-top:6px">${contrastList.map((r) => `<span class="chip" style="border-color:${r.ok ? "var(--ok)" : "var(--bad)"};color:${r.ok ? "var(--ok)" : "var(--bad)"}">${r.ok ? "✓" : "✗"} ${r.label} · ${r.name}: ${r.ratio ? r.ratio.toFixed(1) + ":1" : "invalid"}</span>`).join("")}</div>
         </div>
       </article>
 
       <article class="card">
-        <header><h3>3. Fonts &amp; Full Type Scale</h3><span class="muted">Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph &amp; Caption</span></header>
+        <header><h3>3. Fonts &amp; Full Type Scale</h3><span class="muted">Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph &amp; Caption (supports fluid clamp())</span></header>
         <div class="b-grid">
           ${fontPicker("display", "Display / Heading font")}
           ${fontPicker("body", "Body & UI font")}
@@ -1303,7 +1423,8 @@ function clientApp(BP) {
           <div class="b-type-controls">
             <div><b style="font-size:13px">${esc(t.label)}</b><div class="mono muted">.type-${k}</div></div>
             <div class="b-field"><label>Font</label><select data-b-path="typography.${k}.font">${[["display", "Display"], ["body", "Body"], ["mono", "Mono"]].map(([v, l]) => `<option value="${v}"${t.font === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
-            <div class="b-field"><label>Size</label><input type="text" data-b-path="typography.${k}.size" value="${esc(t.size)}"></div>
+            <div class="b-field"><label>Mobile min</label><input type="text" data-b-path="typography.${k}.minSize" value="${esc(t.minSize || t.size)}"></div>
+            <div class="b-field"><label>Desktop size</label><input type="text" data-b-path="typography.${k}.size" value="${esc(t.size)}"></div>
             <div class="b-field"><label>Weight</label><select data-b-path="typography.${k}.weight">${[400, 500, 600, 700, 800].map((w) => `<option value="${w}"${Number(t.weight) === w ? " selected" : ""}>${w}</option>`).join("")}</select></div>
             <div class="b-field"><label>Line height</label><input type="text" data-b-path="typography.${k}.lineHeight" value="${esc(String(t.lineHeight))}"></div>
             <div class="b-field"><label>Tracking</label><input type="text" data-b-path="typography.${k}.letterSpacing" value="${esc(t.letterSpacing)}"></div>
@@ -1379,6 +1500,53 @@ function clientApp(BP) {
     saveBrand();
   }
 
+  // ---------- maintenance console (plain-language incidents) ----------
+  function renderMaintenance() {
+    const open = incState.filter((i) => i.status !== "fixed");
+    const fixed = incState.filter((i) => i.status === "fixed");
+    const list = state.incFilter === "open" ? open : state.incFilter === "fixed" ? fixed : incState;
+    const nodeOpts = BP.nodes.filter((n) => ["page", "action"].includes(n.type)).map((n) => `<option value="${esc(n.id)}">${esc(n.label)} (${esc(n.id)})</option>`).join("");
+    $("#stage").innerHTML = `<div class="scroll"><div class="page">
+      <article class="card">
+        <div class="b-bar">
+          <div><h3 style="margin:0">Maintenance Console</h3><span class="muted" style="font-size:13px">Plain-language log of anything that broke: who clicked what, when, why it failed, and how it was fixed.</span></div>
+          <div class="b-actions">
+            <div class="seg" role="tablist" aria-label="Filter incidents">
+              <button data-m-filter="all" aria-selected="${state.incFilter === "all"}">All (${incState.length})</button>
+              <button data-m-filter="open" aria-selected="${state.incFilter === "open"}">Open (${open.length})</button>
+              <button data-m-filter="fixed" aria-selected="${state.incFilter === "fixed"}">Fixed (${fixed.length})</button>
+            </div>
+            <button class="btn" data-m-act="dl-inc">Download incidents.json</button>
+          </div>
+        </div>
+        ${list.length ? list.map((inc) => `<div class="m-inc ${inc.status === "fixed" ? "fixed" : "open"}">
+          <div class="m-meta">
+            <span class="chip" style="border-color:${inc.status === "fixed" ? "var(--ok)" : "var(--bad)"};color:${inc.status === "fixed" ? "var(--ok)" : "var(--bad)"}">${esc(inc.id)} · ${esc(inc.status)}</span>
+            <span class="chip">${esc(inc.severity || "high")}</span>
+            ${inc.node && byId.has(inc.node) ? `<button class="ref" data-sel="${esc(inc.node)}">Jump to: ${esc(byId.get(inc.node).label)}</button>` : ""}
+            <span>${esc((inc.occurred_at || "").replace("T", " ").slice(0, 16))} UTC</span>
+            ${inc.count > 1 ? `<span class="chip">${inc.count}×</span>` : ""}
+          </div>
+          <p class="m-sentence">${esc(inc.summary)}</p>
+          ${inc.fix ? `<div style="font-size:13px;color:var(--ok)"><b>Fixed:</b> ${esc(inc.fix)}${inc.commit ? ` · <span class="mono">${esc(inc.commit)}</span>` : ""}</div>` : `<div style="font-size:13px;color:var(--muted)"><b>Next step:</b> ${esc(inc.next_step || "Run blueprint.mjs impact, write a failing test, fix and resolve.")}</div>`}
+          ${inc.lesson ? `<div style="font-size:12px;color:var(--muted)"><b>Lesson saved:</b> ${esc(inc.lesson)}</div>` : ""}
+          ${inc.status !== "fixed" ? `<div><button class="btn" data-m-resolve="${esc(inc.id)}">Mark fixed</button></div>` : ""}
+        </div>`).join("") : `<p class="muted" style="margin:6px 0">No incidents in this view. Your system is healthy. Anything broken in staging or production can be logged here via <code>blueprint.mjs incident add</code> or the form below.</p>`}
+      </article>
+      <article class="card">
+        <header><h3>Log an issue in plain words</h3><span class="muted">Describe what broke so any team member or coding agent can fix it fast</span></header>
+        <div class="b-grid">
+          <div class="b-field"><label>Which button or page?</label><select id="m-node">${nodeOpts}</select></div>
+          <div class="b-field"><label>Who hit it?</label><input type="text" id="m-who" placeholder="e.g. Customer usr_8f2a / Moderator usr_3c91"></div>
+          <div class="b-field"><label>What did they click or do?</label><input type="text" id="m-what" placeholder="e.g. clicked Place Order"></div>
+          <div class="b-field"><label>Why did it break? (plain words)</label><input type="text" id="m-cause" placeholder="e.g. bKash payment API timed out"></div>
+          <div class="b-field"><label>Severity</label><select id="m-sev"><option value="high">High</option><option value="critical">Critical</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+        </div>
+        <div><button class="btn primary" data-m-act="add-inc">Log incident</button></div>
+      </article>
+    </div></div>`;
+  }
+
   // ---------- security ----------
   function securityChecks() {
     const staffA = BP.nodes.filter((n) => n.type === "action" && n.access === "staff");
@@ -1441,19 +1609,39 @@ function clientApp(BP) {
         <div class="chips"><span class="chip s-${n.status}">${n.status}</span>${n.phase !== undefined ? `<span class="chip">Phase ${n.phase} · ${PH[n.phase]}</span>` : ""}${n.file ? `<span class="chip mono">${esc(n.file)}</span>` : ""}</div>
         ${problems.has(n.id) ? `<div class="warn">Staff action with no permission. Anyone signed in as staff could call it. Add a "requires" link and a server-side check.</div>` : ""}
         ${n.about ? `<p>${esc(n.about)}</p>` : ""}<div class="story">${story(n)}</div>
-        <div class="chips" style="margin-top:16px">${state.view !== "map" ? `<button class="btn" data-go="map">Show on the map</button>` : ""}${state.view !== "flow" ? `<button class="btn" data-go="flow">Show its connections</button>` : ""}<button class="btn" data-clear="1">Clear</button></div>`;
+        ${state.editingNode ? `<div class="ed-box">
+          <div class="b-field"><label>Label</label><input type="text" id="ed-label" value="${esc(n.label)}"></div>
+          ${n.type === "page" ? `<div class="b-field"><label>Route</label><input type="text" id="ed-route" value="${esc(n.route || "")}"></div>` : ""}
+          <div class="b-grid" style="grid-template-columns:1fr 1fr">
+            <div class="b-field"><label>Phase</label><select id="ed-phase">${PH.map((p, i) => `<option value="${i}"${Number(n.phase) === i ? " selected" : ""}>${i} · ${p}</option>`).join("")}</select></div>
+            <div class="b-field"><label>Status</label><select id="ed-status">${["planned", "building", "built", "tested"].map((s) => `<option value="${s}"${n.status === s ? " selected" : ""}>${s}</option>`).join("")}</select></div>
+          </div>
+          <div class="b-field"><label>Plain-language description</label><textarea id="ed-about" rows="2">${esc(n.about || "")}</textarea></div>
+          <div class="b-actions"><button class="btn primary" data-ed-save="${esc(n.id)}">Save changes</button><button class="btn" data-b-act="dl-bp">Download JSON</button><button class="btn" data-ed-toggle="0">Cancel</button></div>
+        </div>` : ""}
+        <div class="chips" style="margin-top:16px">${!state.editingNode ? `<button class="btn" data-ed-toggle="1">Edit node</button>` : ""}${state.view !== "map" ? `<button class="btn" data-go="map">Show on the map</button>` : ""}${state.view !== "flow" ? `<button class="btn" data-go="flow">Show its connections</button>` : ""}<button class="btn" data-clear="1">Clear</button></div>`;
       return; }
     const sec = securityChecks(); const okc = sec.filter((c) => c.ok).length;
+    const openIncCount = incState.filter((i) => i.status !== "fixed").length;
     const area = (id) => { const t = buildTree().children.find((a) => a.id === id); return t ? stats(t) : null; };
     const b = brandState;
     el.innerHTML = `<span class="kind" style="--c:var(--accent)"><i></i>Overview</span><h2>${esc(BP.site)}</h2>${BP.description ? `<p class="muted">${esc(BP.description)}</p>` : ""}
       <div class="story">${["__area_storefront", "__area_account", "__area_admin", "__area_system"].map((id) => { const s = area(id); if (!s || !s.n) return ""; const pct = Math.round((s.d / s.n) * 100);
         return `<div><span class="k">${AREA[id.replace("__area_", "")]}</span><div class="bar" style="margin:4px 0"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="muted" style="font-size:12px">${s.d}/${s.n} built · ${pct}%</span></div>`; }).join("")}
         <div><span class="k">Brand &amp; Typography</span><span class="b-mini-dots"><i style="background:${esc(b.colors.background)}"></i><i style="background:${esc(b.colors.primary)}"></i><i style="background:${esc(b.colors.accent)}"></i><i style="background:${esc(b.dark.background)}"></i></span>${esc(b.fonts.display)} / ${esc(b.fonts.body)} · <button class="ref" data-go="brand">Edit</button></div>
-        <div><span class="k">Security readiness</span>${okc}/${sec.length} checks pass · <button class="ref" data-go="security">Open</button></div></div>
+        <div><span class="k">Security readiness</span>${okc}/${sec.length} checks pass · <button class="ref" data-go="security">Open</button></div>
+        <div><span class="k">Maintenance console</span>${openIncCount ? `<span style="color:var(--bad);font-weight:600">${openIncCount} open issue${openIncCount > 1 ? "s" : ""}</span>` : `<span style="color:var(--ok)">System healthy (0 open)</span>`} · <button class="ref" data-go="maintenance">Open</button></div></div>
+      ${state.addingNode ? `<div class="ed-box">
+        <b style="font-size:13px">Add node to blueprint</b>
+        <div class="b-field"><label>Type</label><select id="add-type"><option value="page">Page</option><option value="action">Action</option></select></div>
+        <div class="b-field"><label>Area</label><select id="add-area"><option value="storefront">Storefront</option><option value="account">Account</option><option value="admin">Admin</option></select></div>
+        <div class="b-field"><label>Label</label><input type="text" id="add-label" placeholder="e.g. Wishlist"></div>
+        <div class="b-field"><label>Route (if page)</label><input type="text" id="add-route" placeholder="e.g. /account/wishlist"></div>
+        <div class="b-actions"><button class="btn primary" data-add-save="1">Add to map</button><button class="btn" data-add-toggle="0">Cancel</button></div>
+      </div>` : `<div class="chips" style="margin-top:10px"><button class="btn" data-add-toggle="1">+ Add page / action</button><button class="btn" data-b-act="dl-bp">Download JSON</button></div>`}
       <div class="legend">${["page", "section", "action", "permission", "table", "event", "email"].map((t) => `<span style="--c:${KIND[t][1]}"><i></i>${t === "email" ? "Email, job or service" : KIND[t][0]}</span>`).join("")}
         <span><i class="box" style="border:1.2px dashed var(--edge)"></i>Dashed = planned</span><span><i class="box" style="border:1.6px solid var(--bad)"></i>Red = staff action with no permission</span></div>
-      <p class="muted" style="font-size:13px">Click anything on the map to see what it does, who's allowed, what data it touches and what happens next. Use <b>[</b> and <b>]</b> to show or hide the side panels.</p>`;
+      <p class="muted" style="font-size:13px">Click anything on the map to inspect or edit it. Use <b>[</b> and <b>]</b> to show or hide the side panels.</p>`;
   }
 
   // ---------- render + events ----------
@@ -1462,11 +1650,11 @@ function clientApp(BP) {
     $("#tg-left").setAttribute("aria-pressed", String(state.left)); $("#tg-right").setAttribute("aria-pressed", String(state.right));
     document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
     renderOutline(); renderDetails();
-    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "brand") renderBrand(); else if (state.view === "plan") renderPlan(); else renderSecurity();
+    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "brand") renderBrand(); else if (state.view === "plan") renderPlan(); else if (state.view === "maintenance") renderMaintenance(); else renderSecurity();
   }
   function select(id, fly) {
-    state.sel = id; if (!state.right) { state.right = true; store.set("right", true); }
-    if (state.view === "plan" || state.view === "security" || state.view === "brand") { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) && state.view !== "brand" ? state.view : "map"; }
+    state.sel = id; state.editingNode = false; if (!state.right) { state.right = true; store.set("right", true); }
+    if (["plan", "security", "brand", "maintenance"].includes(state.view)) { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) && !["brand", "maintenance"].includes(state.view) ? state.view : "map"; }
     // expand ancestors on the map so the node is visible
     if (state.view === "map") { const root = buildTree(); (function find(t, path) { if (t.id === id) path.forEach((p) => state.collapsed.delete(p)); t.children.forEach((c) => find(c, [...path, t.id])); })(root, []); }
     render(); if (fly && positions.has(id)) { const p = positions.get(id); centerOn(p.x, p.y); }
@@ -1474,26 +1662,78 @@ function clientApp(BP) {
   function toggle(id) { state.collapsed.has(id) ? state.collapsed.delete(id) : state.collapsed.add(id); store.set("collapsed", [...state.collapsed]); render(); }
   function setPanel(which, v) { state[which] = v; store.set(which, v); render(); if (!state.touched[state.view]) requestAnimationFrame(() => fit(layoutSize.w, layoutSize.h)); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tog],[data-sel],[data-view],[data-go],[data-clear],[data-z],[data-b-pal],[data-b-prev],[data-b-act],[data-b-clear-logo],#tg-left,#tg-right"); if (!t) return;
+    const t = e.target.closest("[data-tog],[data-sel],[data-view],[data-go],[data-clear],[data-z],[data-b-pal],[data-b-prev],[data-b-act],[data-b-preset],[data-b-clear-logo],[data-m-filter],[data-m-act],[data-m-resolve],[data-ed-toggle],[data-ed-save],[data-add-toggle],[data-add-save],#tg-left,#tg-right"); if (!t) return;
     if (t.id === "tg-left") return setPanel("left", !state.left);
     if (t.id === "tg-right") return setPanel("right", !state.right);
     if (t.dataset.bPal) { state.brandTheme = t.dataset.bPal; return renderBrand(); }
     if (t.dataset.bPrev) { state.previewTheme = t.dataset.bPrev; return renderBrand(); }
     if (t.dataset.bClearLogo) { setBrandPath("logo." + t.dataset.bClearLogo, ""); return renderBrand(); }
+    if (t.dataset.bPreset) {
+      const p = BRAND_PRESETS[t.dataset.bPreset];
+      if (p) { brandState.fonts = clone(p.fonts); brandState.colors = clone(p.colors); brandState.dark = clone(p.dark); brandState.shape = clone(p.shape); saveBrand(); renderBrand(); renderDetails(); toast("Applied " + p.label + " preset"); }
+      return;
+    }
     if (t.dataset.bAct) {
       const a = t.dataset.bAct;
       if (a === "dl-bp") { downloadText("blueprint.json", buildUpdatedBlueprintJson(), "application/json"); toast("Downloaded blueprint.json"); }
       else if (a === "dl-css") { downloadText("theme.css", buildThemeCss(brandState), "text/css"); toast("Downloaded theme.css"); }
       else if (a === "copy-css") copyText(buildThemeCss(brandState), "theme.css");
       else if (a === "copy-brand") copyText(JSON.stringify(brandState, null, 2), "brand JSON");
+      else if (a === "gen-dark") { generateDarkFromLight(brandState); renderBrand(); renderDetails(); toast("Generated dark palette from light theme"); }
+      else if (a === "fix-contrast") { autoFixContrast(brandState); renderBrand(); renderDetails(); toast("Snapped colours to WCAG AA contrast"); }
       else if (a === "reset") { brandState = clone(BP.brand); saveBrand(); render(); toast("Reset brand to saved blueprint"); }
       return;
+    }
+    if (t.dataset.mFilter) { state.incFilter = t.dataset.mFilter; return renderMaintenance(); }
+    if (t.dataset.mResolve) {
+      const inc = incState.find((i) => i.id === t.dataset.mResolve);
+      if (inc) { inc.status = "fixed"; inc.resolved_at = new Date().toISOString(); inc.fix = "Marked fixed from Maintenance Console"; saveInc(); renderMaintenance(); renderDetails(); toast("Marked " + inc.id + " fixed"); }
+      return;
+    }
+    if (t.dataset.mAct === "dl-inc") { downloadText("incidents.json", JSON.stringify({ nomsmin_incidents: 1, site: BP.site, updated: new Date().toISOString(), incidents: incState }, null, 2) + "\n", "application/json"); toast("Downloaded incidents.json"); return; }
+    if (t.dataset.mAct === "add-inc") {
+      const nodeId = ($("#m-node") && $("#m-node").value) || null;
+      const who = ($("#m-who") && $("#m-who").value.trim()) || "A visitor";
+      const what = ($("#m-what") && $("#m-what").value.trim()) || "clicked an action";
+      const cause = ($("#m-cause") && $("#m-cause").value.trim()) || "an unexpected error occurred";
+      const sev = ($("#m-sev") && $("#m-sev").value) || "high";
+      const n = byId.get(nodeId);
+      const when = new Date().toISOString();
+      const nextNum = incState.reduce((m, i) => Math.max(m, Number(String(i.id || "").replace(/\D/g, "")) || 0), 0) + 1;
+      const id = "INC-" + String(nextNum).padStart(2, "0");
+      const where = (n && (n.route || n.label)) || "the site";
+      incState.unshift({ id, status: "open", severity: sev, occurred_at: when, node: nodeId, route: where, who, what, cause, count: 1, summary: `At ${when.replace("T", " ").slice(0, 16)} UTC, ${who} ${what} on ${where}, and it failed because ${cause}.`, next_step: "Run blueprint.mjs impact, write a failing regression test, fix and resolve.", fix: null, commit: null, lesson: null });
+      saveInc(); renderMaintenance(); renderDetails(); toast("Logged " + id); return;
+    }
+    if (t.dataset.edToggle !== undefined) { state.editingNode = t.dataset.edToggle === "1"; return renderDetails(); }
+    if (t.dataset.edSave) {
+      const n = byId.get(t.dataset.edSave);
+      if (n) {
+        if ($("#ed-label")) n.label = $("#ed-label").value.trim() || n.label;
+        if ($("#ed-route")) n.route = $("#ed-route").value.trim();
+        if ($("#ed-phase")) n.phase = Number($("#ed-phase").value);
+        if ($("#ed-status")) n.status = $("#ed-status").value;
+        if ($("#ed-about")) n.about = $("#ed-about").value.trim();
+        state.editingNode = false; render(); toast("Updated " + n.label + ". Download blueprint.json to save");
+      }
+      return;
+    }
+    if (t.dataset.addToggle !== undefined) { state.addingNode = t.dataset.addToggle === "1"; return renderDetails(); }
+    if (t.dataset.addSave) {
+      const type = $("#add-type").value, area = $("#add-area").value, label = $("#add-label").value.trim(), routeVal = $("#add-route").value.trim();
+      if (!label) { toast("Enter a label first"); return; }
+      const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+      const id = `${type}.${slug}`;
+      if (byId.has(id)) { toast("Node " + id + " already exists"); return; }
+      const nn = { id, type, label, area, access: area === "admin" ? "staff" : area === "account" ? "user" : "public", ...(type === "page" ? { route: routeVal || "/" + slug } : {}), phase: 4, status: "planned", about: "" };
+      BP.nodes.push(nn); byId.set(id, nn); out.set(id, []); inn.set(id, []);
+      state.addingNode = false; state.sel = id; render(); toast("Added " + label + ". Download blueprint.json to save"); return;
     }
     if (t.dataset.z) { if (t.dataset.z === "fit") fit(layoutSize.w, layoutSize.h); else zoomBy(t.dataset.z === "in" ? 1.2 : 1 / 1.2); return; }
     if (t.dataset.tog) { e.stopPropagation(); return toggle(t.dataset.tog); }
     if (t.dataset.view) { state.view = t.dataset.view; location.hash = state.view; return render(); }
     if (t.dataset.go) { state.view = t.dataset.go; location.hash = state.view; render(); if (state.sel && positions.has(state.sel)) { const p = positions.get(state.sel); centerOn(p.x, p.y); } return; }
-    if (t.dataset.clear) { state.sel = null; return render(); }
+    if (t.dataset.clear) { state.sel = null; state.editingNode = false; return render(); }
     if (t.dataset.sel) { if (narrow() && t.closest("#outline")) state.left = false; return select(t.dataset.sel, !t.closest("#canvas")); }
   });
   document.addEventListener("change", (e) => {
@@ -1534,7 +1774,7 @@ function clientApp(BP) {
   stage.addEventListener("wheel", (e) => { if (!e.target.closest("#canvas")) return; e.preventDefault(); const r = $("#canvas").getBoundingClientRect();
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5 && !e.shiftKey && e.deltaMode === 0 && Math.abs(e.deltaY) >= 40) zoomBy(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
     else { state.touched[state.view] = true; const c = cam(); c.x -= e.deltaX; c.y -= e.deltaY; applyCam(); } }, { passive: false });
-  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "brand", "plan", "security"].includes(h)) state.view = h; render(); };
+  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "brand", "plan", "security", "maintenance"].includes(h)) state.view = h; render(); };
   window.addEventListener("hashchange", route);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
     let changed = false;
@@ -1547,10 +1787,11 @@ function clientApp(BP) {
   route();
 }
 
-function renderHtml(bp, v, { fragment, security, certificate }) {
-  const data = { site: bp.meta.site, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
+function renderHtml(bp, v, { fragment, security, certificate, incidents }) {
+  const phases = bp.meta.track === "lean" ? LEAN_PHASES : PHASES;
+  const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
-    security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids };
+    security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [] };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">`;
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1560,8 +1801,8 @@ ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${
 <div class="app" id="app">
   <header class="topbar">
     <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
-    <div class="site"><b>${esc(bp.meta.site)}</b><span>Nomsmin blueprint${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
-    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button></nav>
+    <div class="site"><b>${esc(bp.meta.site)}</b><span>${bp.meta.track === "lean" ? "Lean Launch" : "Nomsmin blueprint"}${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
+    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button><button data-view="maintenance">Maintenance</button></nav>
     <span class="spacer"></span>
     <div class="overall" id="overall"></div>
     <select class="area" id="area" aria-label="Filter by area"><option value="all">Everything</option><option value="storefront">Storefront</option><option value="account">Account</option><option value="admin">Admin</option><option value="system">Data and automations</option></select>
@@ -1605,7 +1846,8 @@ function requiredChecks(bp) {
     ...bp.nodes.filter((n) => n.type === "action" && n.access === "system").map((n) => `verify.${n.id}`),
     ...perUserTables(bp).map((n) => `idor.${n.id}`),
   ];
-  const categories = ["auth", "authorization", "idor", "injection", "network", "secrets", "api", ...(moneyActions(bp).length ? ["payments"] : [])];
+  const hasAccount = perUserTables(bp).length > 0 || bp.nodes.some((n) => n.area === "account");
+  const categories = ["auth", "authorization", ...(hasAccount ? ["idor"] : []), "injection", "network", "secrets", "api", ...(moneyActions(bp).length ? ["payments"] : [])];
   return { ids, categories };
 }
 function readJsonIf(p) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } }
@@ -1690,14 +1932,24 @@ function badgeSvg(c) {
 
 // ---------- main ----------
 const v = validate(BP);
-if (cmd === "validate") {
+const docsDir = path.dirname(jsonPath);
+const incidents = loadIncidents(docsDir);
+
+if (cmd === "init-lean") {
+  const htmlFile = path.join(docsDir, "blueprint.html"), mdFile = path.join(docsDir, "blueprint.md");
+  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: false, security: null, certificate: null, incidents }));
+  fs.writeFileSync(mdFile, renderMarkdown(BP, v));
+  console.log(`✓ Validated (${BP.nodes.length} nodes, ${BP.links.length} links) and rendered blueprint.html + blueprint.md`);
+  console.log("  Next: open blueprint.html (Brand tab) to customize logo/colours, then run `blueprint.mjs scaffold <project>` for Phase 1.");
+  process.exit(v.errors.length ? 1 : 0);
+} else if (cmd === "validate") {
   console.log(`Blueprint: ${BP.meta.site} (${BP.nodes.length} nodes, ${BP.links.length} links)`);
   if (!v.errors.length && !v.warnings.length) console.log("✓ No problems found.");
   if (v.errors.length) { console.log(`\n${v.errors.length} error(s):`); v.errors.forEach((e) => console.log("  ✗ " + e)); }
   if (v.warnings.length) { console.log(`\n${v.warnings.length} warning(s):`); v.warnings.forEach((w) => console.log("  ! " + w)); }
   process.exit(v.errors.length ? 1 : 0);
 } else if (cmd === "render") {
-  const extra = { security: readJsonIf(path.join(path.dirname(jsonPath), "security-results.json")), certificate: readJsonIf(path.join(path.dirname(jsonPath), "certificate.json")) };
+  const extra = { security: readJsonIf(path.join(docsDir, "security-results.json")), certificate: readJsonIf(path.join(docsDir, "certificate.json")), incidents };
   if (opt("html-file")) { // write only the visual map, to an exact path (e.g. a GitHub Pages demo)
     const file = path.resolve(opt("html-file"));
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1705,7 +1957,7 @@ if (cmd === "validate") {
     console.log(`Wrote ${file}`);
     process.exit(0);
   }
-  const outDir = opt("out") ? path.resolve(opt("out")) : path.dirname(jsonPath);
+  const outDir = opt("out") ? path.resolve(opt("out")) : docsDir;
   fs.mkdirSync(outDir, { recursive: true });
   const htmlFile = path.join(outDir, "blueprint.html"), mdFile = path.join(outDir, "blueprint.md");
   fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: flag("fragment"), ...extra }));
@@ -1714,12 +1966,37 @@ if (cmd === "validate") {
   if (v.errors.length) console.log(`(${v.errors.length} validation error(s) are shown as a warning on the page. Run validate.)`);
 } else if (cmd === "slice") {
   const phase = Number(opt("phase"));
-  if (!Number.isInteger(phase) || phase < 0 || phase > 9) { console.error("Give --phase 0-9"); process.exit(1); }
+  if (!Number.isInteger(phase) || phase < 0 || phase > MAX_PHASE) { console.error(`Give --phase 0-${MAX_PHASE}`); process.exit(1); }
   console.log(renderSlice(BP, phase));
+} else if (cmd === "context") {
+  const phase = Number(opt("phase"));
+  if (!Number.isInteger(phase) || phase < 0 || phase > MAX_PHASE) { console.error(`Give --phase 0-${MAX_PHASE}`); process.exit(1); }
+  console.log(renderContext(BP, projectDir, phase, ACTIVE_PHASES));
+} else if (cmd === "impact") {
+  const nodeId = rest.find((a) => !a.startsWith("--"));
+  if (!nodeId) { console.error("Give a node id, e.g.: blueprint.mjs impact <project> action.order.refund"); process.exit(1); }
+  const res = renderImpact(BP, nodeId, incidents);
+  console.log(res.text);
+  process.exit(res.ok ? 0 : 1);
+} else if (cmd === "brief") {
+  const brief = renderSessionBrief(BP, projectDir, docsDir, incidents, ACTIVE_PHASES);
+  if (opt("out")) {
+    const outFile = path.resolve(opt("out"));
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, brief);
+    console.log(`Wrote ${outFile}`);
+  } else {
+    process.stdout.write(brief);
+  }
 } else if (cmd === "check") {
   const { text, report } = check(BP, projectDir, flag("update"));
   console.log(text);
-  process.exit(report.missingPermissionCheck.length || report.builtButMissing.length ? 2 : 0);
+  process.exit(report.missingPermissionCheck.length || report.builtButMissing.length || report.thinPageViolations.length ? 2 : 0);
+} else if (cmd === "drift") {
+  const checkResult = check(BP, projectDir, false);
+  const driftRes = runDrift(BP, projectDir, checkResult, incidents);
+  console.log(driftRes.text);
+  process.exit(driftRes.hasErrors ? 2 : 0);
 } else if (cmd === "theme-css") {
   const css = renderThemeCss(BP);
   if (opt("out")) {
@@ -1730,6 +2007,53 @@ if (cmd === "validate") {
   } else {
     process.stdout.write(css);
   }
+} else if (cmd === "scaffold") {
+  const res = scaffoldProject(BP, projectDir, renderThemeCss, { dryRun: flag("dry-run"), force: flag("force") });
+  console.log(res.text);
+} else if (cmd === "scaffold-tests") {
+  const testCode = renderScaffoldTests(BP, requiredChecks);
+  if (opt("out")) {
+    const outFile = path.resolve(opt("out"));
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, testCode);
+    console.log(`Wrote ${outFile}`);
+  } else {
+    process.stdout.write(testCode);
+  }
+} else if (cmd === "ingest-results") {
+  const reportFile = rest.find((a) => !a.startsWith("--"));
+  if (!reportFile) { console.error("Usage: blueprint.mjs ingest-results <project-dir> <vitest-or-playwright.json> [--target <url>]"); process.exit(1); }
+  const res = ingestTestResults(projectDir, docsDir, path.resolve(reportFile), { targetUrl: opt("target") || "" });
+  console.log(`✓ Ingested ${res.total} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}; ${res.kept} earlier result(s) kept) → ${path.relative(process.cwd(), res.outPath)}`);
+} else if (cmd === "incident") {
+  if (subCmd === "add") {
+    const { entry, outPath } = addIncident(BP, docsDir, {
+      node: opt("node"), who: opt("who"), what: opt("what"), route: opt("route"),
+      cause: opt("cause"), severity: opt("severity") || "high", nextStep: opt("next"),
+    });
+    console.log(`✓ Logged ${entry.id} (${entry.severity}) in ${path.relative(process.cwd(), outPath)}\n  ${entry.summary}`);
+  } else if (subCmd === "resolve") {
+    const id = rest.find((a) => !a.startsWith("--"));
+    if (!id) { console.error("Usage: blueprint.mjs incident resolve <project-dir> <INC-01> --fix '...' [--commit sha] [--lesson '...']"); process.exit(1); }
+    const res = resolveIncident(BP, docsDir, id, { fix: opt("fix"), commit: opt("commit"), lesson: opt("lesson") });
+    if (!res.ok) { console.error(res.message); process.exit(1); }
+    console.log(`✓ Resolved ${res.entry.id}: ${res.entry.fix}${res.entry.lesson ? "\n  Lesson saved to docs/nomsmin/lessons.md" : ""}`);
+  } else if (subCmd === "list") {
+    if (!incidents.length) console.log("✓ No maintenance incidents recorded.");
+    else {
+      console.log(`# Maintenance Console: ${BP.meta.site} (${incidents.filter((i) => i.status !== "fixed").length} open, ${incidents.filter((i) => i.status === "fixed").length} fixed)\n`);
+      for (const i of incidents) console.log(`- **${i.id}** [${i.status} · ${i.severity}] ${i.summary}${i.fix ? `\n  Fix: ${i.fix}${i.commit ? ` (${i.commit})` : ""}` : ""}`);
+    }
+  } else {
+    console.error("Usage: blueprint.mjs incident <add|resolve|list> <project-dir> [flags]");
+    process.exit(1);
+  }
+} else if (cmd === "gate") {
+  const checkResult = check(BP, projectDir, false);
+  const driftRes = runDrift(BP, projectDir, checkResult, incidents);
+  const gateRes = runReleaseGate(BP, v, projectDir, docsDir, driftRes, { certified: flag("certified") });
+  console.log(gateRes.text);
+  process.exit(gateRes.ok ? 0 : 2);
 } else if (cmd === "tests") {
   console.log(renderTestChecklist(BP));
 } else if (cmd === "certify") {

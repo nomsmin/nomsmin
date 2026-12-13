@@ -14,7 +14,8 @@
 - ✅ Interactive `blueprint.html`: site map, connections graph, build plan
 - ✅ `blueprint.md` for Graphify and readers
 - ✅ `slice --phase N` build briefs and `check --update` against the code
-- ⚪ Edit the blueprint in the browser (add pages and links by drag and drop, export JSON)
+- ✅ Edit nodes and add pages/actions directly in the browser (`blueprint.html`, export JSON)
+- ✅ Coding Brain CLI (`impact`, `drift`, `context`, `brief`), deterministic scaffolder, proof-backed `ingest-results`, `check-tokens.mjs`, release `gate`, and plain-language Maintenance Console (`incidents.json` + `lessons.md`)
 - ⚪ Graphify-native import so blueprint nodes merge with code nodes
 - ⚪ Diff view between two blueprint versions
 
