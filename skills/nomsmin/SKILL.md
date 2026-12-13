@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -47,17 +47,18 @@ node <this-skill-dir>/scripts/check-companions.mjs <project-dir>
 - **scan-project** reports the framework, auth, ORM, database, user tables, admin routes, payment libraries and red flags.
 - **check-companions** finds which companion skills are installed across every agent's skill folders (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok, Kimi, OpenClaw, Copilot), flags overlaps, and says what to install, skip or replace. Read `references/companion-skills.md` to act on the result. Missing companions are a recommendation, never a blocker.
 
-Then ask **the first question before anything else: how should we start, and which track?**
+Then ask **the first question before anything else: how should we start, and at which level?**
 
 | Start | When | Read |
 | --- | --- | --- |
-| **From scratch: Lean Launch** (recommended for solo builders and MVPs) | 4 phases, a live branded screen on `localhost:3000` early in Phase 1, fewer questions and references, upgrades to Full System anytime without a rewrite | `lean-launch.md` (run `blueprint.mjs init-lean` in Phase 0) |
-| **From scratch: Full System** | Teams with staff and moderators, multi-tenant SaaS, the page composer, staging, all 10 phases | continue to Step 2 |
+| **From scratch: Basic** | Landing pages, simple websites, small MVPs. Phases 0 to 4, a live branded screen early in Phase 1, 5 setup questions | `basic-build.md` (run `blueprint.mjs init --level basic`) |
+| **From scratch: Intermediate** | Online stores, booking sites, busy content sites, a small team. Phases 0 to 6 with staff roles, orders, refunds, staging and editable content | `intermediate-build.md` (run `blueprint.mjs init --level intermediate`), with Step 2 |
+| **From scratch: Advanced** | SaaS products, web apps, platforms, multi-tenant, the page composer, add-ons. All 10 phases | continue to Step 2 |
 | **Rebuild my existing site** | Recreate your own (or authorized client's) site look on a proper system | `site-rebuild.md` first, then Step 2 |
 | **Add to a project I already have** | `scan-project` found an existing app | `existing-project.md` first (stop and ask, never merge auth/user tables), then Step 2 |
 | **A quick demo** | Clickable pitch prototype, not a live site | `demo-mode.md`, then a short Step 2 |
 
-Record `start_mode` and `track` (`lean` | `full`) in `decisions.md`. Lean Launch skips ceremony (5 setup questions, `blueprint.mjs init-lean`, 1 or 2 references per phase), not safety: all ten safety rules below apply on both tracks, including 2FA and the audit log for the owner's admin account.
+Suggest the level from the site: Basic for a landing page or simple site, Intermediate for a store or booking site, Advanced for a SaaS or web app. Record `start_mode` and `track` (`basic` | `intermediate` | `advanced`; older projects say `lean` for Basic and `full` for Advanced) in `decisions.md`. Each level also sets the site's motion level (`motion.md`), and a site can move up a level later without a rewrite. Lower levels skip ceremony and features, never safety: all ten safety rules below apply at every level, including 2FA and the audit log for the owner's admin account.
 
 ## Step 2: Setup questions
 
@@ -77,22 +78,22 @@ Ask them all in **one message**, numbered, each with a default in brackets, so t
 
 Add a site-specific question only when its answer changes what gets built (for example "COD for all of Bangladesh or Dhaka only?"), and keep the whole list short enough to answer in a minute.
 
-Save the answers to `docs/nomsmin/decisions.md` using `assets/decisions-template.md`, including `nomsmin_version` from this file's frontmatter.
+Basic asks its own 5 questions (`basic-build.md`) and Intermediate asks questions 1, 2, 3, 5, 6, 8, 9 and 10. Save the answers to `docs/nomsmin/decisions.md` using `assets/decisions-template.md`, including `nomsmin_version` from this file's frontmatter.
 
 ## Step 3: Build order
 
-One phase at a time. Load **only** the reference files listed for the phase you're in. They're long on purpose, and loading them all at once wastes the context you need for the actual build.
+The table below is the **Advanced** build; Basic and Intermediate use the shorter phase lists in their own files, and `blueprint.mjs context` gives the right references for any level. One phase at a time. Load **only** the reference files listed for the phase you're in. They're long on purpose, and loading them all at once wastes the context you need for the actual build.
 
 | # | Phase | What gets built | Read |
 | --- | --- | --- | --- |
 | 0 | Plan | Setup questions, the industry **pack**, decisions file, data model, **blueprint** (visual map + Brand studio for logos, colours, fonts & type scale). Rebuild: capture the reference first. Existing sites: Graphify scan and gap report first | `architecture.md`, `blueprint.md`, `brand-theme.md`, `packs.md` + the chosen `packs/<name>.md`, `risk-flags.md`; plus `site-rebuild.md`, `design-reference.md`, `existing-project.md` or `multi-tenant.md` by start mode |
 | 1 | Foundation & first live screen | Next.js + Postgres, generated `theme.css` + **working branded home screen on `localhost:3000`**, env validation, migrations, error boundaries & action result contract, staging deploy, error monitoring | `architecture.md` (§ 1–3), `build-phases.md`, `brand-theme.md`, `forms-errors-media.md`, `security.md` (Secrets, Network); `multi-tenant.md` (platform) |
 | 2 | Auth and roles | Login, admin 2FA, super admin / admin / moderator (plus the pack's roles), permission checklist, server-side checks, audit log | `roles-permissions.md`, the pack, `security.md` (Auth) |
-| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, plain-language Maintenance Console (`/admin/maintenance`), the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `brand-theme.md`, `forms-errors-media.md`, `maintenance-console.md`, the pack |
+| 3 | Admin shell | Sidebar, navigation, command menu search, dashboard overview, user list and profiles, plain-language Maintenance Console (`/admin/maintenance`), the pack's admin sections, the brand applied to the theme | `admin-panel.md`, `ui-patterns.md`, `motion.md`, `brand-theme.md`, `forms-errors-media.md`, `maintenance-console.md`, the pack |
 | 4 | Core features | Product/booking/subscription modules and the pack's own tables and features, categories, orders, customers, coupons, presigned uploads | `products-orders.md`, `forms-errors-media.md`, the pack, `performance.md` (Back end) |
 | 5 | Payments | Gateways, idempotent webhooks, refunds, invoices, event system | `payments-events.md`, `deployment-ops.md` (Jobs), `risk-flags.md` (2, 3) |
-| 6 | Website content | Components, page composer, menus, media library, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `brand-theme.md`, `forms-errors-media.md`; `site-rebuild.md` (rebuild) |
-| 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end), `ui-patterns.md` (Reduced motion) |
+| 6 | Website content | Components, page composer, menus, media library, branding editor with contrast check, drafts, revision history. Rebuild: the captured pages become editable components | `content.md`, `ui-patterns.md`, `motion.md`, `brand-theme.md`, `forms-errors-media.md`; `site-rebuild.md` (rebuild) |
+| 7 | Customer side | Account area, branded emails and icons, legal pages, SEO, accessibility pass | `customer-side.md`, `brand-theme.md`, `performance.md` (Front end), `motion.md` (Reduced motion, Done when) |
 | 8 | Launch and attack check | Security checklist, scaffolded attack & API test suite, fixing and retesting every high and critical finding, proof-backed `ingest-results` + certificate, release `gate`, performance budgets, contrast in both themes, backups, domain cutover & rollback runbook, admin manual | `launch-check.md`, `attack-tests.md`, `security.md`, `performance.md`, `deployment-ops.md`, `maintenance-console.md` |
 | 9 | Add-ons | Only the optional modules the site needs (including the pack's nice-to-haves), one at a time | `addons.md`, the pack |
 
@@ -101,7 +102,7 @@ All reference files are in `references/` (packs in `references/packs/`). `build-
 ### The phase loop
 
 1. **Open the phase (Coding Brain first).** Run `blueprint.mjs context <project-dir> --phase N` and `blueprint.mjs slice <project-dir> --phase N`. Read **only** the listed references, `session-brief.md` / `lessons.md`, and consult installed companions for this phase (`companion-skills.md`: never replacing them, always with built-in zero-dependency fallbacks). Before modifying any shared table, action, or helper, run `blueprint.mjs impact <project-dir> <node-id>` (and Graphify if installed) so you never break working code. Tell the user what you'll build in 3 to 6 plain bullets, then wait for a go-ahead unless they've told you to run on your own.
-2. **Build it (minimal code).** Run `blueprint.mjs scaffold <project-dir>` in Phase 1/2 to generate `permissions.ts`, `theme.css`, and `incidents.ts` deterministically. Build to the slice and its file paths, reusing shared primitives (Ponytail discipline). If reality differs from the map, update `blueprint.json` first, then the code. Keep money, permissions and data access on the server.
+2. **Build it (minimal code).** Run `blueprint.mjs scaffold <project-dir>` in Phase 1/2 to generate `permissions.ts`, `theme.css`, `motion.css`, the motion presets and `incidents.ts` deterministically. Build to the slice and its file paths, reusing shared primitives (Ponytail discipline). If reality differs from the map, update `blueprint.json` first, then the code. Keep money, permissions and data access on the server.
 3. **Prove it works.** Typecheck, lint, run `check-tokens.mjs` (no raw colours outside `theme.css`), run `blueprint.mjs drift <project-dir>`, run the tests (unit + E2E), and inspect the app in a browser if you can. Log any broken behaviour in `incidents.json` via `blueprint.mjs incident add` and resolve it with `--lesson` once fixed (`maintenance-console.md`). In a rebuild, also run `scripts/pixel-diff.mjs`. In Phase 8, run `blueprint.mjs scaffold-tests`, execute the attack suite, fix every high/critical finding and retest (`security.md`), ingest the real test report via `blueprint.mjs ingest-results`, run `blueprint.mjs certify`, and pass `blueprint.mjs gate --certified`.
 4. **Record it.** Run `blueprint.mjs check <project-dir> --update`, mark tested items `tested`, then run `blueprint.mjs render` and `blueprint.mjs brief <project-dir> --out docs/nomsmin/session-brief.md`. Update `progress.md` and commit: `nomsmin: phase N - <name>`.
 5. **Hand back.** Summarise in a few lines, flag anything the user must do themselves, and stop. The next phase starts on their word.
@@ -127,7 +128,7 @@ These hold in every phase, and no companion skill or style preference overrides 
 2. **The user's decisions** in `decisions.md`.
 3. **Nomsmin's stack and structure defaults** in `architecture.md`.
 4. **Impeccable** for visual design direction, layout, typography, colour, critique and polish.
-5. **Emil Kowalski's skills** for motion, interaction feel and library picks. Without them, use the motion defaults in `ui-patterns.md`.
+5. **Emil Kowalski's skills** for motion, interaction feel and library picks. Without them, use `motion.md`. The site's motion level (`motion.md`) decides how much moves, whichever skill sets the values.
 6. Anything else installed.
 
 If two installed skills fight over the same job (for example Impeccable and Taste Skill), `references/companion-skills.md` says which one wins.

@@ -253,8 +253,8 @@ test("ingest-results merges into security-results.json: keeps manual checks and 
   }
 });
 
-test("End-to-end dogfood: Lean Launch full lifecycle (init-lean -> scaffold -> build -> drift -> ingest -> certify -> gate --certified)", () => {
-  // Verify all 4 Lean types generate valid, zero-error blueprints
+test("End-to-end dogfood: Basic build full lifecycle (init-lean -> scaffold -> build -> drift -> ingest -> certify -> gate --certified)", () => {
+  // Verify all 4 site types generate valid, zero-error blueprints
   for (const kind of ["store", "saas", "booking", "content"]) {
     const d = tmpDir(`nomsmin-lean-${kind}-`);
     try {
@@ -268,23 +268,29 @@ test("End-to-end dogfood: Lean Launch full lifecycle (init-lean -> scaffold -> b
     }
   }
 
-  // Full Phase 0 -> Phase 4 dogfood build of a Lean Launch store
+  // Full Phase 0 -> Phase 4 dogfood build of a Basic store (init-lean is kept as the Basic alias)
   const dir = tmpDir("nomsmin-dogfood-");
   try {
     // Phase 0: init-lean generates blueprint.json + blueprint.html + blueprint.md
     assert.equal(runNode(bpScript, ["init-lean", dir, "--name", "PixelKit", "--type", "store", "--preset", "swiss-saas"]).status, 0);
     const html = fs.readFileSync(path.join(dir, "docs", "nomsmin", "blueprint.html"), "utf8");
-    assert.match(html, /Lean Launch/);
+    assert.match(html, /Basic build/);
 
-    // Context router in Lean mode stays minimal (only 2 refs, not 6!)
+    // Context router at Basic level stays minimal
     const ctx1 = runNode(bpScript, ["context", dir, "--phase", "1"]);
     assert.equal(ctx1.status, 0);
-    assert.match(ctx1.stdout, /lean-launch\.md/);
+    assert.match(ctx1.stdout, /basic-build\.md/);
+    assert.match(ctx1.stdout, /motion\.md/);
+    assert.match(ctx1.stdout, /Motion level for this site: \*\*basic\*\*/);
     assert.doesNotMatch(ctx1.stdout, /deployment-ops\.md/);
 
     // Phase 1: scaffold emits theme.css + permissions.ts + incidents.ts + branded starter src/app/page.tsx
     assert.equal(runNode(bpScript, ["scaffold", dir]).status, 0);
     assert.ok(fs.existsSync(path.join(dir, "src", "app", "page.tsx")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "styles", "motion.css")));
+    assert.ok(fs.existsSync(path.join(dir, "src", "components", "motion", "reveal.tsx")));
+    assert.ok(!fs.existsSync(path.join(dir, "src", "lib", "motion.ts")), "Basic needs no animation library");
+    assert.match(fs.readFileSync(path.join(dir, "src", "app", "page.tsx"), "utf8"), /className="[^"]*\benter\b/);
     assert.equal(runNode(tokenScript, [dir]).status, 0);
 
     // Phase 2 & 3: build all planned files cleanly with real requirePermission() guards
@@ -335,10 +341,10 @@ test("End-to-end dogfood: Lean Launch full lifecycle (init-lean -> scaffold -> b
     assert.equal(gate.status, 0, gate.stderr || gate.stdout);
     assert.match(gate.stdout, /GATE PASSED/);
 
-    // Session brief reports Lean Launch & 100% built (pages/actions)
+    // Session brief reports the Basic level
     const br = runNode(bpScript, ["brief", dir]);
     assert.equal(br.status, 0);
-    assert.match(br.stdout, /Lean Launch \(4 phases\)/);
+    assert.match(br.stdout, /Basic build \(5 phases\)/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -382,4 +388,66 @@ test("SKILL.md frontmatter, versions, marketplace, README badge and CHANGELOG st
   assert.equal(ver, mkt);
   assert.ok(readme.includes(`version-${ver}-`), "README badge version mismatch");
   assert.ok(changelog.includes(`## ${ver}`), "CHANGELOG missing version entry");
+});
+
+test("init --level places starter nodes in the right phases and sets the matching motion level", () => {
+  const expect = {
+    basic: { phases: 5, account: 3, admin: 2, motionTs: false },
+    intermediate: { phases: 7, account: 5, admin: 3, motionTs: true },
+    advanced: { phases: 10, account: 7, admin: 3, motionTs: true },
+  };
+  for (const [level, e] of Object.entries(expect)) {
+    const d = tmpDir(`nomsmin-level-${level}-`);
+    try {
+      const init = runNode(bpScript, ["init", d, "--name", `Demo ${level}`, "--type", "store", "--level", level]);
+      assert.equal(init.status, 0, init.stderr || init.stdout);
+      assert.match(init.stdout, new RegExp(`${e.phases} phases`));
+      const bp = JSON.parse(fs.readFileSync(path.join(d, "docs", "nomsmin", "blueprint.json"), "utf8"));
+      assert.equal(bp.track, level);
+      assert.equal(bp.brand.motion.level, level);
+      const phaseOf = (id) => bp.nodes.find((n) => n.id === id).phase;
+      assert.equal(phaseOf("page.account"), e.account, `${level}: account page phase`);
+      assert.equal(phaseOf("page.admin"), e.admin, `${level}: admin page phase`);
+      assert.equal(phaseOf("page.sign-in"), 2);
+      assert.ok(bp.nodes.every((n) => n.phase <= e.phases - 1));
+      assert.equal(runNode(bpScript, ["validate", d]).status, 0);
+      assert.equal(runNode(bpScript, ["scaffold", d]).status, 0);
+      assert.equal(fs.existsSync(path.join(d, "src", "lib", "motion.ts")), e.motionTs);
+      const css = fs.readFileSync(path.join(d, "src", "styles", "theme.css"), "utf8");
+      assert.match(css, new RegExp(`level: ${level}`));
+      assert.match(css, /--enter-blur: 4px;/);
+      assert.match(css, /--enter-blur: 0px;/, "reduced motion turns the blur off");
+      const ctx = runNode(bpScript, ["context", d, "--phase", String(e.phases - 1)]);
+      assert.equal(ctx.status, 0, ctx.stderr || ctx.stdout);
+      assert.equal(runNode(bpScript, ["context", d, "--phase", String(e.phases)]).status, 1, "phase past the level's last phase is refused");
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  }
+  // default level comes from the site type
+  const d = tmpDir("nomsmin-level-default-");
+  try {
+    assert.equal(runNode(bpScript, ["init", d, "--type", "saas"]).status, 0);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(d, "docs", "nomsmin", "blueprint.json"), "utf8")).track, "advanced");
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test("old track names still load: lean is Basic, full or no track is Advanced", () => {
+  const d = tmpDir("nomsmin-oldtrack-");
+  try {
+    assert.equal(runNode(bpScript, ["init", d, "--type", "store", "--level", "basic"]).status, 0);
+    const file = path.join(d, "docs", "nomsmin", "blueprint.json");
+    const bp = JSON.parse(fs.readFileSync(file, "utf8"));
+    bp.track = "lean"; delete bp.brand.motion.level;
+    fs.writeFileSync(file, JSON.stringify(bp));
+    assert.match(runNode(bpScript, ["brief", d]).stdout, /Basic build/);
+    assert.match(runNode(bpScript, ["theme-css", d]).stdout, /level: basic/);
+    delete bp.track;
+    fs.writeFileSync(file, JSON.stringify(bp));
+    assert.match(runNode(bpScript, ["brief", d]).stdout, /Advanced build \(10 phases\)/);
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
 });
