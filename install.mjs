@@ -8,7 +8,7 @@
 //   node install.mjs --project       install into ./.agents/skills and ./.claude/skills
 //   node install.mjs --dry-run       show what would happen
 //   node install.mjs --uninstall     remove Nomsmin from those folders
-//   node install.mjs --with-companions               also install the recommended companion skills
+//   node install.mjs --with-companions               also install the recommended companion skills you don't have yet
 //   node install.mjs --with-companions=ponytail,rea  install only the companions you name
 //   node install.mjs --no-companions                 never ask about companions
 //   node install.mjs --help                          show this help
@@ -296,6 +296,34 @@ const COMPANIONS = [
 ];
 // Not offered here: EGM (installed through its own Claude Code plugin marketplace) and Taste Skill (backup only).
 
+// Which companions are already installed? Look for their SKILL.md (by folder or by `name:`) in every agent's
+// skill folder and in Claude Code's plugin cache, the same way scripts/check-companions.mjs does.
+const SKILL_NAMES = { impeccable: ["impeccable"], "emil-kowalski": ["emil-design-eng"], ponytail: ["ponytail"], rea: ["reverse-engineer-anything"], stageshow: ["stageshow"], graphify: ["graphify"], "ui-ux-pro-max": ["ui-ux-pro-max"] };
+function installedSkillNames() {
+  const names = new Set();
+  const walk = (dir, depth) => {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (e.name.startsWith(".")) continue;
+      const full = path.join(dir, e.name);
+      const skillFile = path.join(full, "SKILL.md");
+      if (exists(skillFile)) {
+        names.add(e.name.toLowerCase());
+        try { const m = fs.readFileSync(skillFile, "utf8").match(/^name:\s*["']?([^"'\r\n]+)/m); if (m) names.add(m[1].trim().toLowerCase()); } catch {}
+      } else if (depth > 0 && (e.isDirectory() || e.isSymbolicLink())) walk(full, depth - 1);
+    }
+  };
+  for (const dir of new Set([...AGENTS.map((a) => a.target), ...targets.map((t) => t.target)])) walk(dir, 2);
+  walk(path.join(claudeHome, "plugins", "cache"), 5);
+  return names;
+}
+if (!uninstall) {
+  const have = installedSkillNames();
+  for (const co of COMPANIONS) co.installed = (SKILL_NAMES[co.id] || [co.id]).some((n) => have.has(n));
+}
+const missingPicks = () => COMPANIONS.filter((co) => co.pick && !co.installed);
+
 // Windows needs a shell to find npx.cmd. Newer Node warns (DEP0190) when args go to a shell as an array,
 // so there they go as one string. The commands are fixed in this file, never typed by the user.
 const run = (cmd) => (process.platform === "win32"
@@ -311,20 +339,27 @@ async function chooseCompanions() {
     for (const id of ids) if (!COMPANIONS.some((co) => co.id === id)) step(warn, `Unknown companion "${id}" ${c.dim(`(known: ${COMPANIONS.map((co) => co.id).join(", ")})`)}`);
     return COMPANIONS.filter((co) => ids.includes(co.id));
   }
-  if (flag("with-companions")) return COMPANIONS.filter((co) => co.pick);
+  const already = COMPANIONS.filter((co) => co.installed);
+  if (!missingPicks().length) {
+    // Everything recommended is already there: don't ask again.
+    say();
+    step(ok, `Companion skills already installed: ${c.green(already.map((co) => co.label.replace(/ \(.*$/, "")).join(", "))}`);
+    return [];
+  }
+  if (flag("with-companions")) return missingPicks();
   if (!process.stdin.isTTY || dry) return null; // can't ask: install nothing, print the commands
   say();
-  const items = COMPANIONS.map((co) => { const m = co.label.match(/^(.*?) \((.*)\)$/) || [null, co.label, ""]; return { co, name: m[1], hint: m[2], checked: co.pick }; });
+  const items = COMPANIONS.map((co) => { const m = co.label.match(/^(.*?) \((.*)\)$/) || [null, co.label, ""]; return { co, name: m[1], hint: co.installed ? c.green("installed") : m[2], checked: co.pick && !co.installed }; });
   const picked = await multiselect("Add companion skills? " + c.dim("(third-party, optional)"), items);
   if (picked) return picked.map((p) => p.co);
   // No raw keys (some Windows shells): fall back to a typed answer.
   step(active, "Recommended companion skills " + c.dim("(third-party, optional)"));
-  COMPANIONS.forEach((co, i) => say(`${c.dim(String(i + 1) + ".")} ${co.pick ? c.green("◼") : c.dim("◻")} ${co.label}`));
+  COMPANIONS.forEach((co, i) => say(`${c.dim(String(i + 1) + ".")} ${co.pick && !co.installed ? c.green("◼") : c.dim("◻")} ${co.label}${co.installed ? " " + c.green("(installed)") : ""}`));
   say();
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const answer = (await rl.question(`${bar}  Install the ticked ones? ${c.bold("[Y]")}es, [n]o, or numbers (e.g. 1,3): `)).trim().toLowerCase();
   rl.close();
-  if (answer === "" || answer === "y" || answer === "yes") return COMPANIONS.filter((co) => co.pick);
+  if (answer === "" || answer === "y" || answer === "yes") return missingPicks();
   if (/^[\d ,]+$/.test(answer)) return answer.split(/[ ,]+/).filter(Boolean).map((n) => COMPANIONS[Number(n) - 1]).filter(Boolean);
   return [];
 }
@@ -337,7 +372,7 @@ if (!uninstall) {
     box("Companion skills " + c.dim("(optional, not installed)"), [
       c.dim("Add --with-companions, or run any of these:"),
       "",
-      ...COMPANIONS.filter((co) => co.pick).map((co) => `${c.dim("$")} ${co.cmd.join(" ")}`),
+      ...missingPicks().map((co) => `${c.dim("$")} ${co.cmd.join(" ")}`),
     ]);
   }
   for (const co of chosen || []) {
