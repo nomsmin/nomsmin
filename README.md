@@ -68,7 +68,7 @@ Before writing code, Nomsmin draws a blueprint of every page, button, permission
 
 ## What it builds
 
-- **Lean Launch or Full System.** Pick **Lean Launch** (4 fast phases, live branded screen on `localhost:3000` in 10 minutes, zero bloat) for solo MVPs, or **Full System** (10 phases, moderator roles, 2FA, page composer, staging) for teams — and upgrade from Lean to Full anytime with zero rewrite.
+- **Lean Launch or Full System.** Pick **Lean Launch** (4 phases, a live branded screen on `localhost:3000` early on) for solo MVPs, or **Full System** (10 phases, moderator roles, 2FA, page composer, staging) for teams. Upgrade from Lean to Full anytime with zero rewrite.
 - **An admin that runs the business.** Products, orders and customers, with super admin, admin and moderator roles, 2FA and an audit log.
 - **Only what you sell.** Physical goods, downloads, services, subscriptions, bookings or courses.
 - **Payments that can't double-charge.** Server-side totals and verified, idempotent webhooks. Stripe, SSLCommerz, bKash and cash on delivery.

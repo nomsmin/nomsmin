@@ -53,7 +53,7 @@ Do **not** install ECC's hooks, rules or its full set of 300+ skills wholesale: 
 
 ## Phase-by-phase Skill Conductor (check before editing, never replace)
 
-Nomsmin never replaces your companion skills — it coordinates them so every change burns fewer tokens and never breaks working code. **Before building or modifying any feature, run the Nomsmin Brain first, then consult the active companion (with built-in zero-dependency fallbacks if a companion isn't installed):**
+Nomsmin never replaces your companion skills. It coordinates them so the agent loads less and checks the impact of a change before making it. **Before building or modifying any feature, run the Nomsmin Brain first, then consult the active companion (with built-in zero-dependency fallbacks if a companion isn't installed):**
 
 | Step / Phase | Check Nomsmin first | Companion to consult | Zero-dependency fallback (if uninstalled) |
 | --- | --- | --- | --- |

@@ -198,9 +198,9 @@ test("Scaffolder, Proof Engine (scaffold-tests + ingest-results), Maintenance Co
     assert.equal(secRes.checks[0].status, "pass");
 
     // 4. Plain-language Maintenance Console: add -> blocks gate -> resolve with lesson -> appends lessons.md
-    const incAdd = runNode(bpScript, ["incident", "add", dir, "--node", "action.order.place", "--who", "Customer Rahim", "--what", "clicked Place Order", "--cause", "bKash timeout", "--severity", "high"]);
+    const incAdd = runNode(bpScript, ["incident", "add", dir, "--node", "action.order.place", "--who", "Customer usr_8f2a", "--what", "clicked Place Order", "--cause", "bKash timeout", "--severity", "high"]);
     assert.equal(incAdd.status, 0, incAdd.stderr || incAdd.stdout);
-    assert.match(incAdd.stdout, /Customer Rahim clicked Place Order/);
+    assert.match(incAdd.stdout, /Customer usr_8f2a clicked Place Order/);
 
     const gateFail = runNode(bpScript, ["gate", dir]);
     assert.equal(gateFail.status, 2);
@@ -209,6 +209,45 @@ test("Scaffolder, Proof Engine (scaffold-tests + ingest-results), Maintenance Co
     const incRes = runNode(bpScript, ["incident", "resolve", dir, "INC-01", "--fix", "Added timeout", "--commit", "abc1234", "--lesson", "Always set AbortSignal.timeout on payment calls."]);
     assert.equal(incRes.status, 0, incRes.stderr || incRes.stdout);
     assert.match(fs.readFileSync(path.join(docsDir, "lessons.md"), "utf8"), /Always set AbortSignal\.timeout/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("ingest-results merges into security-results.json: keeps manual checks and accepted risks, a skipped test never overwrites, a fail wins", () => {
+  const dir = tmpDir("nomsmin-ingest-");
+  try {
+    const docsDir = path.join(dir, "docs", "nomsmin");
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.copyFileSync(exampleBp, path.join(docsDir, "blueprint.json"));
+    const resultsPath = path.join(docsDir, "security-results.json");
+    fs.writeFileSync(resultsPath, JSON.stringify({
+      tool: "manual", target: "https://staging.example.test", ran_at: "2026-12-12T10:00:00Z",
+      checks: [
+        { id: "secrets.history-scan", title: "gitleaks over full history", category: "secrets", severity: "high", status: "pass", evidence: "gitleaks report" },
+        { id: "network.csp", title: "CSP report-only", category: "network", severity: "medium", status: "accepted", accepted_by: "Owner", evidence: "signed off" },
+        { id: "injection.xss", title: "Stored XSS inert", category: "injection", severity: "high", status: "pass", evidence: "manual payloads" },
+        { id: "auth.rate-limit", title: "Login rate limit", category: "auth", severity: "high", status: "accepted", accepted_by: "Owner", evidence: "signed off" },
+      ],
+    }));
+    const report = path.join(dir, "report.json");
+    fs.writeFileSync(report, JSON.stringify({ testResults: [{ name: path.join(dir, "tests", "a.spec.ts"), assertionResults: [
+      { title: "[authz.action.order.refund] refund needs permission", status: "passed" },
+      { title: "[authz.action.order.refund] refund needs permission (retry)", status: "failed" },
+      { title: "[injection.xss] stored XSS inert", status: "skipped" },
+      { title: "[auth.rate-limit] login rate limit", status: "failed" },
+    ] }] }));
+    const ing = runNode(bpScript, ["ingest-results", dir, report]);
+    assert.equal(ing.status, 0, ing.stderr || ing.stdout);
+    const byId = Object.fromEntries(JSON.parse(fs.readFileSync(resultsPath, "utf8")).checks.map((c) => [c.id, c]));
+    assert.equal(byId["secrets.history-scan"].status, "pass", "manual check kept");
+    assert.equal(byId["network.csp"].status, "accepted", "accepted risk kept");
+    assert.equal(byId["network.csp"].accepted_by, "Owner");
+    assert.equal(byId["injection.xss"].status, "pass", "a skipped test never overwrites an earlier result");
+    assert.equal(byId["authz.action.order.refund"].status, "fail", "a fail wins over a pass for the same id");
+    assert.equal(byId["auth.rate-limit"].status, "fail", "a test that now fails replaces an accepted risk");
+    assert.match(byId["auth.rate-limit"].note, /accepted risk/);
+    assert.equal(JSON.parse(fs.readFileSync(resultsPath, "utf8")).target, "https://staging.example.test");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

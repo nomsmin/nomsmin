@@ -15,7 +15,7 @@ export const LEAN_PHASES = ["Plan", "Live App & Foundation", "Auth, Core & Owner
 const LEAN_PHASE_REFS = {
   0: { refs: ["lean-launch.md"], companions: ["impeccable (optional brand polish)"] },
   1: { refs: ["lean-launch.md (§ Phase 1)", "brand-theme.md (§ One theme file)"], companions: ["ponytail (minimal setup)"] },
-  2: { refs: ["lean-launch.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)"], companions: ["ponytail"] },
+  2: { refs: ["lean-launch.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)"], companions: ["ponytail"] },
   3: { refs: ["lean-launch.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)"], companions: ["ponytail"] },
   4: { refs: ["lean-launch.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
 };
@@ -24,7 +24,7 @@ const PHASE_REFS = {
   0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
   1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)"], companions: ["ponytail (minimal setup)"] },
   2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
-  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults — skip Motion defaults if Emil is installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
+  3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults; skip Motion defaults if Emil is installed)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
   5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
   6: { refs: ["content.md", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
@@ -172,7 +172,7 @@ export function initLeanBlueprint(projectDir, { name = "My Site", type = "store"
     site: name,
     track: "lean",
     updated: new Date().toISOString().slice(0, 10),
-    description: description || `${name} — Lean Launch (${kind}) starter blueprint. Upgrade to Full System anytime without a rewrite.`,
+    description: description || `${name}: Lean Launch (${kind}) starter blueprint. Upgrade to Full System anytime without a rewrite.`,
     brand,
     nodes,
     links,
@@ -358,13 +358,13 @@ export function renderContext(bp, projectDir, phase, phasesList) {
     "",
     "## 2. Project memory to read",
     ...(memFiles.length ? memFiles.map((f) => `- \`${f}\``) : [`- \`${docsDir}/decisions.md\` and \`${docsDir}/progress.md\` (create in Phase 0)`]),
-    ...(hasGraph ? ["- `graphify-out/GRAPH_REPORT.md` (query with Graphify instead of grepping whole repo)"] : ["- No Graphify graph yet — use `blueprint.mjs impact <project> <node-id>` before editing shared nodes"]),
+    ...(hasGraph ? ["- `graphify-out/GRAPH_REPORT.md` (query with Graphify instead of grepping whole repo)"] : ["- No Graphify graph yet; use `blueprint.mjs impact <project> <node-id>` before editing shared nodes"]),
     "",
     "## 3. Companion skills to consult (optional, never a blocker)",
     ...cfg.companions.map((c) => `- ${c}`),
     "",
     `## 4. Blueprint files owned by Phase ${phase} (${phaseFiles.length} file${phaseFiles.length === 1 ? "" : "s"})`,
-    ...(phaseFiles.length ? phaseFiles.map((f) => `- \`${f}\``) : ["- (none assigned yet — run `blueprint.mjs slice` to inspect)"]),
+    ...(phaseFiles.length ? phaseFiles.map((f) => `- \`${f}\``) : ["- (none assigned yet; run `blueprint.mjs slice` to inspect)"]),
     "",
     "## 5. Pre-edit & post-edit commands",
     `- Before editing a shared node: \`node <skill-dir>/scripts/blueprint.mjs impact <project> <node-id>\``,
@@ -399,7 +399,7 @@ export function renderSessionBrief(bp, projectDir, docsDir, incidents, phasesLis
     `- **Track:** ${isLean ? "Lean Launch (4 phases)" : "Full System (10 phases)"}`,
     `- **Progress:** ${donePct}% built (${counts.tested} tested · ${counts.built} built · ${counts.building} building · ${counts.planned} planned of ${bp.nodes.length})`,
     `- **Active phase:** Phase ${activePhase} (${phasesList[activePhase]})`,
-    `- **Open incidents:** ${openInc.length}${openInc.length ? ` (${openInc.slice(0, 3).map((i) => `${i.id}: ${i.summary}`).join("; ")})` : " — system healthy"}`,
+    `- **Open incidents:** ${openInc.length}${openInc.length ? ` (${openInc.slice(0, 3).map((i) => `${i.id}: ${i.summary}`).join("; ")})` : " (system healthy)"}`,
     `- **Next command:** \`blueprint.mjs context . --phase ${activePhase}\` and \`blueprint.mjs slice . --phase ${activePhase}\``,
     "",
     "## Recent lessons (never repeat these)",
@@ -483,7 +483,7 @@ export function runDrift(bp, projectDir, checkResult, incidents = []) {
     "",
     "## Architectural & Brain Checks",
     `- Thin-page rule (no direct DB imports in pages): ${thinViolations.length ? `✗ ${thinViolations.length} violation(s)` : "✓ clean"}`,
-    ...thinViolations.map((f) => `  - \`${f}\` imports DB directly — move queries into \`src/modules/*/queries.ts\``),
+    ...thinViolations.map((f) => `  - \`${f}\` imports DB directly; move queries into \`src/modules/*/queries.ts\``),
     `- Schema tables vs blueprint: ${unmappedTables.length ? `! ${unmappedTables.length} table(s) in code not on map (${unmappedTables.join(", ")})` : "✓ in sync"}`,
     `- Module action files vs blueprint: ${unmappedModuleFiles.length ? `! ${unmappedModuleFiles.length} unmapped action file(s)` : "✓ in sync"}`,
     ...unmappedModuleFiles.map((f) => `  - \`${f}\``),
@@ -544,7 +544,7 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
         "",
         "export interface PlainIncidentInput {",
         "  node: BlueprintNodeId;",
-        "  who: string;        // e.g. 'Customer #usr_123' or 'Moderator Sara' (no passwords/tokens)",
+        "  who: string;        // role + masked id, e.g. 'Customer usr_8f2a' or 'Moderator usr_3c91' (never names, emails, passwords or tokens)",
         "  what: string;       // e.g. 'clicked Place Order'",
         "  cause: string;      // plain English reason, e.g. 'bKash payment API timed out'",
         "  severity: 'critical' | 'high' | 'medium' | 'low';",
@@ -565,7 +565,7 @@ export function scaffoldProject(bp, projectDir, renderThemeCss, { dryRun = false
       rel: "src/app/page.tsx",
       content: [
         `// Starter branded first screen generated by Nomsmin for ${bp.meta.site}.`,
-        "// Uses only tokens from src/styles/theme.css — zero raw colour literals.",
+        "// Uses only tokens from src/styles/theme.css, with zero raw colour literals.",
         'import Link from "next/link";',
         "",
         "export default function HomePage() {",
@@ -745,20 +745,47 @@ export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl =
     if (r.status === 0) gitSha = r.stdout.trim();
   } catch {}
 
+  // The same id can appear more than once in one report (retries, several specs): a fail wins over a pass, a pass over todo.
+  const rank = { fail: 0, pass: 1, todo: 2 };
+  const fresh = new Map();
+  for (const c of checks) {
+    const prev = fresh.get(c.id);
+    if (!prev || rank[c.status] < rank[prev.status]) fresh.set(c.id, c);
+  }
+
+  // Merge into the existing file instead of replacing it, so manual checks (gitleaks, header checks)
+  // and risks the owner signed off (`accepted`, with `accepted_by`) are never lost.
+  // A test that ran (pass or fail) replaces the old entry with the same id; a skipped test (todo) never
+  // overwrites an earlier result.
+  const outPath = path.join(docsDir, "security-results.json");
+  const existing = readJson(outPath);
+  const merged = new Map();
+  for (const c of Array.isArray(existing?.checks) ? existing.checks : []) if (c && c.id) merged.set(c.id, c);
+  const keptIds = new Set(merged.keys());
+  for (const c of fresh.values()) {
+    const prev = merged.get(c.id);
+    if (prev && c.status === "todo") continue;
+    keptIds.delete(c.id);
+    merged.set(c.id, prev && prev.status === "accepted" && c.status === "fail"
+      ? { ...c, note: `Was an accepted risk (signed off by ${prev.accepted_by || "the owner"}), but the test now fails: review it again.` }
+      : c);
+  }
+  const kept = keptIds.size;
+
   const out = {
     tool: Array.isArray(rawReport.testResults) ? "vitest (ingested by Nomsmin)" : "playwright (ingested by Nomsmin)",
-    target: targetUrl || "staging",
+    target: targetUrl || existing?.target || "staging",
     ran_at: new Date().toISOString(),
     commit: gitSha,
     source_report: path.basename(reportFile),
-    checks,
+    checks: [...merged.values()],
   };
-  const outPath = path.join(docsDir, "security-results.json");
   fs.mkdirSync(docsDir, { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
-  const passed = checks.filter((c) => c.status === "pass").length;
-  const failed = checks.filter((c) => c.status === "fail").length;
-  return { outPath, total: checks.length, passed, failed, gitSha };
+  const ingested = [...fresh.values()];
+  const passed = ingested.filter((c) => c.status === "pass").length;
+  const failed = ingested.filter((c) => c.status === "fail").length;
+  return { outPath, total: ingested.length, passed, failed, kept, gitSha };
 }
 
 // ---------- 8. Plain-Language Maintenance Console (incidents.json + lessons.md) ----------
@@ -858,7 +885,7 @@ export function runReleaseGate(bp, v, projectDir, docsDir, driftResult, { certif
     "",
     ...(failures.length
       ? [`✗ **GATE FAILED (${failures.length} blocker${failures.length === 1 ? "" : "s"})**`, ...failures.map((f) => `  - ${f}`)]
-      : ["✓ **GATE PASSED** — blueprint valid, permissions checked, no thin-page DB leaks, no raw colours outside theme.css, no open high/critical incidents" + (certified ? ", security certificate valid." : ".")]),
+      : ["✓ **GATE PASSED**: blueprint valid, permissions checked, no thin-page DB leaks, no raw colours outside theme.css, no open high/critical incidents" + (certified ? ", security certificate valid." : ".")]),
   ];
   return { ok: failures.length === 0, text: L.join("\n"), failures };
 }

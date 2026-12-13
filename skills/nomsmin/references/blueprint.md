@@ -18,14 +18,14 @@ Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
 ## Commands
 
 ```bash
-node <skill-dir>/scripts/blueprint.mjs init-lean      <project-dir> --name "My Shop" --type store --preset warm-craft # 50ms Lean starter
+node <skill-dir>/scripts/blueprint.mjs init-lean      <project-dir> --name "My Shop" --type store --preset warm-craft # Lean starter blueprint, no hand-written JSON
 node <skill-dir>/scripts/blueprint.mjs validate       <project-dir>          # errors + warnings
 node <skill-dir>/scripts/blueprint.mjs render         <project-dir>          # writes blueprint.html + blueprint.md
 node <skill-dir>/scripts/blueprint.mjs slice          <project-dir> --phase 4  # build brief for one phase
 node <skill-dir>/scripts/blueprint.mjs context        <project-dir> --phase 4  # minimal token-budget file list to load
 node <skill-dir>/scripts/blueprint.mjs impact         <project-dir> <node-id>  # blast-radius analysis before editing
 node <skill-dir>/scripts/blueprint.mjs brief          <project-dir> --out docs/nomsmin/session-brief.md
-node <skill-dir>/scripts/blueprint.mjs check          <project-dir> [--update] # AST-aware permission, page, API & thin-page check
+node <skill-dir>/scripts/blueprint.mjs check          <project-dir> [--update] # comment-aware permission, page, API & thin-page check
 node <skill-dir>/scripts/blueprint.mjs drift          <project-dir>            # full map-vs-code, schema & incident drift audit
 node <skill-dir>/scripts/blueprint.mjs theme-css      <project-dir> --out src/styles/theme.css
 node <skill-dir>/scripts/blueprint.mjs scaffold       <project-dir> [--dry-run] # generate permissions.ts, theme.css, incidents.ts

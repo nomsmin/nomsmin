@@ -2,9 +2,9 @@
 
 Read in Phase 3 (admin console shell), Phase 8 (launch readiness) and whenever anything breaks in staging or production.
 
-Most error trackers show raw stack traces that only engineers can read. Nomsmin adds a **plain-language Maintenance Console** — both inside your built app's admin panel (`/admin/maintenance`) and inside Nomsmin's project memory (`docs/nomsmin/incidents.json` + the **Maintenance** tab in `blueprint.html`). Anyone on the team can open it at any time and immediately read:
+Most error trackers show raw stack traces that only engineers can read. Nomsmin adds a **plain-language Maintenance Console**, both inside your built app's admin panel (`/admin/maintenance`) and inside Nomsmin's project memory (`docs/nomsmin/incidents.json` + the **Maintenance** tab in `blueprint.html`). Anyone on the team can open it at any time and immediately read:
 
-> *"At 2026-12-13 14:15 UTC, Customer Rahim clicked **Place Order** on `/checkout`, and it failed because **bKash payment API timed out**."*
+> *"At 2026-12-13 14:15 UTC, Customer usr_8f2a clicked **Place Order** on `/checkout`, and it failed because **bKash payment API timed out**."*
 
 ## 1. Two layers that stay in sync
 
@@ -16,7 +16,7 @@ Most error trackers show raw stack traces that only engineers can read. Nomsmin 
 ## 2. What gets captured (and what is never stored)
 
 Capture failures automatically inside your guarded `action` wrapper, API route error handlers, `error.tsx` boundaries, webhook handlers, and outbox job workers:
-- **What to record:** timestamp (UTC), `node` (exact `blueprint.json` node ID, e.g. `action.order.place`), `route`, `who` (role + display label or masked user ID, e.g. `Customer usr_8f2a` or `Moderator Sara`), `what` (plain action label, e.g. `clicked Refund Order`), `cause` (mapped to a plain-language reason), `severity` (`critical` / `high` / `medium` / `low`), `requestId`, and occurrence `count` (dedupe identical active issues instead of flooding the console).
+- **What to record:** timestamp (UTC), `node` (exact `blueprint.json` node ID, e.g. `action.order.place`), `route`, `who` (the role plus a masked user ID, e.g. `Customer usr_8f2a`; staff may be shown by their display name, e.g. `Moderator Sara`, but customers never by name or email, because this log is read by staff and committed to `docs/nomsmin/`), `what` (plain action label, e.g. `clicked Refund Order`), `cause` (mapped to a plain-language reason), `severity` (`critical` / `high` / `medium` / `low`), `requestId`, and occurrence `count` (dedupe identical active issues instead of flooding the console).
 - **Never record:** passwords, session cookies, auth tokens, API keys, full card numbers, OTP codes, or raw database connection strings. Scrub sensitive keys before persisting.
 
 `blueprint.mjs scaffold` generates `src/lib/maintenance/incidents.ts` pre-typed with every page and action node ID from `blueprint.json`, including `formatIncidentSentence()`.
@@ -39,14 +39,14 @@ Whenever something breaks in staging, production, or a test run:
    ```bash
    node <skill-dir>/scripts/blueprint.mjs incident add <project-dir> \
      --node action.order.place \
-     --who "Customer Rahim" \
+     --who "Customer usr_8f2a" \
      --what "clicked Place Order" \
      --cause "bKash payment API timed out after 8s" \
      --severity high
    ```
-2. **Check blast radius before touching code:** run `blueprint.mjs impact <project-dir> <node-id>` (and Graphify if installed) so fixing one bug never breaks another flow.
+2. **Check blast radius before touching code:** run `blueprint.mjs impact <project-dir> <node-id>` (and Graphify if installed) so fixing one bug doesn't quietly break another flow.
 3. **Write a failing regression test first**, make the smallest clean fix (Ponytail discipline), and re-run the test suite + `blueprint.mjs drift`.
-4. **Resolve and save the lesson** so the Coding Brain never repeats the mistake:
+4. **Resolve and save the lesson** so future sessions see the lesson and don't repeat the mistake:
    ```bash
    node <skill-dir>/scripts/blueprint.mjs incident resolve <project-dir> INC-01 \
      --fix "Added 10s AbortSignal timeout + retryable pending state" \

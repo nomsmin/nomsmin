@@ -1509,7 +1509,7 @@ function clientApp(BP) {
     $("#stage").innerHTML = `<div class="scroll"><div class="page">
       <article class="card">
         <div class="b-bar">
-          <div><h3 style="margin:0">Maintenance Console</h3><span class="muted" style="font-size:13px">Plain-language log of anything that broke — who clicked what, when, why it failed, and how it was fixed.</span></div>
+          <div><h3 style="margin:0">Maintenance Console</h3><span class="muted" style="font-size:13px">Plain-language log of anything that broke: who clicked what, when, why it failed, and how it was fixed.</span></div>
           <div class="b-actions">
             <div class="seg" role="tablist" aria-label="Filter incidents">
               <button data-m-filter="all" aria-selected="${state.incFilter === "all"}">All (${incState.length})</button>
@@ -1531,13 +1531,13 @@ function clientApp(BP) {
           ${inc.fix ? `<div style="font-size:13px;color:var(--ok)"><b>Fixed:</b> ${esc(inc.fix)}${inc.commit ? ` · <span class="mono">${esc(inc.commit)}</span>` : ""}</div>` : `<div style="font-size:13px;color:var(--muted)"><b>Next step:</b> ${esc(inc.next_step || "Run blueprint.mjs impact, write a failing test, fix and resolve.")}</div>`}
           ${inc.lesson ? `<div style="font-size:12px;color:var(--muted)"><b>Lesson saved:</b> ${esc(inc.lesson)}</div>` : ""}
           ${inc.status !== "fixed" ? `<div><button class="btn" data-m-resolve="${esc(inc.id)}">Mark fixed</button></div>` : ""}
-        </div>`).join("") : `<p class="muted" style="margin:6px 0">No incidents in this view. Your system is healthy — anything broken in staging or production can be logged here via <code>blueprint.mjs incident add</code> or the form below.</p>`}
+        </div>`).join("") : `<p class="muted" style="margin:6px 0">No incidents in this view. Your system is healthy. Anything broken in staging or production can be logged here via <code>blueprint.mjs incident add</code> or the form below.</p>`}
       </article>
       <article class="card">
         <header><h3>Log an issue in plain words</h3><span class="muted">Describe what broke so any team member or coding agent can fix it fast</span></header>
         <div class="b-grid">
           <div class="b-field"><label>Which button or page?</label><select id="m-node">${nodeOpts}</select></div>
-          <div class="b-field"><label>Who hit it?</label><input type="text" id="m-who" placeholder="e.g. Customer Rahim / Moderator Sara"></div>
+          <div class="b-field"><label>Who hit it?</label><input type="text" id="m-who" placeholder="e.g. Customer usr_8f2a / Moderator usr_3c91"></div>
           <div class="b-field"><label>What did they click or do?</label><input type="text" id="m-what" placeholder="e.g. clicked Place Order"></div>
           <div class="b-field"><label>Why did it break? (plain words)</label><input type="text" id="m-cause" placeholder="e.g. bKash payment API timed out"></div>
           <div class="b-field"><label>Severity</label><select id="m-sev"><option value="high">High</option><option value="critical">Critical</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
@@ -1714,7 +1714,7 @@ function clientApp(BP) {
         if ($("#ed-phase")) n.phase = Number($("#ed-phase").value);
         if ($("#ed-status")) n.status = $("#ed-status").value;
         if ($("#ed-about")) n.about = $("#ed-about").value.trim();
-        state.editingNode = false; render(); toast("Updated " + n.label + " — download blueprint.json to save");
+        state.editingNode = false; render(); toast("Updated " + n.label + ". Download blueprint.json to save");
       }
       return;
     }
@@ -1727,7 +1727,7 @@ function clientApp(BP) {
       if (byId.has(id)) { toast("Node " + id + " already exists"); return; }
       const nn = { id, type, label, area, access: area === "admin" ? "staff" : area === "account" ? "user" : "public", ...(type === "page" ? { route: routeVal || "/" + slug } : {}), phase: 4, status: "planned", about: "" };
       BP.nodes.push(nn); byId.set(id, nn); out.set(id, []); inn.set(id, []);
-      state.addingNode = false; state.sel = id; render(); toast("Added " + label + " — download blueprint.json to save"); return;
+      state.addingNode = false; state.sel = id; render(); toast("Added " + label + ". Download blueprint.json to save"); return;
     }
     if (t.dataset.z) { if (t.dataset.z === "fit") fit(layoutSize.w, layoutSize.h); else zoomBy(t.dataset.z === "in" ? 1.2 : 1 / 1.2); return; }
     if (t.dataset.tog) { e.stopPropagation(); return toggle(t.dataset.tog); }
@@ -2024,7 +2024,7 @@ if (cmd === "init-lean") {
   const reportFile = rest.find((a) => !a.startsWith("--"));
   if (!reportFile) { console.error("Usage: blueprint.mjs ingest-results <project-dir> <vitest-or-playwright.json> [--target <url>]"); process.exit(1); }
   const res = ingestTestResults(projectDir, docsDir, path.resolve(reportFile), { targetUrl: opt("target") || "" });
-  console.log(`✓ Ingested ${res.total} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}) → ${path.relative(process.cwd(), res.outPath)}`);
+  console.log(`✓ Ingested ${res.total} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}; ${res.kept} earlier result(s) kept) → ${path.relative(process.cwd(), res.outPath)}`);
 } else if (cmd === "incident") {
   if (subCmd === "add") {
     const { entry, outPath } = addIncident(BP, docsDir, {

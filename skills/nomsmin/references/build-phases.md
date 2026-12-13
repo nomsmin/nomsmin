@@ -15,15 +15,17 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 
 ## Phase 1: Foundation & first live screen
 - Create the Next.js app (TypeScript strict, App Router, Tailwind, ESLint) or align the existing one.
-- Run `blueprint.mjs scaffold <project-dir>` right away so `src/styles/theme.css`, `src/lib/auth/permissions.ts`, `src/lib/maintenance/incidents.ts`, and a **token-styled starter `src/app/page.tsx`** exist immediately — giving the user a real branded screen on `localhost:3000` in the first 10 minutes!
+- Run `blueprint.mjs scaffold <project-dir>` right away so `src/styles/theme.css`, `src/lib/auth/permissions.ts`, `src/lib/maintenance/incidents.ts`, and a **token-styled starter `src/app/page.tsx`** exist immediately, so the user sees a real branded screen on `localhost:3000` early in Phase 1.
 - Wire `theme.css`, `next-themes`, self-hosted fonts, and `check-tokens.mjs` (CI gate failing on raw colours outside `theme.css`).
 - Folder structure from `architecture.md`. Path aliases. Local dev `docker-compose.yml` (Postgres + Mailpit) and seed scripts (`deployment-ops.md`) when running Full System.
 - `src/env.ts`: validated env; build fails on missing vars. `.env.example` committed, `.env*` git-ignored.
 - Postgres connection with pooling (pooled URL for the app, direct URL for migrations). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
 - Security headers and HTTPS redirect in `next.config` (see `security.md`, Network).
 - Standard `ActionResult<T>` contract and error boundaries (`global-error.tsx`, `error.tsx`, `not-found.tsx` — `forms-errors-media.md`).
-- Sentry (or chosen error monitor), `/api/health`, CI pipeline (typecheck, lint, `check-tokens.mjs`, test, build), and staging deploy (with its own database).
-- **Done when:** the user can open a real branded screen on `localhost:3000` in light & dark mode, `check-tokens.mjs` passes, `/api/health` returns OK against the DB, and CI/staging deploy is green.
+- Sentry (or chosen error monitor), `instrumentation.ts` for OpenTelemetry, `/api/health`.
+- CI pipeline: typecheck, lint, `check-tokens.mjs`, test, build.
+- Staging deploy with its own database.
+- **Done when:** the user can open a real branded screen on `localhost:3000` in light and dark mode, `check-tokens.mjs` passes, the app builds and deploys to staging, `/api/health` returns OK against the staging DB, CI is green, and a deliberately thrown error shows up in error monitoring.
 
 ## Phase 2: Auth and roles
 - Better Auth (or the existing auth) with email/password, email verification, password reset links that expire (one hour or less, single-use).
