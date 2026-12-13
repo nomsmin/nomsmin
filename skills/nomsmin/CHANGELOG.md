@@ -3,7 +3,7 @@
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
 ## 1.2.1 (2026-12-13)
-- **A nicer installer:** `npx nomsmin` now shows a NOMSMIN banner, steps on a side line and an installation summary box (where it installed, for which agents, new install or updated from which version), in colour when the terminal supports it (`NO_COLOR` turns colour off). The companion skills question and the removal summary use the same look. *Applies to existing sites:* no.
+- **A nicer installer:** `npx nomsmin` now opens with a big NOMSMIN banner in a blue-to-pink gradient, a short line on what Nomsmin does, a spinner while it copies, rounded summary boxes (where it installed, for which agents, new or updated from which version), a "What's inside" box, an arrow-key picker for the optional companion skills (space to tick, enter to confirm; a typed answer still works where arrow keys don't) and a "Next steps" box. Colour and animation only appear in a real terminal; `NO_COLOR` turns colour off, and logs stay plain. *Applies to existing sites:* no.
 - **Fix:** `node install.mjs --help` printed nothing useful and went on to install. It now prints the options and stops. *Applies to existing sites:* no.
 
 ## 1.2.0 (2026-12-13)

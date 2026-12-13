@@ -24,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import readline from "node:readline/promises";
+import { emitKeypressEvents } from "node:readline";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.join(here, "skills", "nomsmin");
@@ -35,40 +36,142 @@ const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1
 const exists = (p) => { try { fs.accessSync(p); return true; } catch { return false; } };
 const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(home, ".claude");
 
-// ---------- terminal look (colour only on a real terminal; NO_COLOR turns it off) ----------
-const color = process.stdout.isTTY && !process.env.NO_COLOR && process.env.TERM !== "dumb";
+// ---------- terminal look (colour and animation only on a real terminal; NO_COLOR turns colour off) ----------
+const tty = Boolean(process.stdout.isTTY);
+const color = tty && !process.env.NO_COLOR && process.env.TERM !== "dumb";
+const truecolor = color && Boolean(/truecolor|24bit/i.test(process.env.COLORTERM || "") || process.env.WT_SESSION || /^(vscode|iTerm\.app|WezTerm|ghostty|Hyper)$/.test(process.env.TERM_PROGRAM || ""));
 const paint = (code) => (t) => (color ? `\x1b[${code}m${t}\x1b[0m` : String(t));
-const c = { bold: paint("1"), dim: paint("2"), green: paint("32"), yellow: paint("33"), cyan: paint("36"), blue: paint("38;5;69"), red: paint("31"), inv: paint("7;1") };
-const tilde = (p) => (p.startsWith(home) ? "~" + p.slice(home.length) : p);
+const c = { bold: paint("1"), dim: paint("2"), italic: paint("3"), green: paint("38;5;78"), yellow: paint("33"), cyan: paint("38;5;117"), blue: paint("38;5;111"), violet: paint("38;5;141"), pink: paint("38;5;211"), red: paint("31") };
+const fg = ([r, g, bl]) => (truecolor ? `38;2;${r};${g};${bl}` : `38;5;${16 + 36 * Math.round((r / 255) * 5) + 6 * Math.round((g / 255) * 5) + Math.round((bl / 255) * 5)}`);
+const STOPS = [[96, 165, 250], [167, 139, 250], [244, 114, 182]]; // blue, violet, pink
+function hue(t) {
+  const x = Math.max(0, Math.min(1, t)) * (STOPS.length - 1), i = Math.min(Math.floor(x), STOPS.length - 2), f = x - i;
+  return STOPS[i].map((v, k) => Math.round(v + (STOPS[i + 1][k] - v) * f));
+}
+const gradient = (text, dimShadow = false) => {
+  if (!color) return text;
+  const chars = [...text], n = Math.max(1, chars.length - 1);
+  return chars.map((ch, i) => {
+    if (ch === " ") return ch;
+    let rgb = hue(i / n);
+    if (dimShadow && ch !== "█") rgb = rgb.map((v) => Math.round(v * 0.5));
+    return `\x1b[${fg(rgb)}m${ch}`;
+  }).join("") + "\x1b[0m";
+};
+const vis = (s) => [...String(s).replace(/\x1b\[[\d;?]*[A-Za-z]/g, "")].length;
+const tilde = (p) => (p.startsWith(process.cwd() + path.sep) ? "." + p.slice(process.cwd().length) : p.startsWith(home) ? "~" + p.slice(home.length) : p);
 const bar = c.dim("│");
 const say = (line = "") => console.log(line ? `${bar}  ${line}` : bar);
-const step = (mark, line) => { console.log(`${mark}  ${line}`); };
-const ok = c.green("◇"), active = c.blue("◆"), warn = c.yellow("▲");
+const step = (mark, line) => console.log(`${mark}  ${line}`);
+const ok = c.green("◇"), active = c.cyan("◆"), warn = c.yellow("▲");
+if (tty) process.on("exit", () => process.stdout.write("\x1b[?25h")); // always give the cursor back
 
 function banner() {
-  // 5-row block letters, each pixel two characters wide, shaded top to bottom.
-  const F = {
-    N: ["#...#", "##..#", "#.#.#", "#..##", "#...#"],
-    O: [".###.", "#...#", "#...#", "#...#", ".###."],
-    M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
-    S: [".####", "#....", ".###.", "....#", "####."],
-    I: ["###", ".#.", ".#.", ".#.", "###"],
+  const L = {
+    N: ["███╗   ██╗", "████╗  ██║", "██╔██╗ ██║", "██║╚██╗██║", "██║ ╚████║", "╚═╝  ╚═══╝"],
+    O: [" ██████╗ ", "██╔═══██╗", "██║   ██║", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
+    M: ["███╗   ███╗", "████╗ ████║", "██╔████╔██║", "██║╚██╔╝██║", "██║ ╚═╝ ██║", "╚═╝     ╚═╝"],
+    S: ["███████╗", "██╔════╝", "███████╗", "╚════██║", "███████║", "╚══════╝"],
+    I: ["██╗", "██║", "██║", "██║", "██║", "╚═╝"],
   };
-  const shades = ["38;5;255", "38;5;252", "38;5;249", "38;5;246", "38;5;243"];
   console.log();
-  for (let r = 0; r < 5; r++) {
-    const row = [..."NOMSMIN"].map((ch) => F[ch][r].replace(/#/g, "██").replace(/\./g, "  ")).join("  ");
-    console.log("  " + (color ? `\x1b[${shades[r]}m${row}\x1b[0m` : row));
-  }
+  if ((process.stdout.columns || 80) < 72) { console.log("  " + c.bold(gradient("N O M S M I N"))); console.log(); return; }
+  for (let r = 0; r < 6; r++) console.log("  " + gradient([..."NOMSMIN"].map((ch) => L[ch][r]).join(" "), true));
+  console.log();
+  console.log("  " + c.bold(gradient("plan and build secure full-stack sites")) + c.dim(`  ·  v${version}`));
+  console.log();
+  for (const l of [
+    "Your coding agent plans the whole site before writing code: every page,",
+    "action and permission on one map. Then it builds phase by phase, with",
+    "security tests, real motion and a design that doesn't look AI-made.",
+  ]) console.log("  " + c.dim(l));
+  console.log();
+  const tags = ["map first", "secure by default", "real design", "3 build levels"];
+  console.log("  " + tags.map((t, i) => `${color ? `\x1b[${fg(hue(i / (tags.length - 1)))}m◆\x1b[0m` : "◆"} ${t}`).join("   "));
   console.log();
 }
 
-function box(title, lines) {
-  const width = Math.max(title.length + 4, ...lines.map((l) => l.replace(/\x1b\[[\d;]*m/g, "").length + 2), 48);
-  console.log(`${ok}  ${title} ${c.dim("─".repeat(Math.max(2, width - title.length)) + "┐")}`);
-  console.log(`${bar}${" ".repeat(width + 3)}${c.dim("│")}`);
-  for (const l of lines) { const pad = width + 1 - l.replace(/\x1b\[[\d;]*m/g, "").length; console.log(`${bar}  ${l}${" ".repeat(Math.max(1, pad))}${c.dim("│")}`); }
-  console.log(c.dim("├" + "─".repeat(width + 3) + "┘"));
+// A clack-style note: the title on the rail, a rounded box, the rail carries on below it.
+function box(title, lines, mark = ok) {
+  const W = 3 + Math.max(vis(title) + 6, ...lines.map(vis), 64) + 2;
+  console.log(`${mark}  ${c.bold(title)} ${c.dim("─".repeat(W - 4 - vis(title)) + "╮")}`);
+  const edge = c.dim("│");
+  console.log(`${bar}${" ".repeat(W - 1)}${edge}`);
+  for (const l of lines) console.log(`${bar}  ${l}${" ".repeat(W - 3 - vis(l))}${edge}`);
+  console.log(`${bar}${" ".repeat(W - 1)}${edge}`);
+  console.log(c.dim("├" + "─".repeat(W - 1) + "╯"));
+}
+
+// Spinner while work runs; on a non-terminal it only prints the finished line.
+async function task(label, work, doneLabel) {
+  if (!tty) { const r = await work(); step(ok, doneLabel || label); return r; }
+  const frames = ["◒", "◐", "◓", "◑"];
+  let i = 0, r, err;
+  process.stdout.write("\x1b[?25l");
+  const draw = () => process.stdout.write(`\r\x1b[2K${c.violet(frames[i++ % frames.length])}  ${label}${c.dim(".".repeat(Math.floor(i / 3) % 4))}`);
+  draw();
+  const timer = setInterval(draw, 90);
+  const start = Date.now();
+  try { r = await work(); } catch (e) { err = e; }
+  const rest = 450 - (Date.now() - start);
+  if (rest > 0) await new Promise((res) => setTimeout(res, rest));
+  clearInterval(timer);
+  process.stdout.write("\r\x1b[2K\x1b[?25h");
+  if (err) { step(c.red("■"), `${label} ${c.red("failed")}`); throw err; }
+  step(ok, doneLabel || label);
+  return r;
+}
+
+// Arrow-key multi-select (space to tick, enter to confirm). Returns null if the terminal can't do raw keys.
+function multiselect(title, items) {
+  if (!process.stdin.isTTY || typeof process.stdin.setRawMode !== "function") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let cur = 0, drawn = 0;
+    const sel = items.map((it) => Boolean(it.checked));
+    const rail = c.cyan("│");
+    const render = () => [
+      `${active}  ${c.bold(title)}`,
+      ...items.map((it, i) => {
+        const here = i === cur;
+        const box = sel[i] ? c.green("◼") : c.dim("◻");
+        return `${rail}  ${here ? c.cyan("❯") : " "} ${box} ${here ? c.bold(it.name) : it.name}${it.hint ? "  " + c.dim(it.hint) : ""}`;
+      }),
+      `${rail}`,
+      `${rail}  ${c.dim("↑ ↓ move   space tick   a all   enter confirm   esc skip")}`,
+      c.cyan("└"),
+    ];
+    const draw = () => {
+      if (drawn) process.stdout.write(`\x1b[${drawn}A`);
+      const ls = render();
+      process.stdout.write(ls.map((l) => "\x1b[2K" + l).join("\n") + "\n");
+      drawn = ls.length;
+    };
+    const finish = (picked) => {
+      process.stdin.off("keypress", onKey);
+      process.stdin.setRawMode(false);
+      process.stdin.pause();
+      process.stdout.write(`\x1b[${drawn}A\x1b[0J\x1b[?25h`);
+      step(ok, c.bold(title));
+      say(c.dim(picked.length ? picked.map((p) => p.name).join(", ") : "none"));
+      resolve(picked);
+    };
+    const onKey = (str, key = {}) => {
+      if (key.ctrl && key.name === "c") { process.stdin.setRawMode(false); process.stdout.write("\x1b[?25h\n"); process.exit(130); }
+      if (key.name === "up" || key.name === "k") cur = (cur - 1 + items.length) % items.length;
+      else if (key.name === "down" || key.name === "j") cur = (cur + 1) % items.length;
+      else if (key.name === "space") sel[cur] = !sel[cur];
+      else if (str === "a") { const all = sel.every(Boolean); sel.fill(!all); }
+      else if (key.name === "return" || key.name === "enter") return finish(items.filter((_, i) => sel[i]));
+      else if (key.name === "escape") return finish([]);
+      draw();
+    };
+    emitKeypressEvents(process.stdin);
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdout.write("\x1b[?25l");
+    draw();
+    process.stdin.on("keypress", onKey);
+  });
 }
 
 if (args.includes("--help") || args.includes("-h")) {
@@ -120,40 +223,64 @@ if (flag("project")) {
 const dry = flag("dry-run");
 const uninstall = flag("uninstall");
 banner();
-console.log(`${c.inv(" nomsmin ")}  ${c.dim(`v${version} · plan and build secure full-stack sites`)}`);
+console.log(`${c.dim("┌")}  ${c.bold(uninstall ? "Remove Nomsmin" : "Install Nomsmin")}${dry ? c.yellow("   dry run: nothing is written") : ""}`);
 say();
-step(ok, `${uninstall ? "Removing" : "Installing"} Nomsmin v${version}${dry ? c.yellow(" (dry run: nothing is written)") : ""}`);
-say();
-step(ok, `Found ${c.green(targets.length)} skill folder${targets.length === 1 ? "" : "s"}: ${targets.map((t) => t.label.split(" + ")[0]).join(", ")}`);
+step(ok, `Found ${c.bold(targets.length)} skill folder${targets.length === 1 ? "" : "s"}`);
+for (const t of targets) say(c.dim(`${tilde(t.target)}  ${t.label}`));
 say();
 const summary = [];
-for (const t of targets) {
-  const dest = path.join(t.target, "nomsmin");
-  const legacy = path.join(t.target, "nodmin"); // the skill was called Nodmin before 0.6.0
-  if (!uninstall && !dry && exists(path.join(legacy, "SKILL.md"))) { fs.rmSync(legacy, { recursive: true, force: true }); summary.push(c.dim(`  removed the old "nodmin" copy in ${tilde(t.target)}`)); }
+const results = [];
+await task(
+  uninstall ? "Removing Nomsmin" : dry ? "Checking the folders" : "Copying Nomsmin",
+  async () => {
+    for (const t of targets) {
+      const dest = path.join(t.target, "nomsmin");
+      const legacy = path.join(t.target, "nodmin"); // the skill was called Nodmin before 0.6.0
+      if (!uninstall && !dry && exists(path.join(legacy, "SKILL.md"))) { await fs.promises.rm(legacy, { recursive: true, force: true }); results.push({ t, dest, note: "removed the old nodmin copy" }); }
+      if (uninstall) {
+        if (!exists(dest)) { results.push({ t, dest, state: "absent" }); continue; }
+        if (!dry) await fs.promises.rm(dest, { recursive: true, force: true });
+        results.push({ t, dest, state: "removed" });
+        continue;
+      }
+      let previous = null;
+      if (exists(path.join(dest, "SKILL.md"))) previous = (fs.readFileSync(path.join(dest, "SKILL.md"), "utf8").match(/version:\s*"?([\w.-]+)/) || [])[1] || "?";
+      if (!dry) {
+        await fs.promises.mkdir(t.target, { recursive: true });
+        if (exists(dest)) await fs.promises.rm(dest, { recursive: true, force: true });
+        await fs.promises.cp(source, dest, { recursive: true, filter: (src) => !src.split(path.sep).includes("evals") }); // tests aren't needed at runtime
+      }
+      results.push({ t, dest, previous });
+    }
+  },
+  uninstall ? `Removed from ${targets.length} folder${targets.length === 1 ? "" : "s"}` : `${dry ? "Would copy" : "Copied"} into ${targets.length} folder${targets.length === 1 ? "" : "s"}`,
+);
+say();
+for (const r of results) {
+  if (r.note) { summary.push(c.dim(`  ${r.note} in ${tilde(r.t.target)}`)); continue; }
   if (uninstall) {
-    if (!exists(dest)) { summary.push(`${c.dim("-")} ${c.dim(tilde(dest))}  ${c.dim("not installed")}`); continue; }
-    if (!dry) fs.rmSync(dest, { recursive: true, force: true });
-    summary.push(`${c.red("x")} ${c.cyan(tilde(dest))}  ${c.dim("removed")}`);
+    summary.push(r.state === "absent" ? `${c.dim("–")} ${c.dim(tilde(r.dest))}  ${c.dim("not installed")}` : `${c.red("✗")} ${c.cyan(tilde(r.dest))}  ${c.dim("removed")}`);
     continue;
   }
-  let previous = null;
-  if (exists(path.join(dest, "SKILL.md"))) {
-    previous = (fs.readFileSync(path.join(dest, "SKILL.md"), "utf8").match(/version:\s*"?([\w.-]+)/) || [])[1] || "?";
-  }
-  if (!dry) {
-    fs.mkdirSync(t.target, { recursive: true });
-    if (exists(dest)) fs.rmSync(dest, { recursive: true, force: true });
-    fs.cpSync(source, dest, {
-      recursive: true,
-      filter: (src) => !src.split(path.sep).includes("evals"), // tests aren't needed at runtime
-    });
-  }
-  summary.push(`${c.green("✓")} ${c.cyan(tilde(dest))}`);
-  summary.push(`  ${c.green("for:")} ${t.label}`);
-  summary.push(`  ${c.dim(previous ? (previous === version ? `reinstalled v${version}` : `updated v${previous} → v${version}`) : "new install")}`);
+  const what = r.previous ? (r.previous === version ? c.dim(`reinstalled v${version}`) : `${c.dim("updated")} ${c.dim("v" + r.previous)} ${c.dim("→")} ${c.green("v" + version)}`) : c.pink("new");
+  if (summary.length) summary.push("");
+  summary.push(`${c.green("✓")} ${c.cyan(tilde(r.dest))}   ${what}`);
+  summary.push(`  ${c.dim("for")} ${r.t.label}`);
 }
-box(uninstall ? "Removal summary" : "Installation summary", summary);
+box(uninstall ? "Removal summary" : dry ? "Would install" : "Installed", summary);
+
+if (!uninstall) {
+  const refs = fs.readdirSync(path.join(source, "references")).filter((f) => f.endsWith(".md")).length;
+  const scripts = fs.readdirSync(path.join(source, "scripts")).filter((f) => f.endsWith(".mjs")).length;
+  const row = (n, what, why) => `${c.violet("✦")} ${c.bold(String(n).padStart(2))} ${what.padEnd(17)} ${c.dim(why)}`;
+  say();
+  box("What's inside", [
+    row(3, "build levels", "Basic · Intermediate · Advanced"),
+    row(10, "safety rules", "on at every level, never skipped"),
+    row(refs, "reference guides", "loaded only in the phase that needs them"),
+    row(scripts, "scripts", "blueprint, scanner, screenshots, release gate"),
+  ]);
+}
 
 // Companion skills (see skills/nomsmin/references/companion-skills.md). `pick: true` is the safe,
 // non-overlapping default set. Overlapping or backup design skills are only installed when named.
@@ -176,20 +303,24 @@ async function chooseCompanions() {
   if (flag("no-companions")) return [];
   const named = opt("with-companions");
   if (named) {
-    const ids = named.split(",").map((s) => s.trim());
-    for (const id of ids) if (!COMPANIONS.some((c) => c.id === id)) console.log(`  !  Unknown companion "${id}" (known: ${COMPANIONS.map((c) => c.id).join(", ")})`);
-    return COMPANIONS.filter((c) => ids.includes(c.id));
+    const ids = named.split(",").map((x) => x.trim());
+    for (const id of ids) if (!COMPANIONS.some((co) => co.id === id)) step(warn, `Unknown companion "${id}" ${c.dim(`(known: ${COMPANIONS.map((co) => co.id).join(", ")})`)}`);
+    return COMPANIONS.filter((co) => ids.includes(co.id));
   }
-  if (flag("with-companions")) return COMPANIONS.filter((c) => c.pick);
+  if (flag("with-companions")) return COMPANIONS.filter((co) => co.pick);
   if (!process.stdin.isTTY || dry) return null; // can't ask: install nothing, print the commands
   say();
+  const items = COMPANIONS.map((co) => { const m = co.label.match(/^(.*?) \((.*)\)$/) || [null, co.label, ""]; return { co, name: m[1], hint: m[2], checked: co.pick }; });
+  const picked = await multiselect("Add companion skills? " + c.dim("(third-party, optional)"), items);
+  if (picked) return picked.map((p) => p.co);
+  // No raw keys (some Windows shells): fall back to a typed answer.
   step(active, "Recommended companion skills " + c.dim("(third-party, optional)"));
-  COMPANIONS.forEach((co, i) => say(`${c.dim(String(i + 1) + ".")} ${co.pick ? c.green("■") : c.dim("□")} ${co.label}`));
+  COMPANIONS.forEach((co, i) => say(`${c.dim(String(i + 1) + ".")} ${co.pick ? c.green("◼") : c.dim("◻")} ${co.label}`));
   say();
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const answer = (await rl.question(`${bar}  Install the ticked ones? ${c.bold("[Y]")}es, [n]o, or numbers (e.g. 1,3): `)).trim().toLowerCase();
   rl.close();
-  if (answer === "" || answer === "y" || answer === "yes") return COMPANIONS.filter((c) => c.pick);
+  if (answer === "" || answer === "y" || answer === "yes") return COMPANIONS.filter((co) => co.pick);
   if (/^[\d ,]+$/.test(answer)) return answer.split(/[ ,]+/).filter(Boolean).map((n) => COMPANIONS[Number(n) - 1]).filter(Boolean);
   return [];
 }
@@ -199,20 +330,31 @@ if (!uninstall) {
   const done = [], skipped = [];
   if (chosen === null) {
     say();
-    step(ok, "Companion skills " + c.dim("(optional) were not installed. Add --with-companions, or run any of these:"));
-    for (const co of COMPANIONS.filter((co) => co.pick)) say(c.dim(co.cmd.join(" ")));
+    box("Companion skills " + c.dim("(optional, not installed)"), [
+      c.dim("Add --with-companions, or run any of these:"),
+      "",
+      ...COMPANIONS.filter((co) => co.pick).map((co) => `${c.dim("$")} ${co.cmd.join(" ")}`),
+    ]);
   }
   for (const co of chosen || []) {
     if (dry) { say(`${c.dim("would run:")} ${co.cmd.join(" ")}${co.then ? " && " + co.then.join(" ") : ""}`); continue; }
     if (co.needs && !has(co.needs)) { skipped.push(`${co.id} (needs ${co.needs})`); continue; }
-    console.log(`\n${active}  ${co.label}`);
+    say();
+    step(active, `Installing ${c.bold(co.label)}`);
     const good = run(co.cmd).status === 0 && (!co.then || run(co.then).status === 0);
     (good ? done : skipped).push(good ? co.id : `${co.id} (install failed: ${co.cmd.join(" ")})`);
   }
   if (done.length) { say(); step(ok, `Companions installed: ${c.green(done.join(", "))}`); }
   if (skipped.length) { say(); step(warn, `Skipped ${c.dim("(Nomsmin itself is installed)")}: ${skipped.join("; ")}`); }
+
+  say();
+  box("Next steps", [
+    `${c.violet("1")}  Restart your coding agent`,
+    `${c.violet("2")}  Type ${c.cyan("/nomsmin")} ${c.dim("(Claude Code)")} or ${c.cyan("$nomsmin")} ${c.dim("(Codex)")}`,
+    `${c.violet("3")}  Or just ask: ${c.italic('"use nomsmin to plan my online store"')}`,
+  ]);
 }
 
 say();
-console.log(`${c.dim("└")}  ${c.green(uninstall ? "Removed." : "Done!")} ${uninstall ? "" : `Restart your agent, then type ${c.bold("/nomsmin")} ${c.dim("(Claude Code)")} or ${c.bold("$nomsmin")} ${c.dim("(Codex)")}, or ask: ${c.cyan('"use nomsmin to plan my online store"')}`}`);
+console.log(`${c.dim("└")}  ${uninstall && !dry ? c.green("Nomsmin removed.") : gradient(dry ? "Dry run finished. Nothing was written." : `Nomsmin v${version} is ready. Happy building!`)}`);
 console.log();
