@@ -12,144 +12,786 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..500,0,0&family=Inter+Tight:wght@400;500&family=Martian+Mono:wght@400;500&display=swap">
 <style>
-/* White page, black ink, the logo's electric blue as the only accent (the style rules Nomsmin itself follows). */
 :root {
-  --paper: #fff; --ink: #0a0a0a; --muted: #5f5f5f; --line: #e5e5e5; --blue: #0000fd;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ink: #0b0b0d; --body: #47474e; --muted: #8d8d95; --faint: #c4c4c9; --line: #e6e6e8; --tint: #f5f5f3;
+  --blue: #0000fd;
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --frame: 1312px; --pad: 43px;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 html, body { margin: 0; }
-body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.wrap { max-width: 1080px; margin: 0 auto; padding-block: 22px 40px;
-  padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
+body { background: #fff; color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+img { display: block; max-width: 100%; }
 
-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; text-decoration: none; letter-spacing: -0.01em; }
-.links { display: flex; gap: 22px; font-size: 15px; }
-.links a { text-decoration: none; color: var(--muted); }
-.links a:hover { color: var(--ink); }
+/* Type */
+h1, h2, h3 { font-family: var(--serif); font-weight: 360; font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(48px, 6.2vw, 80px); line-height: 0.98; letter-spacing: -0.035em; }
+h2 { font-size: clamp(40px, 4.9vw, 64px); line-height: 1.02; letter-spacing: -0.035em; }
+h3 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+.grey { color: var(--muted); }
+.mono, .eyebrow, .chip, .meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 400; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.eyebrow svg { width: 12px; height: 12px; }
+.lede { font-size: 19px; line-height: 1.5; color: var(--body); margin: 0; }
+p { color: var(--body); }
 
-.hero { padding-block: 88px 56px; max-width: 820px; }
-h1 span { color: var(--blue); }
-h1 { font-size: clamp(42px, 7.4vw, 76px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 32px; }
-.note { font-size: 19px; color: #1f1f1f; max-width: 60ch; margin: 0 0 14px; }
-.note + .note { color: var(--muted); }
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 34px; }
-.install { display: inline-flex; align-items: center; gap: 14px; background: var(--ink); color: #fff; border-radius: 6px; padding: 12px 12px 12px 18px; font: 500 16px var(--mono); }
-.install code { font: inherit; }
-.install code::before { content: "$ "; color: #8a8a8a; }
-.install button { font: 500 13px var(--mono); background: #2b2b2b; color: #fff; border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
-.install button:hover { background: #3a3a3a; }
-.get .more { font-size: 15px; color: var(--muted); }
+/* Frame: two vertical rules with ticks, full-width section rules with diamonds and a tab */
+.frame { max-width: var(--frame); margin: 0 auto; position: relative; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.frame::before, .frame::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 119px, var(--faint) 119px 120px); }
+.frame::before { left: -9px; } .frame::after { right: -9px; }
+.sec { position: relative; padding: 120px var(--pad); }
+.sec::before { content: ""; position: absolute; top: -1px; left: 50%; width: 100vw; transform: translateX(-50%); border-top: 1px solid var(--line); }
+.dia { position: absolute; top: -6px; width: 11px; height: 11px; background: #fff; border: 1px solid var(--ink); transform: rotate(45deg) scaleX(0.6); z-index: 2; }
+.dia.l { left: -6px; } .dia.r { right: -6px; }
+.tab { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.tab::before, .live::before { content: ""; width: 6px; height: 6px; background: var(--blue); display: inline-block; }
+.dark .tab { background: var(--ink); color: #fff; border-color: #26262b; }
 
-.shot { display: block; margin: 0; }
-.shot > a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
-.shot img { display: block; width: 100%; height: auto; }
-.shot figcaption { max-width: 72ch; font-size: 14px; color: var(--muted); margin-top: 12px; }
-.shot figcaption a { color: var(--blue); }
+/* Header */
+header.top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .in { max-width: var(--frame); margin: 0 auto; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 23px; letter-spacing: -0.02em; font-variation-settings: "opsz" 72; font-weight: 380; }
+.brand img { width: 20px; height: 21px; }
+.menu { display: flex; gap: 40px; font-size: 14px; font-weight: 500; }
+.menu a:hover, .right a.text:hover { color: var(--blue); }
+.right { display: flex; justify-content: flex-end; align-items: center; gap: 22px; font-size: 14px; font-weight: 500; color: var(--body); }
 
-section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px 48px; padding-block: 64px 8px; }
-h2 { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
-.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.list li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.list b { font-weight: 600; }
-.list span { color: var(--muted); }
-ol.list { counter-reset: n; }
-ol.list li { counter-increment: n; }
-ol.list b::before { content: counter(n) ". "; color: var(--blue); }
-.plain { margin: 0; color: var(--muted); max-width: 62ch; }
-.plain strong { color: var(--ink); font-weight: 500; }
+/* Buttons: flat face with a blue extruded edge */
+.btn { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; font: 500 15px var(--sans); letter-spacing: -0.01em; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+  box-shadow: 1px 1px 0 var(--blue), 2px 2px 0 var(--blue), 3px 3px 0 var(--blue), 4px 4px 0 var(--blue), 5px 5px 0 var(--blue); }
+.btn:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--blue), 2px 2px 0 var(--blue), 3px 3px 0 var(--blue); }
+.btn:active { transform: translate(5px, 5px); box-shadow: none; }
+.btn.ghost { background: #fff; color: var(--ink); box-shadow: 1px 1px 0 #d9d9d6, 2px 2px 0 #d9d9d6, 3px 3px 0 #d9d9d6, 4px 4px 0 #d9d9d6, 5px 5px 0 #d9d9d6; }
+.btn.ghost:hover { box-shadow: 1px 1px 0 #d9d9d6, 2px 2px 0 #d9d9d6, 3px 3px 0 #d9d9d6; }
+.btn.sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn.full { width: 100%; justify-content: center; }
+.btn svg { width: 12px; height: 12px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 18px; }
 
-footer { margin-top: 80px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; justify-content: space-between; }
-footer nav { gap: 18px; justify-content: flex-start; }
-footer nav a { color: var(--muted); }
-footer .badge { display: inline-flex; flex-basis: 100%; }
-footer .badge img { height: auto; }
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 128px; padding-bottom: 64px; }
+.hero h1 { margin: 26px 0 28px; }
+.hero .lede { max-width: 540px; margin-bottom: 34px; }
+.hero figure { margin: 0; padding: 0 20px; }
+.iso { width: 100%; height: auto; overflow: visible; }
+.iso text { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; fill: var(--ink); text-transform: uppercase; }
+.strip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 40px; }
+.strip .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.strip .stats span { display: inline-flex; gap: 8px; align-items: center; }
+.live { display: inline-flex; align-items: center; gap: 8px; }
+.strip .hint { color: var(--muted); }
 
-@media (max-width: 760px) {
-  .hero { padding-block: 56px 40px; }
-  .note { font-size: 17px; }
-  section { grid-template-columns: 1fr; gap: 14px; padding-top: 48px; }
-  .list li { grid-template-columns: 1fr; }
-  .links a.hide-sm { display: none; }
+.agents { position: relative; display: grid; grid-template-columns: 200px 1fr; align-items: center; padding: 30px var(--pad); }
+.agents::before { content: ""; position: absolute; top: -1px; left: 50%; width: 100vw; transform: translateX(-50%); border-top: 1px solid var(--line); }
+.agents .label { color: var(--muted); line-height: 1.6; }
+.agents ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; color: #5a5a62; }
+.agents li { font-size: 19px; letter-spacing: -0.01em; white-space: nowrap; }
+.agents li:nth-child(3n+1) { font-family: var(--mono); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+.agents li:nth-child(3n+2) { font-family: var(--sans); font-weight: 500; }
+.agents li:nth-child(3n) { font-family: var(--serif); font-size: 21px; }
+
+/* Section heads: label left, heading right */
+.head { display: grid; grid-template-columns: minmax(0, 471px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.head .eyebrow { margin-top: 10px; }
+.head p.lede { margin-top: 26px; font-size: 18px; max-width: 540px; }
+
+/* Stack */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 64px; }
+.layer { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--line); opacity: 0.32; transition: opacity .4s ease; max-width: 552px; }
+.layer:last-child { border-bottom: 0; }
+.layer.on { opacity: 1; }
+.layer .meta { color: var(--muted); }
+.layer.on .meta { color: var(--blue); }
+.layer h3 { margin: 14px 0 16px; }
+.layer p { margin: 0 0 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); padding: 6px 9px; color: var(--body); }
+.stack .pin { position: sticky; top: 120px; height: min(560px, 70vh); display: flex; align-items: center; }
+
+/* Cards with drawings */
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 72px; border: 1px solid var(--line); }
+.card { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+.card:nth-child(3n) { border-right: 0; }
+.card:nth-last-child(-n+3) { border-bottom: 0; }
+.pic { aspect-ratio: 408 / 280; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 30px 40px;
+  background-color: var(--tint);
+  background-image: repeating-linear-gradient(30deg, transparent 0 22px, #e4e4e1 22px 23px), repeating-linear-gradient(150deg, transparent 0 22px, #e4e4e1 22px 23px); }
+.pic svg { max-height: 100%; width: 100%; }
+.card .txt { padding: 30px 28px 32px; }
+.card h3 { margin-bottom: 12px; }
+.card p { margin: 0 0 18px; }
+.card .meta { color: var(--muted); }
+
+/* Why: words fill in as you scroll */
+.why { display: grid; grid-template-columns: 355px minmax(0, 1fr); gap: 0; }
+.why .big { font-family: var(--serif); font-weight: 360; font-variation-settings: "opsz" 72; font-size: clamp(32px, 3.9vw, 52px); line-height: 1.16; letter-spacing: -0.03em; margin: 0; max-width: 820px; color: var(--ink); }
+.why .big span { color: #d0d0d4; transition: color .25s ease; }
+.why .big span.lit { color: var(--ink); }
+
+/* Dark numbers */
+.darkwrap { position: relative; }
+.darkwrap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--ink); }
+.dark { color: #fff; }
+.dark::before { border-color: #26262b; }
+.dark h2 { color: #fff; }
+.dark .grey { color: #8f8f98; }
+.dark .eyebrow { color: #fff; }
+.numbers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 60px; align-items: center; }
+.rows { margin-top: 40px; border-top: 1px solid #2a2a30; max-width: 500px; }
+.rows div { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 18px 0 20px; border-bottom: 1px solid #2a2a30; }
+.rows b { font-family: var(--serif); font-weight: 340; font-variation-settings: "opsz" 72; font-size: 56px; line-height: 1; letter-spacing: -0.04em; }
+.rows span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #a5a5ad; padding-bottom: 6px; text-align: right; }
+.chart text { fill: #c9c9cf; }
+.chart-cap { display: flex; justify-content: space-between; color: #a5a5ad; margin-top: 18px; }
+
+/* Blueprint cards */
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 72px; }
+.bp { border: 1px solid var(--line); display: flex; flex-direction: column; transition: border-color .2s ease; }
+.bp:hover { border-color: var(--ink); }
+.bp .shot { aspect-ratio: 1; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--tint); }
+.bp .shot img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform .5s ease; }
+.bp:hover .shot img { transform: scale(1.04); }
+.bp .txt { padding: 20px 20px 18px; display: grid; gap: 6px; }
+.bp .meta { color: var(--muted); }
+.bp .name { font-size: 17px; letter-spacing: -0.01em; }
+.bp .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.bp .foot svg { width: 11px; height: 11px; color: var(--muted); }
+
+/* Quote */
+.quote { display: grid; grid-template-columns: 355px minmax(0, 1fr); }
+.quote blockquote { margin: 0; font-family: var(--serif); font-weight: 360; font-variation-settings: "opsz" 72; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.22; letter-spacing: -0.03em; max-width: 700px; }
+.who { display: flex; align-items: center; gap: 16px; margin-top: 44px; }
+.who .av { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--tint); display: grid; place-items: center; font-family: var(--serif); font-size: 16px; }
+.who b { display: block; font-weight: 500; }
+.who .meta { color: var(--muted); }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; border-top: 1px solid var(--line); }
+.figs div { padding: 22px 22px 0 0; border-right: 1px solid var(--line); }
+.figs div + div { padding-left: 22px; }
+.figs div:last-child { border-right: 0; }
+.figs b { display: block; font-family: var(--serif); font-weight: 340; font-variation-settings: "opsz" 72; font-size: 44px; letter-spacing: -0.03em; line-height: 1.1; }
+.figs .meta { color: var(--muted); }
+
+/* Install cards */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 72px; align-items: start; }
+.plan { border: 1px solid var(--line); padding: 32px; }
+.plan.pick { border: 1px solid var(--ink); margin-top: -8px; box-shadow: 1px 1px 0 var(--blue), 2px 2px 0 var(--blue), 3px 3px 0 var(--blue), 4px 4px 0 var(--blue), 5px 5px 0 var(--blue), 6px 6px 0 var(--blue), 7px 7px 0 var(--blue), 8px 8px 0 var(--blue); }
+.plan .top { display: flex; justify-content: space-between; }
+.plan .top .tag { color: var(--blue); }
+.plan .price { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 18px; }
+.plan .price b { font-family: var(--serif); font-weight: 360; font-variation-settings: "opsz" 72; font-size: 56px; letter-spacing: -0.035em; line-height: 1; }
+.plan .price .meta { color: var(--muted); }
+.plan > p { margin: 0 0 26px; min-height: 48px; }
+.cmd { display: block; font-family: var(--mono); font-size: 12px; background: var(--tint); border: 1px solid var(--line); padding: 12px 14px; margin-bottom: 8px; overflow-x: auto; white-space: nowrap; color: var(--ink); }
+.plan .btn { margin-top: 14px; }
+.plan ul { list-style: none; margin: 26px 0 0; padding: 26px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; font-size: 15px; color: var(--body); }
+.plan li { display: flex; gap: 14px; align-items: baseline; }
+.plan li::before { content: ""; flex: none; width: 9px; height: 5px; background: var(--ink); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); transform: translateY(-2px); }
+.plan.pick li::before { background: var(--blue); }
+
+/* FAQ */
+.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }
+.faq h2 { margin-top: 26px; }
+.qs { border-top: 1px solid var(--line); }
+details { border-bottom: 1px solid var(--line); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+summary::-webkit-details-marker { display: none; }
+summary i { position: relative; width: 12px; height: 12px; flex: none; }
+summary i::before, summary i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ink); }
+summary i::after { transform: rotate(90deg); transition: transform .2s ease; }
+details[open] summary i::after { transform: rotate(0); }
+details p { margin: -4px 0 24px; max-width: 640px; }
+
+/* Your turn */
+.turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 60px; align-items: center; }
+.turn h2 { margin: 26px 0 26px; }
+.turn .lede { margin-bottom: 34px; max-width: 520px; }
+.board { position: relative; border: 1px solid var(--line); aspect-ratio: 634 / 500;
+  background-color: var(--tint);
+  background-image: repeating-linear-gradient(30deg, transparent 0 22px, #e4e4e1 22px 23px), repeating-linear-gradient(150deg, transparent 0 22px, #e4e4e1 22px 23px); }
+.board .bar { position: absolute; top: 16px; left: 18px; right: 18px; display: flex; justify-content: space-between; z-index: 1; }
+.board .bar b { color: var(--blue); font-weight: 500; }
+.board button { font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 0 0 2px; cursor: pointer; color: var(--ink); }
+.board svg { position: absolute; top: 48px; left: 24px; width: calc(100% - 48px); height: calc(100% - 64px); }
+.board .tile { cursor: pointer; }
+.board .tile:hover polygon { fill: #e8e9ff; }
+
+/* Footer */
+footer { position: relative; }
+footer::before { content: ""; position: absolute; top: -1px; left: 50%; width: 100vw; transform: translateX(-50%); border-top: 1px solid var(--line); }
+.fgrid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr; }
+.cell { position: relative; padding: 30px 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cell:last-child { border-right: 0; }
+.cell .id { position: absolute; top: 12px; right: 14px; font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.06em; }
+.cell .mono.title { color: var(--muted); margin: 6px 0 24px; display: block; }
+.cell ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 15px; }
+.cell ul a:hover { color: var(--blue); }
+.cell.a1 { padding-left: var(--pad); grid-row: span 2; }
+.cell.a1 .say { font-family: var(--serif); font-weight: 360; font-variation-settings: "opsz" 72; font-size: 24px; line-height: 1.22; letter-spacing: -0.02em; margin: 26px 0 30px; color: var(--ink); }
+.cell.a1 .badge img { height: auto; }
+.cell.f1 { border-right: 0; }
+.cell.c2 { grid-column: span 2; }
+.cell.e2 { grid-column: span 2; border-right: 0; }
+.bars { display: grid; gap: 7px; margin-top: 34px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; }
+.bars div { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 14px; }
+.bars i { height: 3px; background: #ececee; position: relative; }
+.bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--ink); }
+.bars em { font-style: normal; text-align: right; }
+.links2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin-top: 28px; }
+.links2 a { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.links2 a:hover { color: var(--blue); }
+.links2 svg { width: 10px; height: 10px; }
+.mark { padding: 18px var(--pad) 40px; border-bottom: 1px solid var(--line); }
+.mark .row { display: flex; justify-content: space-between; color: var(--muted); }
+.mark svg { margin-top: 26px; }
+.mark g.px { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.mark g.px.up { transform: translateY(-14px); }
+.base { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.base > * { padding: 20px 24px; border-right: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.base > *:first-child { padding-left: var(--pad); }
+.base > *:last-child { border-right: 0; }
+.base a:hover { color: var(--ink); }
+.base b { color: var(--ink); font-weight: 400; }
+
+/* Phone and tablet */
+@media (max-width: 1000px) {
+  .menu { display: none; }
+  header.top .in { grid-template-columns: 1fr auto; }
+  .hero, .head, .stack, .numbers, .turn, .faq { grid-template-columns: 1fr; }
+  .why, .quote { grid-template-columns: 1fr; gap: 26px; }
+  .hero { padding-top: 72px; }
+  .stack .pin { position: relative; top: 0; height: auto; order: -1; }
+  .layer { min-height: 0; padding: 40px 0; opacity: 1; }
+  .layer .meta { color: var(--blue); }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .card:nth-child(n) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .card:nth-child(2n) { border-right: 0; }
+  .card:nth-last-child(-n+2) { border-bottom: 0; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .plans { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .plan { min-width: 0; }
+  .plan.pick { margin-top: 0; }
+  .agents { grid-template-columns: 1fr; gap: 16px; }
+  .fgrid { grid-template-columns: 1fr 1fr; }
+  .cell.a1 { grid-column: 1 / -1; grid-row: auto; border-right: 0; }
+  .cell:nth-child(3), .cell.f1 { border-right: 0; }
+  .cell.c2, .cell.e2 { grid-column: 1 / -1; border-right: 0; }
+  .base { grid-template-columns: 1fr 1fr; }
+  .base > * { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  :root { --pad: 20px; }
+  .sec { padding-top: 88px; padding-bottom: 80px; }
+  .hero { padding-top: 64px; }
+  .right a.text { display: none; }
+  .grid3, .grid4, .figs { grid-template-columns: 1fr; }
+  .card:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--line); }
+  .card:last-child { border-bottom: 0; }
+  .figs div, .figs div + div { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rows b { font-size: 44px; }
+  .cell { padding-left: var(--pad); }
+  .base > * { padding-left: var(--pad); }
+  .frame::before, .frame::after, .dia { display: none; }
+  .tab { font-size: 8.5px; }
 }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <nav>
-    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="22" height="23"> Nomsmin</a>
-    <div class="links">
-      <a href="demo/">Live blueprint</a>
-      <a class="hide-sm" href="https://github.com/nomsmin/nomsmin/blob/main/docs/faq.md">FAQ</a>
-      <a href="https://github.com/nomsmin/nomsmin">GitHub</a>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 12 12"><path d="M6 .8 11 3.6v5L6 11.3 1 8.6v-5z" fill="#fff" stroke="#0b0b0d"/><path d="M6 6.2 11 3.6 6 .8 1 3.6z" fill="#0000fd" stroke="#0b0b0d"/><path d="M6 6.2v5.1" stroke="#0b0b0d"/></symbol>
+  <symbol id="arrow" viewBox="0 0 12 12"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="20" height="21">nomsmin</a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#stack">How it works</a>
+      <a href="#blueprint">Blueprint</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="right">
+      <a class="text" href="https://github.com/nomsmin/nomsmin">GitHub</a>
+      <a class="btn sm" href="#install">Get Nomsmin <svg><use href="#arrow"/></svg></a>
     </div>
-  </nav>
+  </div>
+</header>
 
-  <header class="hero">
-    <h1>Build the whole system, <span>not just the pretty part.</span></h1>
-    <p class="note">I've been vibe coding for two years, and every app I build ends up missing something. The front end looks done, but there's no real database, no admin panel, and no way to say who's allowed to refund an order.</p>
-    <p class="note">So I built Nomsmin. It's an open-source skill for your coding agent that plans and builds a full-stack app with everything in, one tested phase at a time.</p>
-    <div class="get">
-      <div class="install"><code id="cmd">npx nomsmin</code><button type="button" id="copy">Copy</button></div>
-      <a class="more" href="https://github.com/nomsmin/nomsmin/blob/main/docs/install.md">Other ways to install</a>
+<main class="frame">
+
+  <!-- 01 Hero -->
+  <section class="sec hero">
+    <div>
+      <span class="eyebrow"><svg><use href="#cube"/></svg>Nomsmin 1.4 · an open-source agent skill</span>
+      <h1>Build the whole system, <span class="grey">not just the pretty part.</span></h1>
+      <p class="lede">I've been vibe coding for two years, and every app I build ends up missing something. So I built Nomsmin. It plans and builds a full-stack app with everything in: the database, the back end and a real admin panel, one tested phase at a time.</p>
+      <div class="ctas">
+        <button class="btn" type="button" data-copy="npx nomsmin"><span>npx nomsmin</span> <svg><use href="#arrow"/></svg></button>
+        <a class="btn ghost" href="demo/">Open the live blueprint</a>
+      </div>
     </div>
-  </header>
+    <figure aria-hidden="true"><svg class="iso" id="hero-iso"></svg></figure>
+    <div class="strip mono">
+      <div class="stats"><span class="live">10 phases</span><span>each one tested</span><span>0 dependencies</span><span>MIT licensed</span></div>
+      <span class="hint">Click the button to copy it</span>
+    </div>
+  </section>
 
-  <figure class="shot">
-    <a href="demo/" aria-label="Open the live blueprint"><picture><source media="(max-width: 760px)" srcset="assets/blueprint-map.jpg" width="1520" height="1000"><img src="assets/blueprint.jpg" width="1440" height="860" alt="The Nomsmin blueprint for an example shop: a map of its storefront, customer account, admin panel and data, with how much of each is built."></picture></a>
-    <figcaption>Before any code, Nomsmin draws a map of every page, button, permission and table, and you approve it. This one is for Atishop, the example store. <a href="demo/">Click around in it.</a></figcaption>
-  </figure>
-
-  <section>
-    <h2>What you get</h2>
-    <ul class="list">
-      <li><b>The front end</b><span>Next.js, in a design picked for your business. It rolls from a library of real styles, so two shops won't look the same.</span></li>
-      <li><b>The database</b><span>Postgres, with every table planned up front.</span></li>
-      <li><b>The back end</b><span>The work behind each button, like placing an order or sending a refund.</span></li>
-      <li><b>The admin panel</b><span>Roles, moderator permissions, 2FA and audit logs, so your helpers can run the site without breaking it.</span></li>
-      <li><b>Tests</b><span>Each phase is tested and committed before the next one starts.</span></li>
+  <div class="agents">
+    <span class="label mono">Runs in<br>11 coding agents</span>
+    <ul>
+      <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>Gemini CLI</li><li>Copilot CLI</li><li>Kimi Code</li><li>OpenCode</li><li>Pi</li>
     </ul>
+  </div>
+
+  <!-- 02 Stack -->
+  <section class="sec" id="stack">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">02 Stack</span>
+    <div class="head">
+      <span class="eyebrow"><svg><use href="#cube"/></svg>The stack</span>
+      <h2>Four layers. <span class="grey">The pretty part is only the top one.</span></h2>
+    </div>
+    <div class="stack">
+      <div class="layers">
+        <article class="layer on" data-layer="0">
+          <span class="meta">Layer 01 · Database</span>
+          <h3>Tables planned before any code.</h3>
+          <p>Postgres, with every table and the links between them drawn in the blueprint first, so nothing gets bolted on later.</p>
+          <div class="chips"><span class="chip">Postgres</span><span class="chip">Migrations</span><span class="chip">Tested backups</span></div>
+        </article>
+        <article class="layer" data-layer="1">
+          <span class="meta">Layer 02 · Back end</span>
+          <h3>Every button does something real.</h3>
+          <p>Placing an order, sending a refund, approving a review. The server checks who's asking before anything runs, and it decides prices and totals.</p>
+          <div class="chips"><span class="chip">Server checks</span><span class="chip">Payments</span><span class="chip">Webhooks</span></div>
+        </article>
+        <article class="layer" data-layer="2">
+          <span class="meta">Layer 03 · Admin panel</span>
+          <h3>Let helpers run it without breaking it.</h3>
+          <p>Super admin, admin and moderator roles, two-step sign-in for staff, and an audit log of who did what and when.</p>
+          <div class="chips"><span class="chip">Roles</span><span class="chip">2FA</span><span class="chip">Audit log</span></div>
+        </article>
+        <article class="layer" data-layer="3">
+          <span class="meta">Layer 04 · Front end</span>
+          <h3>Then the part people see.</h3>
+          <p>Next.js, in a design invented for your business from a library of real styles. Three directions to pick from, and never the same site twice.</p>
+          <div class="chips"><span class="chip">Next.js</span><span class="chip">9 styles</span><span class="chip">52 ingredients</span></div>
+        </article>
+      </div>
+      <div class="pin" aria-hidden="true"><svg class="iso" id="stack-iso"></svg></div>
+    </div>
   </section>
 
-  <section>
-    <h2>How a build goes</h2>
-    <ol class="list">
-      <li><b>Describe it</b><span>"I sell handmade jewellery online. Me and two helpers will run it." Let it decide, or choose everything yourself.</span></li>
-      <li><b>Hear the hard parts</b><span>Before planning, it tells you honestly what the idea takes: costs, legal stuff, and what to cut from version one.</span></li>
-      <li><b>Approve the plan</b><span>The blueprint above, plus three design directions made for your site. Pick one or mix them.</span></li>
-      <li><b>Watch it build</b><span>Ten phases. The map turns green as each part is built and checked against the code.</span></li>
-    </ol>
+  <!-- 03 Built in -->
+  <section class="sec">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">03 Built in</span>
+    <div class="head">
+      <span class="eyebrow"><svg><use href="#cube"/></svg>Built in</span>
+      <div>
+        <h2>Built for the day real people use it.</h2>
+        <p class="lede">A vibe-coded app is easy to start and hard to trust. These are the parts that make a Nomsmin site safe to hand to customers and helpers.</p>
+      </div>
+    </div>
+    <div class="grid3">
+      <article class="card"><div class="pic"><svg class="iso" data-draw="map"></svg></div><div class="txt"><h3>Blueprint first</h3><p>Every page, button, permission and table on one clickable map. You approve it before any code is written.</p><span class="meta">136 parts on the example map</span></div></article>
+      <article class="card"><div class="pic"><svg class="iso" data-draw="check"></svg></div><div class="txt"><h3>An honest reality check</h3><p>Before it plans, it tells you what the idea really takes: costs, legal issues, the hardest part and what to cut.</p><span class="meta">You decide the verdict</span></div></article>
+      <article class="card"><div class="pic"><svg class="iso" data-draw="steps"></svg></div><div class="txt"><h3>One phase at a time</h3><p>Ten phases, each tested and committed before the next one starts. The map turns green as it's built.</p><span class="meta">10 phases · checked against the code</span></div></article>
+      <article class="card"><div class="pic"><svg class="iso" data-draw="roles"></svg></div><div class="txt"><h3>Roles that hold</h3><p>Owners, admins and moderators each get only what they need, and every staff action is checked on the server.</p><span class="meta">Server-side permission checks</span></div></article>
+      <article class="card"><div class="pic"><svg class="iso" data-draw="attack"></svg></div><div class="txt"><h3>Attack tests on your site</h3><p>Before launch it runs a security checklist and attack tests against your own site, fixes what fails and tests again.</p><span class="meta">Auth · permissions · payments · API</span></div></article>
+      <article class="card"><div class="pic"><svg class="iso" data-draw="dice"></svg></div><div class="txt"><h3>Never the same site twice</h3><p>A design dice picks styles that fit your business, so your site doesn't look like every other AI site.</p><span class="meta">3 directions to pick from</span></div></article>
+    </div>
   </section>
 
-  <section>
-    <h2>Works with</h2>
-    <p class="plain"><strong>Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Pi, Hermes, Grok Build, Kimi Code, OpenClaw</strong> and <strong>Copilot CLI</strong>. If your agent reads a SKILL.md, it can run Nomsmin.</p>
+  <!-- 04 Why -->
+  <section class="sec why">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">04 Why</span>
+    <span class="eyebrow" style="align-self:start;margin-top:14px"><svg><use href="#cube"/></svg>Why I built it</span>
+    <p class="big" id="why">Coding agents are great at the pretty part. Ask for a shop and you get a beautiful homepage with nothing behind it. Nomsmin gives your agent a plan for the rest, then builds and tests it one phase at a time, so the app you vibe-coded on Monday still works when real people show up.</p>
+  </section>
+
+  <!-- 05 Numbers -->
+  <div class="darkwrap">
+  <section class="sec dark">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">05 Phases</span>
+    <div class="numbers">
+      <div>
+        <span class="eyebrow"><svg><use href="#cube"/></svg>Load-bearing</span>
+        <h2 style="margin-top:26px">Ten phases. <span class="grey">Each one tested, on purpose.</span></h2>
+        <div class="rows">
+          <div><b>136</b><span>Parts on the example map</span></div>
+          <div><b>10</b><span>Phases, each tested and committed</span></div>
+          <div><b>0</b><span>Dependencies in its scripts</span></div>
+        </div>
+      </div>
+      <div>
+        <svg class="iso chart" id="chart-iso" role="img" aria-label="Blueprint items per build phase in the Atishop example: phase 2 has 30, phase 3 has 13, phase 4 has 56, phase 5 has 22, phase 6 has 5 and phase 7 has 10."></svg>
+        <div class="chart-cap mono"><span>Blueprint items per phase</span><span>Atishop example</span></div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- 06 Blueprint -->
+  <section class="sec" id="blueprint">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">06 Blueprint</span>
+    <div class="head">
+      <span class="eyebrow"><svg><use href="#cube"/></svg>The blueprint</span>
+      <h2>Start from a blueprint. <span class="grey">Build it phase by phase.</span></h2>
+    </div>
+    <div class="grid4">
+      <a class="bp" href="demo/"><div class="shot"><img src="assets/bp-map.jpg" alt="The blueprint map of the Atishop example" loading="lazy" width="720" height="720"></div><div class="txt"><span class="meta">Map</span><span class="name">Every page and part</span><div class="foot"><span class="meta">136 parts · 215 links</span><svg><use href="#arrow"/></svg></div></div></a>
+      <a class="bp" href="demo/"><div class="shot"><img src="assets/bp-brand.jpg" alt="Three design directions in the Brand tab" loading="lazy" width="720" height="720"></div><div class="txt"><span class="meta">Brand</span><span class="name">Three design directions</span><div class="foot"><span class="meta">Pick one or mix</span><svg><use href="#arrow"/></svg></div></div></a>
+      <a class="bp" href="demo/"><div class="shot"><img src="assets/bp-build-plan.jpg" alt="The build plan, phase by phase" loading="lazy" width="720" height="720"></div><div class="txt"><span class="meta">Build plan</span><span class="name">Ten tested phases</span><div class="foot"><span class="meta">Progress on every part</span><svg><use href="#arrow"/></svg></div></div></a>
+      <a class="bp" href="demo/"><div class="shot"><img src="assets/bp-security.jpg" alt="The security readiness score" loading="lazy" width="720" height="720"></div><div class="txt"><span class="meta">Security</span><span class="name">Readiness score</span><div class="foot"><span class="meta">Checks in plain words</span><svg><use href="#arrow"/></svg></div></div></a>
+    </div>
+  </section>
+
+  <!-- 07 Maker -->
+  <section class="sec quote">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">07 Maker</span>
+    <span class="eyebrow" style="align-self:start;margin-top:14px"><svg><use href="#cube"/></svg>From the maker</span>
+    <div>
+      <blockquote>“Every app I vibe-coded looked finished and wasn't. No real database, no admin panel, no way to say who can refund an order. So to fix my apps, and yours too, I built Nomsmin.”</blockquote>
+      <div class="who"><span class="av">NS</span><div><b>Noman Sadi</b><span class="meta">Design engineer, maker of Nomsmin</span></div></div>
+      <div class="figs">
+        <div><b>1 line</b><span class="meta">To install in every agent</span></div>
+        <div><b>11</b><span class="meta">Coding agents supported</span></div>
+        <div><b>MIT</b><span class="meta">Open source, free to use</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Install -->
+  <section class="sec" id="install">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">08 Install</span>
+    <div class="head">
+      <span class="eyebrow"><svg><use href="#cube"/></svg>Install</span>
+      <h2>Free and open source. <span class="grey">Install it your way.</span></h2>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <div class="top"><span class="mono">Every agent</span></div>
+        <div class="price"><b>npx</b><span class="meta">one command</span></div>
+        <p>Finds the agents on your computer and installs Nomsmin into all of them.</p>
+        <code class="cmd">npx nomsmin</code>
+        <button class="btn ghost full" type="button" data-copy="npx nomsmin"><span>Copy command</span></button>
+        <ul><li>Cursor, OpenCode, Hermes</li><li>Grok Build and OpenClaw</li><li>Asks before adding companion skills</li><li>Needs Node 18 or newer</li></ul>
+      </div>
+      <div class="plan pick">
+        <div class="top"><span class="mono">Claude Code</span><span class="mono tag">As a plugin</span></div>
+        <div class="price"><b>Plugin</b><span class="meta">two commands</span></div>
+        <p>Add the marketplace, install the plugin, restart, then describe your site.</p>
+        <code class="cmd">/plugin marketplace add nomsmin/nomsmin</code>
+        <code class="cmd">/plugin install nomsmin@nomsmin</code>
+        <a class="btn full" href="https://github.com/nomsmin/nomsmin#quickstart">Read the quickstart <svg><use href="#arrow"/></svg></a>
+        <ul><li>Call it with /nomsmin</li><li>Updates through the plugin manager</li><li>Same skill as every other agent</li><li>Your plan stays in your repo</li></ul>
+      </div>
+      <div class="plan">
+        <div class="top"><span class="mono">Other plugins</span></div>
+        <div class="price"><b>Native</b><span class="meta">per agent</span></div>
+        <p>Codex, Copilot CLI, Gemini CLI, Kimi Code and Pi each get their own plugin.</p>
+        <code class="cmd">copilot plugin install nomsmin/nomsmin</code>
+        <a class="btn ghost full" href="https://github.com/nomsmin/nomsmin/blob/main/docs/install.md">All install options</a>
+        <ul><li>Codex: call it with $nomsmin</li><li>Gemini CLI extension</li><li>Kimi Code and Pi packages</li><li>One skill folder behind them all</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 FAQ -->
+  <section class="sec faq" id="faq">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">09 FAQ</span>
+    <div>
+      <span class="eyebrow"><svg><use href="#cube"/></svg>Questions</span>
+      <h2>Asked before <br>you build.</h2>
+    </div>
+    <div class="qs">
+      <details open><summary>Do I need to know how to code?<i></i></summary><p>No, but you need to be willing to run the commands your agent gives you and answer its questions. Nomsmin explains every decision in plain words.</p></details>
+      <details><summary>Does it only work with Next.js and Postgres?<i></i></summary><p>Those are the defaults for new sites. For an existing project on another stack, the plan, permission model, blueprint and checklists still apply, and the code adapts to your stack.</p></details>
+      <details><summary>Can I add an admin panel to a site I already have?<i></i></summary><p>Yes. Nomsmin scans it, writes a gap report, fixes urgent security holes first, and builds on your existing sign-in and user table.</p></details>
+      <details><summary>Is the security certificate an audit?<i></i></summary><p>No. It confirms that your site's own automated checklist and attack tests passed. It's a useful signal, not an independent audit or penetration test.</p></details>
+      <details><summary>Will updating Nomsmin break my site?<i></i></summary><p>No. Each site records the version it was built with, and only changes marked safe for existing sites are offered, one at a time.</p></details>
+    </div>
+  </section>
+
+  <!-- 10 Your turn -->
+  <section class="sec turn">
+    <span class="dia l"></span><span class="dia r"></span><span class="tab">10 Build</span>
+    <div>
+      <span class="eyebrow"><svg><use href="#cube"/></svg>Your turn</span>
+      <h2>Place your <br>first block.</h2>
+      <p class="lede">Click any tile to stack a block on it. Then open your agent, describe your site, and let Nomsmin build the real thing.</p>
+      <div class="ctas">
+        <button class="btn" type="button" data-copy="npx nomsmin"><span>Copy npx nomsmin</span> <svg><use href="#arrow"/></svg></button>
+        <a class="btn ghost" href="demo/">See the blueprint</a>
+      </div>
+    </div>
+    <div class="board">
+      <div class="bar mono"><span>Blocks placed <b id="count">00</b></span><button type="button" id="clear">Clear grid</button></div>
+      <svg class="iso" id="board-iso" aria-label="A grid of tiles. Click a tile to stack a block."></svg>
+    </div>
   </section>
 
   <footer>
-    <span>Made by Noman Sadi. MIT licensed.</span>
-    <nav>
-      <a href="demo/">Live blueprint</a>
-      <a href="https://github.com/nomsmin/nomsmin">Source</a>
-      <a href="https://github.com/nomsmin/nomsmin/blob/main/ROADMAP.md">Roadmap</a>
-    </nav>
-    <a class="badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=dark" width="120" alt="Launched on Fazier"></a>
+    <span class="dia l"></span><span class="dia r"></span>
+    <div class="fgrid">
+      <div class="cell a1"><span class="id">A1</span>
+        <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="20" height="21">nomsmin</a>
+        <p class="say">Build the whole system,<br>not just the pretty part.</p>
+        <div class="ctas"><a class="btn sm" href="https://github.com/nomsmin/nomsmin">Star it on GitHub <svg><use href="#arrow"/></svg></a></div>
+        <p style="margin:30px 0 0"><a class="badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=dark" width="120" alt="Launched on Fazier"></a></p>
+      </div>
+      <div class="cell"><span class="id">C1</span><span class="mono title">Product</span><ul><li><a href="demo/">Live blueprint</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/docs/features.md">What it builds</a></li><li><a href="#install">Install</a></li></ul></div>
+      <div class="cell"><span class="id">D1</span><span class="mono title">Docs</span><ul><li><a href="https://github.com/nomsmin/nomsmin/blob/main/docs/faq.md">FAQ</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/docs/install.md">Install guide</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/skills/nomsmin/CHANGELOG.md">Changelog</a></li></ul></div>
+      <div class="cell"><span class="id">E1</span><span class="mono title">Project</span><ul><li><a href="https://github.com/nomsmin/nomsmin">Source</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/ROADMAP.md">Roadmap</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/CONTRIBUTING.md">Contributing</a></li><li><a href="https://github.com/nomsmin/nomsmin/blob/main/LICENSE">MIT license</a></li></ul></div>
+      <div class="cell f1"><span class="id">F1</span><span class="mono title">Example</span><ul><li><a href="demo/">Atishop</a></li><li><a href="https://github.com/nomsmin/nomsmin/tree/main/examples/atishop">Its blueprint</a></li></ul></div>
+      <div class="cell c2"><span class="id">C2</span><span class="mono live">Example build · Atishop</span>
+        <div class="bars">
+          <div><span>STOREFRONT</span><i style="--w:0%"></i><em>0%</em></div>
+          <div><span>ACCOUNT</span><i style="--w:27%"></i><em>27%</em></div>
+          <div><span>ADMIN</span><i style="--w:43%"></i><em>43%</em></div>
+          <div><span>DATA</span><i style="--w:14%"></i><em>14%</em></div>
+        </div>
+      </div>
+      <div class="cell e2"><span class="id">E2</span><span class="mono title" style="margin-bottom:0">Elsewhere</span>
+        <div class="links2">
+          <a href="https://github.com/nomsmin/nomsmin">GitHub <svg><use href="#arrow"/></svg></a>
+          <a href="https://x.com/noman_sadi_">X <svg><use href="#arrow"/></svg></a>
+          <a href="https://www.npmjs.com/package/nomsmin">npm <svg><use href="#arrow"/></svg></a>
+          <a href="https://github.com/nomsmin/nomsmin/issues">Issues <svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="mark" aria-hidden="true">
+      <div class="row mono"><span>Move across the wordmark</span><span><span id="blocks">0</span> blocks · iso 30°</span></div>
+      <svg class="iso" id="mark-iso"></svg>
+    </div>
+    <div class="base">
+      <span>© 2026 Noman Sadi</span>
+      <span>Your time <b id="clock">--:--:--</b></span>
+      <span>MIT licensed</span>
+      <a href="https://github.com/nomsmin/nomsmin">Source on GitHub</a>
+      <a href="#top" id="totop">Back to top ↑</a>
+    </div>
   </footer>
-</div>
+</main>
+
 <script>
-  document.getElementById("copy").addEventListener("click", async (e) => {
-    const text = document.getElementById("cmd").textContent;
-    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
-    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("cmd")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = "Selected"; }
-    setTimeout(() => (e.target.textContent = "Copy"), 1600);
+/* A small isometric renderer: boxes in 3D, drawn as SVG polygons, back to front. */
+const NS = "http://www.w3.org/2000/svg";
+const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
+const THEMES = {
+  white: { top: "#ffffff", left: "#f1f1ef", right: "#dfdfdb" },
+  blue:  { top: "#4a55ff", left: "#0000fd", right: "#0000b8" },
+  soft:  { top: "#ffffff", left: "#f7f7f6", right: "#ededea" },
+  dark:  { top: "#2b2b31", left: "#1d1d22", right: "#141418" },
+};
+function el(name, attrs, parent) { const e = document.createElementNS(NS, name); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function P(x, y, z, s) { return [(x - y) * C30 * s, (x + y) * S30 * s - z * s]; }
+function pts(arr, s) { return arr.map(([x, y, z]) => P(x, y, z, s).map(n => n.toFixed(2)).join(",")).join(" "); }
+function render(svg, items, opt = {}) {
+  const s = opt.scale || 20, stroke = opt.stroke || "#0b0b0d", sw = opt.sw || 1;
+  svg.innerHTML = "";
+  const boxes = items.filter(i => i.box).sort((a, b) => {
+    const c = q => q[0] + q[1] + q[2] + (q[3] + q[4] + q[5]) / 2;
+    return (opt.zFirst ? a.box[2] - b.box[2] : 0) || (c(a.box) - c(b.box));
   });
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const grow = (x, y) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+  const root = el("g", {}, svg);
+  for (const it of items.filter(i => i.poly)) {
+    el("polygon", { points: pts(it.poly, s), fill: it.fill || "none", stroke: it.stroke || stroke, "stroke-width": it.sw || sw, "stroke-dasharray": it.dash ? "4 4" : null, "vector-effect": "non-scaling-stroke" }, root);
+    it.poly.forEach(([x, y, z]) => grow(...P(x, y, z, s)));
+  }
+  for (const it of boxes) {
+    const [x, y, z, w, d, h] = it.box, t = THEMES[it.theme || "white"];
+    const g = el("g", Object.assign({}, it.attrs || {}), root);
+    const faces = [
+      [[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h], t.right],
+      [[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h], t.left],
+      [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h], t.top],
+    ];
+    for (const f of faces) {
+      el("polygon", { points: pts(f.slice(0, 4), s), fill: f[4], stroke: it.stroke || stroke, "stroke-width": it.sw || sw, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }, g);
+      f.slice(0, 4).forEach(([a, b, c]) => grow(...P(a, b, c, s)));
+    }
+  }
+  for (const it of items.filter(i => i.label)) {
+    const [px, py] = P(...it.at, s), X = px + (it.dx || 0), Y = py + (it.dy || 0);
+    const tx = el("text", { x: X.toFixed(1), y: Y.toFixed(1), "text-anchor": it.anchor || "start", fill: it.color || null }, root);
+    tx.textContent = it.label;
+    const wEst = it.label.length * 7.4, x0 = it.anchor === "end" ? X - wEst : it.anchor === "middle" ? X - wEst / 2 : X;
+    grow(x0, Y - 10); grow(x0 + wEst, Y + 4);
+  }
+  const pad = opt.pad ?? 12;
+  svg.setAttribute("viewBox", `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(maxX - minX + pad * 2).toFixed(1)} ${(maxY - minY + pad * 2).toFixed(1)}`);
+}
+const B = (x, y, z, w = 1, d = 1, h = 1, theme = "white", extra = {}) => Object.assign({ box: [x, y, z, w, d, h], theme }, extra);
+const sq = (x, y, z, w, d, extra = {}) => Object.assign({ poly: [[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]] }, extra);
+
+/* Hero: the Nomsmin "N" as blocks standing on a dashed footprint. */
+(function hero() {
+  const N = ["..1...1..", "..11..1..", "1.1.1.1.1", "1.1..11.1", "..1...1.."];
+  const items = [sq(-0.8, -0.8, 0, 10.6, 6.6, { dash: true, stroke: "#9a9aa2" })];
+  N.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== "1") return;
+    const side = x === 0 || x === 8;
+    items.push(B(x, y, 0, 1, 1, side ? 1 : 2.4, side ? "blue" : "white"));
+  }));
+  render(document.getElementById("hero-iso"), items, { scale: 34 });
+})();
+
+/* Stack: four exploded layers. The one you're reading turns blue. */
+function drawStack(active) {
+  const items = [], gap = 2.4, labels = ["01 Database", "02 Back end", "03 Admin", "04 Front end"];
+  for (let i = 0; i < 4; i++) {
+    const z = i * gap, on = i === active, th = on ? "blue" : "white", zz = z + 0.28;
+    items.push(B(0, 0, z, 7, 7, 0.28, "soft", { sw: on ? 1.5 : 1 }));
+    items.push({ label: labels[i], at: [0, 7, z + 0.14], dx: -16, dy: 4, anchor: "end", color: on ? "#0000fd" : "#0b0b0d" });
+    if (i === 0) items.push(B(1, 1, zz, 1.6, 1.6, 0.8, th), B(4.2, 1, zz, 1.6, 1.6, 0.5, th), B(1, 4.2, zz, 1.6, 1.6, 0.5, th), B(4.2, 4.2, zz, 1.6, 1.6, 0.8, th));
+    if (i === 1) items.push(B(1.2, 1.2, zz, 1, 1, 0.5, th), B(3, 1.2, zz, 1, 1, 0.5, th), B(4.8, 1.2, zz, 1, 1, 0.5, th), B(1.2, 4.4, zz, 4.6, 1.3, 0.25, th));
+    if (i === 2) items.push(B(1, 1, zz, 2, 5, 0.25, th), B(3.8, 1, zz, 2.2, 2.2, 0.6, th), B(3.8, 3.8, zz, 2.2, 2.2, 0.35, th));
+    if (i === 3) items.push(B(1.2, 1.2, zz, 4.6, 4.6, 0.12, th), B(2, 2, zz + 0.12, 3, 1, 0.5, th), B(2, 3.6, zz + 0.12, 1.4, 1.4, 0.3, th), B(3.6, 3.6, zz + 0.12, 1.4, 1.4, 0.3, th));
+  }
+  render(document.getElementById("stack-iso"), items, { scale: 30, zFirst: true });
+}
+drawStack(0);
+
+/* Card drawings */
+const draws = {
+  map() {
+    const it = [B(0, 2.4, 0, 1.6, 1.2, 0.3, "blue")];
+    [[2.8, 0], [2.8, 2.4], [2.8, 4.8]].forEach(([x, y]) => it.push(B(x, y, 0, 1.6, 1.2, 0.3)));
+    [[5.6, -0.8], [5.6, 0.8], [5.6, 2.4], [5.6, 4], [5.6, 5.6]].forEach(([x, y]) => it.push(B(x, y, 0, 1.6, 1, 0.3)));
+    return it;
+  },
+  check() {
+    const h = [0.8, 1.6, 3.2, 1.2, 0.6], it = [];
+    h.forEach((v, i) => it.push(B(i * 1.3, 0, 0, 1, 1, v, i === 2 ? "blue" : "white")));
+    it.push({ label: "hardest part", at: [3.1, 0, 3.2], dx: 10, dy: -6 });
+    return it;
+  },
+  steps() {
+    const it = [];
+    for (let i = 0; i < 10; i++) it.push(B(i * 0.8, 0, 0, 0.8, 1.4, 0.3 + i * 0.3, i === 4 ? "blue" : "white"));
+    it.push({ label: "phase 4", at: [4, 0, 1.6], dx: 6, dy: -10 });
+    return it;
+  },
+  roles() {
+    return [B(0, 0, 0, 5, 5, 0.35), B(0.8, 0.8, 0.35, 3.4, 3.4, 0.35), B(1.6, 1.6, 0.7, 1.8, 1.8, 0.9, "blue"),
+      { label: "owner", at: [3.4, 1.6, 1.6], dx: 12, dy: -6 }];
+  },
+  attack() {
+    const it = [];
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+      const hit = x === 3 && y === 1, raised = (x * 7 + y * 3) % 5 === 0;
+      it.push(B(x * 1.1, y * 1.1, 0, 0.9, 0.9, hit ? 1.2 : raised ? 0.5 : 0.15, hit ? "blue" : "white"));
+    }
+    it.push({ label: "fixed · retested", at: [4.2, 1.1, 1.2], dx: 10, dy: -6 });
+    return it;
+  },
+  dice() {
+    return [B(0, 0, 0, 1, 1, 1), B(1, 0, 0, 1, 1, 0.5), B(0, 1, 0, 1, 1, 0.5),
+      B(3, 0, 0, 1.2, 1.2, 1.2, "blue"), B(3.3, 0.3, 1.2, 0.6, 0.6, 0.6, "blue"),
+      B(5.6, 0, 0, 0.6, 2, 0.6), B(6.2, 0, 0, 0.6, 2, 1.4)];
+  },
+};
+document.querySelectorAll("[data-draw]").forEach(svg => render(svg, draws[svg.dataset.draw](), { scale: 22 }));
+
+/* Chart: items per phase in the example blueprint. */
+(function chart() {
+  const data = [[2, 30], [3, 13], [4, 56], [5, 22], [6, 5], [7, 10]], it = [sq(-0.4, -0.4, 0, 6 * 1.4 + 0.2, 1.8, { stroke: "#55555c" })];
+  data.forEach(([ph, n], i) => {
+    const top = ph === 4, h = n / 10;
+    it.push(B(i * 1.4, 0, 0, 1, 1, h, top ? "blue" : "dark", { stroke: top ? "#0b0b0d" : "#6a6a72" }));
+    it.push({ label: String(n), at: [i * 1.4 + 0.5, 0.5, h], dy: -14, anchor: "middle", color: top ? "#9aa1ff" : "#ffffff" });
+    it.push({ label: "P" + ph, at: [i * 1.4, 1.4, 0], dx: -6, dy: 14, anchor: "end", color: "#a5a5ad" });
+  });
+  render(document.getElementById("chart-iso"), it, { scale: 30 });
+})();
+
+/* Your turn: click tiles to stack blocks. */
+(function board() {
+  const N = 8, stacks = new Map(), svg = document.getElementById("board-iso"), count = document.getElementById("count");
+  function draw() {
+    const it = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      const k = x + "," + y;
+      it.push(B(x * 1.06, y * 1.06, 0, 1, 1, 0.18, "white", { attrs: { class: "tile", "data-k": k } }));
+      for (let i = 0; i < (stacks.get(k) || 0); i++) it.push(B(x * 1.06, y * 1.06, 0.18 + i, 1, 1, 1, "blue", { attrs: { "data-k": k } }));
+    }
+    render(svg, it, { scale: 26, pad: 4 });
+    let total = 0; stacks.forEach(v => total += v); count.textContent = String(total).padStart(2, "0");
+  }
+  [["3,3", 2], ["4,3", 1], ["3,4", 1]].forEach(([k, v]) => stacks.set(k, v));
+  svg.addEventListener("click", e => { const t = e.target.closest("[data-k]"); if (!t) return; const k = t.dataset.k; stacks.set(k, Math.min((stacks.get(k) || 0) + 1, 4)); draw(); });
+  document.getElementById("clear").addEventListener("click", () => { stacks.clear(); draw(); });
+  draw();
+})();
+
+/* Footer wordmark: N O M S M I N in blocks that hop when you pass over them. */
+(function mark() {
+  const F = {
+    N: ["1...1", "11..1", "1.1.1", "1..11", "1...1"],
+    O: [".111.", "1...1", "1...1", "1...1", ".111."],
+    M: ["1...1", "11.11", "1.1.1", "1...1", "1...1"],
+    S: [".1111", "1....", ".111.", "....1", "1111."],
+    I: ["111", ".1.", ".1.", ".1.", "111"],
+  };
+  const it = []; let x0 = 0, n = 0;
+  for (const ch of "NOMSMIN") {
+    const g = F[ch];
+    g.forEach((row, r) => [...row].forEach((c, cx) => { if (c === "1") { const X = x0 + cx; it.push(B(X, -X, 4 - r, 1, 1, 1, "white", { attrs: { class: "px" } })); n++; } }));
+    x0 += g[0].length + 1;
+  }
+  const svg = document.getElementById("mark-iso");
+  render(svg, it, { scale: 22, pad: 18 });
+  document.getElementById("blocks").textContent = n;
+  svg.addEventListener("pointerover", e => { const g = e.target.closest("g.px"); if (!g || g.classList.contains("up")) return; g.classList.add("up"); setTimeout(() => g.classList.remove("up"), 450); });
+})();
+
+/* Stack: highlight the layer in the middle of the screen. */
+(function () {
+  const layers = [...document.querySelectorAll(".layer")];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    layers.forEach(l => l.classList.toggle("on", l === e.target));
+    drawStack(+e.target.dataset.layer);
+  }), { rootMargin: "-45% 0px -45% 0px" });
+  layers.forEach(l => io.observe(l));
+})();
+
+/* Why: words fill in as you scroll past. */
+(function () {
+  const p = document.getElementById("why");
+  p.innerHTML = p.textContent.split(" ").map(w => `<span>${w}</span>`).join(" ");
+  const words = [...p.children], reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function update() {
+    const r = p.getBoundingClientRect(), vh = innerHeight;
+    const t = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.3)));
+    const lit = Math.round(t * words.length);
+    words.forEach((w, i) => w.classList.toggle("lit", i < lit));
+  }
+  addEventListener("scroll", update, { passive: true }); update();
+})();
+
+/* Copy buttons, clock, back to top */
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+  const label = b.querySelector("span") || b, old = label.textContent;
+  try { await navigator.clipboard.writeText(b.dataset.copy); label.textContent = "Copied"; } catch { label.textContent = b.dataset.copy; }
+  setTimeout(() => (label.textContent = old), 1500);
+}));
+(function tick() { document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour12: false }); setTimeout(tick, 1000); })();
+document.getElementById("totop").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
 </script>
 </body>
 </html>
