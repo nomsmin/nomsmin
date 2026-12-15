@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.4.1" src="https://img.shields.io/badge/version-1.4.1-2c56c9">
+  <img alt="Version 1.4.2" src="https://img.shields.io/badge/version-1.4.2-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 

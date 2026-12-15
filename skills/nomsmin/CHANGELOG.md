@@ -2,6 +2,9 @@
 
 Versions follow semver. Sites record the version they were built with as `nomsmin_version` in `docs/nomsmin/decisions.md`. When the skill is newer than a site, only entries marked **applies to existing sites** are offered to that site, one at a time, with the user's OK.
 
+## 1.4.2 (2026-12-15)
+- **A new landing page** (`docs/index.html`): rebuilt with a drafting-sheet layout (framed page, numbered sections, a serif display face with mono labels, isometric block drawings in the logo's blue), the four layers of a Nomsmin app, real screenshots of the blueprint's tabs, install options, a short FAQ and a playable block grid. All drawings are drawn in code, with no image files beyond the blueprint screenshots. No change to the skill. *Applies to existing sites:* no.
+
 ## 1.4.1 (2026-12-15)
 - **A plainer landing page** (`docs/index.html`): the project site now follows Nomsmin's own style rules: a white page, black type and the logo's electric blue as the only accent, a real screenshot of the blueprint instead of a drawn diagram, and copy written in the author's own words instead of feature-card blurbs. Adds a share image for links. No change to the skill. *Applies to existing sites:* no.
 
