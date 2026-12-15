@@ -14,14 +14,26 @@ Nomsmin plans and builds the system. Companion skills make specific parts better
 | **Graphify** | github.com/Graphify-Labs/graphify | Turns the codebase, schemas and docs into a searchable knowledge graph; essential in existing-project mode | `uv tool install graphifyy && graphify install` (or `pipx` / `pip`) |
 | **Skill Creator** | github.com/anthropics/skills | Only for improving Nomsmin itself, not needed to build sites | Plugin or `npx skills add anthropics/skills` |
 | Taste Skill | github.com/leonxlnx/taste-skill | **Backup only.** Overlaps Impeccable. Use only if Impeccable is removed | — |
-| UI UX Pro Max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | Alternative design library (styles, palettes, fonts, UX rules). **Overlaps Impeccable** — pick one authority, don't run both | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max` |
+| UI UX Pro Max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | Alternative design library (styles, palettes, fonts, UX rules). **Overlaps Impeccable**: pick one authority, don't run both. No longer offered by the installer | `npx skills add nextlevelbuilder/ui-ux-pro-max-skill -s ui-ux-pro-max` (only to replace Impeccable) |
 | Ponytail | github.com/DietrichGebert/ponytail | "Write less code" discipline; reinforces Nomsmin's reuse rule. Safe to run alongside | `npx skills add DietrichGebert/ponytail -s ponytail ponytail-review` |
 | EGM (Elephant-Goldfish) | Elephant-Goldfish plugin | Fresh-context review of a plan before coding; Nomsmin uses it on the blueprint when present | Install from the EGM plugin marketplace / repository in your agent |
 | REA (Reverse Engineer Anything) | github.com/morluto/rea | Reconstructs a built site; powers rebuild mode for the user's own/authorized sites | `npx skills add morluto/rea -s reverse-engineer-anything` |
 
-**The Nomsmin installer offers these for you.** After installing Nomsmin, `npx nomsmin` / `install.mjs` asks once and, on yes, installs the safe non-overlapping set: Impeccable, Emil Kowalski skills, Ponytail and REA. Stageshow, Graphify and UI UX Pro Max are offered but unticked, Taste Skill (backup) and EGM (own plugin marketplace) aren't offered. `--with-companions[=ids]` and `--no-companions` skip the question. A failed companion install never undoes Nomsmin's. So in Phase 0, check-companions may already find them; only point out what's still missing.
+**The Nomsmin installer offers these for you.** After installing Nomsmin, `npx nomsmin` / `install.mjs` asks once and, on yes, installs the safe non-overlapping set: Impeccable, Emil Kowalski skills, Ponytail and REA, plus Graphify when `uv` is on the computer (otherwise it's shown unticked with a link to install uv). Stageshow is offered but unticked. UI UX Pro Max, Taste Skill (backups that overlap Impeccable) and EGM (own plugin marketplace) aren't offered. "Installed by default" never means required: every companion has a built-in fallback, so Nomsmin works in all 11 agents even when one fails to install. `--with-companions[=ids]` and `--no-companions` skip the question. A failed companion install never undoes Nomsmin's. So in Phase 0, check-companions may already find them; only point out what's still missing.
 
 These install commands work across agents. Each installer detects Claude Code, Codex, Cursor, Gemini CLI and others. `npx skills add … -g -a <agent>` targets specific agents.
+
+## Design tools that aren't skills
+
+Some of the best design resources are libraries, sites or paid MCP servers rather than agent skills. Nomsmin points to them where they help, but never requires or bundles them:
+
+| Tool | Free? | How Nomsmin uses it |
+| --- | --- | --- |
+| **Smooothy** (smooothy.federic.ooo) | Yes, MIT on npm | The default library for carousels and sliders (`motion.md`, `ui-patterns.md`). Installed in the site like any npm package |
+| **maxibestof.one** | Free to browse | Palette and font-pair ideas from real sites (`design-reference.md`). Inspiration only: the owner's palette is their own |
+| **Details.so** | Paid (MCP included in paid plans) | If the owner has its MCP connected, the design step can search real section examples (`design-reference.md`). Impeccable still owns direction |
+| **Annnimate** (GSAP animations) | Paid | Marketing pages only, if the owner already pays for it. Emil's skills and `motion.md` still set the rules |
+| **Osmo** (The Vault) | Paid; its terms forbid redistribution | Same as Annnimate: members can use Vault pieces on their own marketing pages. Nomsmin never copies them in |
 
 ## ECC (Everything Claude Code) skills
 
@@ -74,7 +86,8 @@ Nomsmin never replaces your companion skills. It coordinates them so the agent l
 | System plan, folder structure, data model, phases | Nomsmin | — |
 | Security, permissions, money handling | Nomsmin safety rules (never overridden) | — |
 | Visual direction, layout, typography, colour, critique | Impeccable | Taste Skill only if Impeccable is absent |
-| Motion, easing, durations, gestures, interaction feel | Emil's skills | Impeccable's animate command defers to Emil's rules when both are present |
+| Motion, easing, durations, gestures, interaction feel | Emil's skills | Impeccable's animate command defers to Emil's rules when both are present. Ready-made GSAP libraries (Annnimate, Osmo) follow Emil's rules, on marketing pages only |
+| Carousels and sliders | Smooothy | CSS scroll-snap for simple rows |
 | UI library choice | Emil's `pick-ui-library` (base-ui, cmdk, Sonner, Virtuoso, recharts…) | Keep what the project already uses |
 | Codebase understanding | Graphify when a graph exists | Manual reading otherwise |
 | Product shots and demo animations of the app (marketing site, docs, pitch) | Stageshow | Impeccable still owns the real product's visual direction; Stageshow builds the illustration of it |

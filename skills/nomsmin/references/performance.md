@@ -1,6 +1,6 @@
 # Performance
 
-Read the matching section in its phase: Back end in Phase 4, Front end in Phase 7, everything in Phase 8. The budgets at the end are what the launch check measures.
+Read the matching section in its phase: Back end and Database connections in Phase 1 and 4, Front end in Phase 7, everything in Phase 8. The budgets at the end are what the launch check measures, and the release gate reads the results (`blueprint.mjs ingest-perf`, then `gate`).
 
 ## Front end
 1. **WebP or AVIF images:** `next/image` serves modern formats automatically; enable AVIF with `images.formats: ["image/avif", "image/webp"]`. Uploads get responsive sizes on ingest.
@@ -23,9 +23,19 @@ Read the matching section in its phase: Back end in Phase 4, Front end in Phase 
 6. **Fix N+1 queries:** load relations in one query (joins, `inArray`). Log query counts per request in development and fail a test if a list endpoint runs more than a few queries.
 7. **Add database indexes for common queries:** every foreign key, plus filter and sort columns on admin lists. Check with `EXPLAIN ANALYZE` on seeded data.
 8. **Select only the columns you need:** lists select list columns, never `SELECT *` on wide tables (descriptions, JSONB).
-9. **Use connection pooling:** the pooled connection string (PgBouncer, Neon pooler, Supabase pooler) for the app, and the direct connection for migrations. Size the pool for serverless.
+9. **Use connection pooling:** the pooled connection string (PgBouncer, Neon pooler, Supabase pooler) for the app, and the direct connection for migrations. Size the pool for serverless (see Database connections below).
 10. **Cache frequently accessed data:** `unstable_cache` / `use cache` with tags, revalidated on admin edits (settings, menus, categories, product pages). Use Redis only if needed.
 11. **Place servers close to the database:** the app region matches the DB region. Pick the region nearest most of your customers (for South Asia, Singapore or Mumbai are usually closest).
+
+## Database connections (Phase 1, re-checked in Phase 4 and 8)
+A site can be fast with ten visitors and fall over with a thousand because of how it talks to the database. These rules keep it steady. Why: every serverless function instance opens its own connections, and Postgres only allows a few hundred in total.
+1. **Two URLs:** `DATABASE_URL` is the pooled one (Neon `-pooler` host, Supabase port 6543, PgBouncer) for the app; `DIRECT_URL` is the direct one, used only by migrations. Transaction-mode poolers don't support prepared statements, so turn them off in the driver (`prepare: false` in postgres.js; the pooled URL settings for Prisma).
+2. **Small pool per instance:** on serverless, `max: 1` to `5` per instance (or the host's serverless driver, such as `@neondatabase/serverless`). On a VPS, size the pool to the database's limit divided by the number of app processes, leaving room for migrations and admin tools.
+3. **Time limits on every query:** set `statement_timeout` (5 to 10 s for the app role, e.g. `ALTER ROLE app SET statement_timeout = '10s'`, or `options=-c statement_timeout=10000` in the URL), `idle_in_transaction_session_timeout` (about 30 s), and a connection timeout in the driver (about 5 s). A runaway query then fails fast instead of holding a connection forever.
+4. **Retry once on a hiccup:** a dropped connection, a pooler restart or a serialization failure (`40001`, `40P01`) is retried once or twice with a short backoff, but only for reads and for writes that are idempotent or inside a transaction that's safe to repeat. Never blindly retry a payment or an email.
+5. **Clean shutdown:** on a VPS or container, close the pool on `SIGTERM` (`await pool.end()`) so deploys don't cut queries in half. Serverless hosts handle this themselves.
+6. **Transactions stay short:** no outside API calls inside a database transaction. Do the call first (or after, through the outbox), then the transaction.
+7. **When to add more:** scale from setup question 11 (year-one size). Under about 100 orders a day: one database, the pooler and caching are enough. Read-heavy at real scale (thousands of visitors at once): add a read replica for reports and search. Hot counters, rate limits across many servers, or sessions on a VPS cluster: add Redis (Upstash on serverless). Record the choice and why in `decisions.md`.
 
 ## Delivery and infrastructure
 1. **CDN for static files:** the host's CDN for `/_next/static`, images and media (object storage behind a CDN).
@@ -39,6 +49,13 @@ Read the matching section in its phase: Back end in Phase 4, Front end in Phase 
 2. **Real-user performance monitoring:** Core Web Vitals from real visitors (Vercel Speed Insights, PostHog web vitals, or `useReportWebVitals` to your backend).
 3. **Test on slow phones and networks:** Chrome DevTools throttling (4× CPU, Slow 4G) and at least one real mid-range Android phone. Many customers browse on budget phones and mobile data.
 
+## Measuring it (Phase 8)
+1. **Lighthouse** (mobile, throttled) on home, a category or listing page, a product or booking page, checkout and the admin dashboard: `npx lighthouse <url> --output=json --output-path=lh-home.json --form-factor=mobile`, then `blueprint.mjs ingest-perf <project> lh-home.json --page home`.
+2. **Load test on staging** (never production, and only a site you own): `node <skill-dir>/scripts/load-test.mjs <staging-url>/api/health --users 25 --duration 30 --out load.json --i-own-this`, then the busiest real endpoint (product list, search). Record with `ingest-perf`. Raise `--users` to the year-one peak from `decisions.md`.
+3. **Score it:** `blueprint.mjs readiness <project> --md` gives the six-check readiness score; `blueprint.mjs gate <project> --launch` fails on any budget missed without a waiver.
+
+A budget that can't be met gets a waiver the owner agrees to, added to `docs/nomsmin/perf-results.json`: `"waivers": [{ "metric": "lcp_ms", "page": "home", "reason": "Hero video the owner wants; poster image shows first", "accepted_by": "owner" }]`.
+
 ## Budgets (checked in Phase 8)
 
 | Metric | Budget (p75, mobile) |
@@ -50,5 +67,8 @@ Read the matching section in its phase: Back end in Phase 4, Front end in Phase 
 | API / server action p95 | ≤ 300 ms (excluding provider calls) |
 | DB query p95 | ≤ 50 ms |
 | Admin list page with 10,000 rows seeded | interactive ≤ 1.5 s on desktop |
+| Errors under load (load test on staging) | < 1% |
 
-If a budget can't be met, record why in `decisions.md` with the user's acknowledgement.
+Lab runs can't measure Interaction to Next Paint, so the gate checks Total Blocking Time ≤ 200 ms instead; real-user monitoring checks INP after launch.
+
+If a budget can't be met, record why in `decisions.md` and as a waiver in `perf-results.json`, with the user's acknowledgement.

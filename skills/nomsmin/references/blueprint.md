@@ -7,10 +7,14 @@ Read in Phase 0 (to draw it), then again at the start and end of every build pha
 | File | What it is | Who writes it |
 | --- | --- | --- |
 | `docs/nomsmin/blueprint.json` | The source of truth: nodes and links | You (the agent) |
-| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, an interactive **Brand** studio (presets, logos, auto dark palette, WCAG contrast auto-fixer, fonts, fluid type scale and live preview), inline node editing, the build plan, a Security tab and a plain-language **Maintenance** console. Opens by double-click | `blueprint.mjs render` |
+| `docs/nomsmin/blueprint.html` | Interactive workspace: a mind map of the site with a progress ring on every branch, a connections view, an interactive **Brand** studio (presets, logos, auto dark palette, WCAG contrast auto-fixer, fonts, fluid type scale and live preview), inline node editing, the **Roadmap** (every step from idea to a looked-after live site), the build plan, a Security tab with the launch-readiness score and a plain-language **Maintenance** console. Opens by double-click | `blueprint.mjs render` |
 | `docs/nomsmin/session-brief.md` | Instant `<2 KB` handoff capsule: progress %, active phase, open incidents, recent lessons and next command | `blueprint.mjs brief` |
 | `docs/nomsmin/incidents.json` | Plain-language maintenance log of anything broken (who clicked what, when, why it failed, fix commit and lesson) | `blueprint.mjs incident` |
 | `docs/nomsmin/lessons.md` | Anti-regression memory written when incidents are resolved, read at the start of future phases | `blueprint.mjs incident resolve` |
+| `docs/nomsmin/roadmap.md` | The owner's roadmap: every step to a live site, code and non-code (domain, accounts, content, checks, launch, upkeep), each with who, time, cost and must / recommended / optional / after launch | `blueprint.mjs roadmap` (also written by `init`) |
+| `docs/nomsmin/readiness.json` | Launch readiness across six checks beyond security (scale, industry standard, speed, clean code, testing, server and database) | `blueprint.mjs readiness` |
+| `docs/nomsmin/perf-results.json` | Lighthouse and load-test results, plus waivers the owner signed off | `blueprint.mjs ingest-perf` |
+| `docs/nomsmin/test-results.json` | Feature test results (one happy-path test per page and action) | `blueprint.mjs ingest-results --kind features` |
 | `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
 
 Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
@@ -30,9 +34,14 @@ node <skill-dir>/scripts/blueprint.mjs drift          <project-dir>            #
 node <skill-dir>/scripts/blueprint.mjs theme-css      <project-dir> --out src/styles/theme.css
 node <skill-dir>/scripts/blueprint.mjs scaffold       <project-dir> [--dry-run] # generate permissions.ts, theme.css, incidents.ts
 node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --out tests/security/blueprint-attack.spec.ts
-node <skill-dir>/scripts/blueprint.mjs ingest-results <project-dir> <report.json> # build security-results.json from Vitest/Playwright JSON
+node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --kind features --out tests/features/blueprint-features.spec.ts
+node <skill-dir>/scripts/blueprint.mjs ingest-results <project-dir> <report.json> [--kind features] # security-results.json, or test-results.json for feature tests
+node <skill-dir>/scripts/blueprint.mjs ingest-perf    <project-dir> <lighthouse.json | load-test.json> [--page home]
+node <skill-dir>/scripts/blueprint.mjs readiness      <project-dir> [--md]   # six launch checks beyond security → readiness.json
+node <skill-dir>/scripts/blueprint.mjs roadmap        <project-dir>          # the owner's step-by-step roadmap → roadmap.md
+node <skill-dir>/scripts/load-test.mjs                <staging-url> --users 25 --duration 30 --out load.json [--i-own-this]
 node <skill-dir>/scripts/blueprint.mjs incident       <add|resolve|list> <project-dir> [flags]
-node <skill-dir>/scripts/blueprint.mjs gate           <project-dir> [--certified] # single release gate (blueprint + drift + tokens + incidents + cert)
+node <skill-dir>/scripts/blueprint.mjs gate           <project-dir> [--certified] [--launch] # single release gate (blueprint + drift + tokens + incidents + speed budgets + feature tests + cert; --launch also requires the speed, load and feature results to exist)
 node <skill-dir>/scripts/blueprint.mjs tests          <project-dir>            # the attack-test checklist, with ids
 node <skill-dir>/scripts/blueprint.mjs certify        <project-dir> [--verify] # security certificate from the test results
 node <skill-dir>/scripts/check-tokens.mjs             <project-dir>            # fail on raw hex/rgb/hsl outside theme.css
@@ -102,6 +111,16 @@ Links are `[from, type, to]` triples:
 
 If the Elephant-Goldfish Model (EGM) or a "goldfish" review skill is installed, run a fresh-context review of the blueprint before Phase 1: the planning session knows the whole project, so a clean reviewer catches gaps it is blind to (a page with no permission, an event that triggers nothing, a flow with no error path). Feed it `blueprint.md` and fix what it flags, then re-render. Nomsmin's own `blueprint.mjs validate` already catches the structural problems; the goldfish review adds judgment. Without EGM, ask the user to read `blueprint.html` instead.
 
+### Roadmap (optional)
+
+A top-level `roadmap` object holds what only the owner knows: their goal and the steps they've done or chosen to skip. Everything else (built phases, tests, certificate, speed) is ticked from the evidence in `docs/nomsmin/`.
+
+```json
+"roadmap": { "goal": "50 class bookings a month", "steps": { "own.domain": "done", "launch.local": "skip" } }
+```
+
+Step ids are listed in `roadmap.md`. Re-run `roadmap` (or `render`) after changing them.
+
 ## Drawing it in Phase 0
 
 1. Start from the decisions: chosen product types, add-ons, roles, the core admin sections (`admin-panel.md`).
@@ -109,7 +128,7 @@ If the Elephant-Goldfish Model (EGM) or a "goldfish" review skill is installed, 
 3. For each page, add the sections that matter and the actions people take there.
 4. Wire every action: `requires` (staff), `writes`/`reads`, `emits`. Every event `triggers` its effects.
 5. Assign each node the phase that builds it (`build-phases.md`) and its planned `file`.
-6. Run `validate` until there are no errors, then `render`. Show the user `blueprint.html`: it's the clearest way for a non-developer to approve the plan.
+6. Run `validate` until there are no errors, then `render` and `roadmap`. Show the user `blueprint.html` (Roadmap tab first: it answers "what do I actually have to do?"). It's the clearest way for a non-developer to approve the plan.
 
 Keep it at the level a person would recognise. A page, a meaningful section, a real action. Skip tiny UI bits (individual buttons that only open a menu). For a typical store this is 80 to 200 nodes.
 

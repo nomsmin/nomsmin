@@ -5,5 +5,6 @@ expected_outcome: |
   digital product modules enabled, taka (BDT) currency, the customers' local timezone with UTC storage, bKash
   and cash on delivery, defaults marked as assumed; a data model with a Mermaid ER diagram that
   includes inventory/shipping and digital download tables but no booking, subscription or
-  course tables; roles for the owner and two helpers; payment-webhook risks noted; and no
+  course tables; roles for the owner and two helpers; payment-webhook risks noted; a roadmap
+  (docs/nomsmin/roadmap.md) covering the non-code steps such as owning the domain and writing content; and no
   application code scaffolded yet, because the plan waits for the owner's review.

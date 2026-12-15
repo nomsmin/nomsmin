@@ -49,8 +49,9 @@ Before any code, Nomsmin draws the site's wiring diagram in `docs/nomsmin/bluepr
 - **Map:** a mind map of the whole site you can drag and zoom, with progress on every branch.
 - **Flow:** click a page, button or table and its whole chain lights up: who's allowed, the data it changes and what happens next.
 - **Brand:** an interactive brand studio with curated presets, uploadable light/dark logos and favicon, light/dark + status colours with auto dark-palette generation and one-click WCAG 2.2 AA contrast auto-fixing, fonts, fluid `clamp()` type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph, Caption), live preview, and export to `blueprint.json` or `theme.css`.
+- **Roadmap:** every step from idea to a looked-after live site, code and non-code: your goal, accounts in your name, words and photos, the build, checks, launch (analytics, Search Console) and upkeep. Each step says who does it (you or Nomsmin), roughly how long, what it costs, and whether it's a must, recommended, optional or for after launch. Also written to `roadmap.md`.
 - **Build plan:** every phase, what it builds and how much is done.
-- **Security:** a readiness score, every check in plain words, and proof-backed attack-test results.
+- **Security:** a readiness score, every check in plain words, proof-backed attack-test results, and the launch-readiness score for the six checks beyond security.
 - **Maintenance:** a plain-language console logging anything that broke (*who clicked what, when, why it failed, and how it was fixed*), linked straight to the blueprint node and `lessons.md`.
 
 Each phase starts with a build brief cut from the map (`blueprint.mjs slice --phase 4`) and ends with a check against the real code (`blueprint.mjs check --update`), which flags staff actions that never check their permission and pages missing from the map. Graphify reads the generated `blueprint.md`, so the plan and the code end up in one graph.
@@ -64,6 +65,21 @@ Each phase starts with a build brief cut from the map (`blueprint.mjs slice --ph
 - **Find, fix and retest.** The agent fixes high and critical findings itself, proves each fix with a test, and reruns the whole suite. Anything only you can do, such as rotating a leaked key, is listed as a clear manual step.
 - **A report you can read.** `security-report.md` opens with a plain-language summary and a score out of 100 with a Green, Amber or Red verdict, then the technical detail.
 - **Certificate.** When the required tests pass and nothing high or critical fails, `blueprint.mjs certify` issues a 90-day certificate page and a README badge, with a fingerprint anyone can re-check (`certify --verify`). It confirms the site's own automated checklist passed. It is not an independent audit or penetration test, and it says so.
+
+## Launch readiness: fast, steady and tested
+
+Safe isn't the same as ready. `blueprint.mjs readiness` scores six checks beyond security, each with its own light:
+
+| Check | What it looks at |
+| --- | --- |
+| Grows with traffic | Lists with page limits, background jobs for slow work, no files written to the server's own disk, a load test on staging |
+| Industry standard | CI, a health check, error monitoring, error screens, env validation |
+| Fast and smooth | Lighthouse budgets (LCP, layout shift, blocking time, JavaScript size), indexes on foreign keys, server components, `next/image` and `next/font` |
+| Clean code | TypeScript strict, a linter and typecheck script, data access kept out of pages, no giant files |
+| Tested, few bugs | Unit and end-to-end tests, and a generated feature test for every page and action |
+| Server and database | Pooled and sized connections, query time limits, migrations, time limits on outside calls |
+
+On an existing project the scanner finds these from the code. In Phase 8 the real numbers come in: `load-test.mjs` (zero dependencies, refuses sites that aren't yours unless you confirm), Lighthouse results through `ingest-perf`, and feature tests through `ingest-results --kind features`. `gate --launch` fails on any missed budget the owner hasn't signed off, and on any failing feature test.
 
 ## Design
 
@@ -98,9 +114,11 @@ Everything Nomsmin decides lives in your project under `docs/nomsmin/`: decision
 | --- | --- |
 | `SKILL.md` | Setup questions, build order, the ten safety rules |
 | `references/` | One file per topic, loaded only in its phase |
-| `scan-project.mjs` | Detects framework, auth, ORM, user tables, admin routes and red flags |
+| `scan-project.mjs` | Detects framework, auth, ORM, user tables, admin routes, security red flags and readiness findings |
+| `load-test.mjs` | Sends many visitors at once to your own staging site and reports p50/p95 and errors |
+| `readiness.mjs`, `roadmap.mjs` | The launch-readiness score and the owner's roadmap, used by `blueprint.mjs` |
 | `check-companions.mjs` | Finds companion skills across 11 agents and flags overlaps |
-| `blueprint.mjs` | `validate`, `render`, `slice`, `check`, `tests` and `certify` |
+| `blueprint.mjs` | `validate`, `render`, `slice`, `check`, `tests`, `certify`, `readiness`, `roadmap`, `ingest-perf` and `gate` |
 
 All scripts are Node 18+ with zero dependencies.
 

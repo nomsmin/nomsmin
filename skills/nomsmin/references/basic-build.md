@@ -30,7 +30,7 @@ Basic keeps Nomsmin's real architecture (`src/modules/`, Postgres + Drizzle, `sr
 ## Phase 0: Quick plan & brand (5 minutes)
 
 Ask at most **5 short questions** (skip anything already answered). In "decide for me" ask them in one message; in "customize now" ask one at a time, adding the design questions from `SKILL.md` Step 2:
-1. **What are you building, and who is it for?** (`store`, `saas`, `booking`, or `content`)
+1. **What are you building, who is it for, and what would count as success?** (`store`, `saas`, `booking`, or `content`; the goal is one number, such as "20 enquiries a month")
 2. **Where are your customers & how will they pay?** [USD + Stripe; or local currency + bKash / SSLCommerz / COD]
 3. **Brand vibe & logo?** Pick a preset (`warm-craft`, `swiss-saas`, `editorial`, `clinical`, `minimal`, `bold-retail`, `dark-performance`) or paste colours/logo.
 4. **Owner email** (for the first admin login).
@@ -43,7 +43,7 @@ node <skill-dir>/scripts/blueprint.mjs init <project-dir> --level basic \
   --name "<Site Name>" --type store|saas|booking|content --preset swiss-saas
 ```
 
-Give the short reality check from `SKILL.md` Step 2, then invent the design (`design-invention.md`: concept, `styles.mjs pick`, the hero plus one section, 3 directions in the Brand tab). Save the answers to `docs/nomsmin/decisions.md` (`track: basic`), open `docs/nomsmin/blueprint.html` so the user can tweak their logo/colours/fonts in the **Brand** tab, and get a quick "go".
+Give the short reality check from `SKILL.md` Step 2, then invent the design (`design-invention.md`: concept, `styles.mjs pick`, the hero plus one section, 3 directions in the Brand tab). Save the answers to `docs/nomsmin/decisions.md` (`track: basic`), open `docs/nomsmin/blueprint.html` so the user can tweak their logo/colours/fonts in the **Brand** tab and see the whole path in the **Roadmap** tab (`roadmap.md`: accounts in their name, content, checks, launch, upkeep), and get a quick "go". Put the goal in `blueprint.json` as `"roadmap": { "goal": "…" }`.
 
 ## Phase 1: Live branded screen on `localhost:3000`
 
@@ -71,15 +71,17 @@ Goal: **the user sees their real, branded site running immediately**, not two ho
 1. Run `blueprint.mjs context <project-dir> --phase 3` and `slice --phase 3`.
 2. Wire checkout/billing with **server-computed totals** (minor units) and **verified, idempotent webhooks** (`webhook_event` unique key).
 3. Add essential transactional emails (order/booking/welcome receipt) using the brand header.
-4. Deploy straight to Vercel + Neon (or chosen host), set live/test env vars, and verify `/api/health` and one end-to-end flow live.
-5. Check the motion "Done when" list in `motion.md` (Basic level). Run `blueprint.mjs drift` + `check --update` and commit.
+4. Add analytics with the goal as an event, spam protection on public forms, the sitemap and metadata (`customer-side.md`: Analytics and the goal, Spam protection, Technical SEO).
+5. Deploy straight to Vercel + Neon (or chosen host), with the pooled database URL and query time limits (`performance.md`, Database connections),, set live/test env vars, and verify `/api/health` and one end-to-end flow live.
+6. Check the motion "Done when" list in `motion.md` (Basic level). Run `blueprint.mjs drift` + `check --update` and commit.
 
 ## Phase 4: Launch security check & handover
 
 1. Run `blueprint.mjs scaffold-tests <project-dir> --out tests/security/blueprint-attack.spec.ts` and implement the core checks (owner 403, admin 2FA required, IDOR if accounts exist, webhook signature + replay, headers, secrets, validation).
 2. Run the test suite with JSON output → `blueprint.mjs ingest-results` → fix any critical/high finding and retest → `blueprint.mjs certify` → `blueprint.mjs gate --certified`.
-3. Enable automatic Postgres backups at the DB host and write a short `docs/nomsmin/security-report.md` and `admin-manual.md`.
-4. Run `blueprint.mjs brief <project-dir> --out docs/nomsmin/session-brief.md` and commit.
+3. Feature tests (`scaffold-tests --kind features`, `ingest-results --kind features`), Lighthouse on the home page (`ingest-perf`), the placeholder and broken-link checks, and the real-device list for the owner (`launch-check.md`, 2b and 2c). Run `blueprint.mjs readiness` and `gate --certified --launch` (a load test is optional at this level: run it if a launch spike is expected).
+4. Enable automatic Postgres backups at the DB host and write a short `docs/nomsmin/security-report.md` (with the readiness table) and `admin-manual.md` (with the upkeep schedule). Run `blueprint.mjs roadmap` and walk the owner through what's left: accounts in their name, Search Console, upkeep.
+5. Run `blueprint.mjs brief <project-dir> --out docs/nomsmin/session-brief.md` and commit.
 
 ## Moving up a level (zero rewrite)
 

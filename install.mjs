@@ -286,7 +286,8 @@ if (!uninstall) {
 }
 
 // Companion skills (see skills/nomsmin/references/companion-skills.md). `pick: true` is the safe,
-// non-overlapping default set. Overlapping or backup design skills are only installed when named.
+// non-overlapping default set. `pick: "if-available"` is ticked only when its tool (`needs`) is on this
+// computer. Overlapping or backup design skills aren't offered here (UI UX Pro Max, Taste Skill).
 const scope = flag("project") ? [] : ["-g"];
 const COMPANIONS = [
   { id: "impeccable", label: "Impeccable (design direction, owns visual design)", pick: true, cmd: ["npx", "-y", "impeccable", "install"] },
@@ -294,14 +295,14 @@ const COMPANIONS = [
   { id: "ponytail", label: "Ponytail (write less code)", pick: true, cmd: ["npx", "-y", "skills", "add", "DietrichGebert/ponytail", "-s", "ponytail", "ponytail-review", ...scope, "-y"] },
   { id: "rea", label: "REA (powers rebuild mode)", pick: true, cmd: ["npx", "-y", "skills", "add", "morluto/rea", "-s", "reverse-engineer-anything", ...scope, "-y"] },
   { id: "stageshow", label: "Stageshow (product shots for marketing)", pick: false, cmd: ["npx", "-y", "skills", "add", "benjitaylor/skills", "-s", "stageshow", ...scope, "-y"] },
-  { id: "graphify", label: "Graphify (codebase graph; needs uv)", pick: false, needs: "uv", cmd: ["uv", "tool", "install", "graphifyy"], then: ["graphify", "install"] },
-  { id: "ui-ux-pro-max", label: "UI UX Pro Max (overlaps Impeccable: pick one)", pick: false, cmd: ["npx", "-y", "skills", "add", "nextlevelbuilder/ui-ux-pro-max-skill", "-s", "ui-ux-pro-max", ...scope, "-y"] },
+  { id: "graphify", label: "Graphify (codebase graph, so changes don't break working code; needs uv)", pick: "if-available", needs: "uv", cmd: ["uv", "tool", "install", "graphifyy"], then: ["graphify", "install"] },
 ];
-// Not offered here: EGM (installed through its own Claude Code plugin marketplace) and Taste Skill (backup only).
+// Not offered here: EGM (installed through its own Claude Code plugin marketplace), Taste Skill (backup only)
+// and UI UX Pro Max (a second design authority that fights Impeccable; install it by hand only to replace Impeccable).
 
 // Which companions are already installed? Look for their SKILL.md (by folder or by `name:`) in every agent's
 // skill folder and in Claude Code's plugin cache, the same way scripts/check-companions.mjs does.
-const SKILL_NAMES = { impeccable: ["impeccable"], "emil-kowalski": ["emil-design-eng"], ponytail: ["ponytail"], rea: ["reverse-engineer-anything"], stageshow: ["stageshow"], graphify: ["graphify"], "ui-ux-pro-max": ["ui-ux-pro-max"] };
+const SKILL_NAMES = { impeccable: ["impeccable"], "emil-kowalski": ["emil-design-eng"], ponytail: ["ponytail"], rea: ["reverse-engineer-anything"], stageshow: ["stageshow"], graphify: ["graphify"] };
 function installedSkillNames() {
   const names = new Set();
   const walk = (dir, depth) => {
@@ -325,14 +326,14 @@ if (!uninstall) {
   const have = installedSkillNames();
   for (const co of COMPANIONS) co.installed = (SKILL_NAMES[co.id] || [co.id]).some((n) => have.has(n));
 }
-const missingPicks = () => COMPANIONS.filter((co) => co.pick && !co.installed);
-
 // Windows needs a shell to find npx.cmd. Newer Node warns (DEP0190) when args go to a shell as an array,
 // so there they go as one string. The commands are fixed in this file, never typed by the user.
 const run = (cmd) => (process.platform === "win32"
   ? spawnSync(cmd.join(" "), { stdio: "inherit", shell: true })
   : spawnSync(cmd[0], cmd.slice(1), { stdio: "inherit" }));
 const has = (bin) => spawnSync(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" }).status === 0;
+for (const co of COMPANIONS) if (co.pick === "if-available") { co.available = has(co.needs); co.pick = co.available; }
+const missingPicks = () => COMPANIONS.filter((co) => co.pick && !co.installed);
 
 async function chooseCompanions() {
   if (flag("no-companions")) return [];
@@ -352,7 +353,7 @@ async function chooseCompanions() {
   if (flag("with-companions")) return missingPicks();
   if (!process.stdin.isTTY || dry) return null; // can't ask: install nothing, print the commands
   say();
-  const items = COMPANIONS.map((co) => { const m = co.label.match(/^(.*?) \((.*)\)$/) || [null, co.label, ""]; return { co, name: m[1], hint: co.installed ? c.green("installed") : m[2], checked: co.pick && !co.installed }; });
+  const items = COMPANIONS.map((co) => { const m = co.label.match(/^(.*?) \((.*)\)$/) || [null, co.label, ""]; return { co, name: m[1], hint: co.installed ? c.green("installed") : co.available === false ? `${m[2]} ${c.dim("· install uv first: https://docs.astral.sh/uv/")}` : m[2], checked: Boolean(co.pick) && !co.installed }; });
   const picked = await multiselect("Add companion skills? " + c.dim("(third-party, optional)"), items);
   if (picked) return picked.map((p) => p.co);
   // No raw keys (some Windows shells): fall back to a typed answer.
@@ -375,7 +376,7 @@ if (!uninstall) {
     box("Companion skills " + c.dim("(optional, not installed)"), [
       c.dim("Add --with-companions, or run any of these:"),
       "",
-      ...missingPicks().map((co) => `${c.dim("$")} ${co.cmd.join(" ")}`),
+      ...missingPicks().map((co) => `${c.dim("$")} ${co.cmd.join(" ")}${co.then ? " && " + co.then.join(" ") : ""}`),
     ]);
   }
   for (const co of chosen || []) {

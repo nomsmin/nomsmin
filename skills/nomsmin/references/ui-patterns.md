@@ -86,4 +86,5 @@ Cards appear in product grids, dashboard tiles, list widgets and empty states, b
 
 ## Storefront-specific defaults
 - Product cards: the product variant in **Cards** above (image with BlurHash, balanced title, tabular price, a fast add-to-cart with optimistic cart count).
+- Carousels (product rows, testimonials, galleries): Smooothy for drag, snap and momentum, with visible prev/next buttons, keyboard arrows and no autoplay under reduced motion (`motion.md`); plain CSS scroll-snap for simple rows.
 - Checkout: minimal fields, address autofill, correct `autocomplete` attributes, a clear total breakdown computed by the server, and an idempotent submit.

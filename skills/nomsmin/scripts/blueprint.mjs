@@ -13,10 +13,13 @@
 //   node blueprint.mjs drift          <project-dir>
 //   node blueprint.mjs theme-css      <project-dir | blueprint.json> [--out <file>]
 //   node blueprint.mjs scaffold       <project-dir> [--dry-run] [--force]
-//   node blueprint.mjs scaffold-tests <project-dir | blueprint.json> [--out <file>]
-//   node blueprint.mjs ingest-results <project-dir> <vitest-or-playwright-report.json> [--target <url>]
+//   node blueprint.mjs scaffold-tests <project-dir | blueprint.json> [--kind security|features] [--out <file>]
+//   node blueprint.mjs ingest-results <project-dir> <vitest-or-playwright-report.json> [--kind security|features] [--target <url>]
+//   node blueprint.mjs ingest-perf    <project-dir> <lighthouse.json | load-test.json> [--page <name>]
+//   node blueprint.mjs readiness      <project-dir> [--md]   (six launch checks beyond security; writes readiness.json)
+//   node blueprint.mjs roadmap        <project-dir | blueprint.json> [--out <file>]   (writes docs/nomsmin/roadmap.md)
 //   node blueprint.mjs incident       <add|resolve|list> <project-dir> [flags]
-//   node blueprint.mjs gate           <project-dir> [--certified]
+//   node blueprint.mjs gate           <project-dir> [--certified] [--launch]
 //   node blueprint.mjs tests          <project-dir | blueprint.json>
 //   node blueprint.mjs certify        <project-dir> [--verify]   (needs docs/nomsmin/security-results.json)
 //
@@ -32,9 +35,12 @@ import {
   ADVANCED_PHASES, initBlueprint, normaliseTrack, trackInfo, motionLevel,
   stripComments, hasExecutablePermissionCheck, detectThinPageViolations,
   renderImpact, renderContext, renderSessionBrief, runDrift,
-  scaffoldProject, renderScaffoldTests, ingestTestResults,
+  scaffoldProject, renderScaffoldTests, renderFeatureTests, ingestTestResults,
   loadIncidents, addIncident, resolveIncident, runReleaseGate,
 } from "./brain.mjs";
+import { buildReadiness, readinessMarkdown, ingestPerf, readinessGateFailures } from "./readiness.mjs";
+import { buildRoadmap, renderRoadmapMd } from "./roadmap.mjs";
+import { spawnSync } from "node:child_process";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -68,7 +74,7 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <init|init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
+  console.log("Usage: node blueprint.mjs <init|init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|ingest-perf|readiness|roadmap|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
@@ -119,7 +125,7 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null, design: bp.design || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null, design: bp.design || null, roadmap: bp.roadmap || null }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
 const TRACK = trackInfo(BP.meta.track);
@@ -946,6 +952,8 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
 .b-mini-dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
 .b-toast { position: fixed; right: 18px; bottom: 18px; background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); z-index: 30; }
 @media (max-width: 780px) { .b-type-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1480px) { .seg button { padding: 6px 10px; } .search { width: 150px; } select.area { max-width: 130px; } }
+@media (max-width: 1240px) { .overall { display: none; } }
 @media (max-width: 900px) {
   .work, .app.no-left .work, .app.no-right .work, .app.no-left.no-right .work { grid-template-columns: 1fr; }
   .panel.left, .panel.right { position: absolute; top: 0; bottom: 0; z-index: 5; width: min(340px, 88vw); box-shadow: var(--shadow); }
@@ -1640,11 +1648,37 @@ function clientApp(BP) {
       <article class="card"><div class="score"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="37" cy="37" r="${r}" fill="none" stroke="${pct === 100 ? "var(--ok)" : "var(--accent)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct) / 100} ${C}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" style="font:700 15px var(--font);fill:var(--ink)">${pct}%</text></svg>
         <div><h3 style="margin:0">Security readiness</h3><p class="muted" style="margin:4px 0 0">${ok} of ${checks.length} checks pass. Built from the blueprint and the attack-suite results.</p></div></div>
         <div class="checks">${checks.map((c) => `<div class="check"><span class="ic ${c.ok ? "pass" : "todo"}">${c.ok ? "✓" : "·"}</span><span>${esc(c.t)}<small>${esc(c.d)}</small></span><span></span></div>`).join("")}</div></article>
+      ${readinessCard()}
       ${cert ? `<article class="cert"><span class="kind" style="--c:var(--ok)"><i></i>Certificate</span><h3 style="margin:2px 0">${cert.expired ? "Expired: re-run the checks" : "Passed the Nomsmin security checklist"}</h3>
         <span class="muted">Issued ${esc(cert.issued_at.slice(0, 10))} · valid until ${esc(cert.valid_until.slice(0, 10))} · ${esc(String(cert.stats.tests))} tests</span><span class="mono">Fingerprint ${esc(cert.fingerprint)}</span><small class="muted">${esc(cert.disclaimer)}</small></article>`
         : `<article class="cert none"><h3 style="margin:0">No certificate yet</h3><span class="muted">After Phase 8, record the attack-suite results in <code>security-results.json</code>, then run <code>blueprint.mjs certify</code>. It issues a certificate only if every required test was run and nothing high or critical fails.</span></article>`}
       ${res ? `<article class="card"><header><h3>Test results</h3><span class="muted">${esc(res.target || "")}</span></header><div class="checks">${rows}</div></article>` : ""}
     </div></div>`;
+  }
+
+  // ---------- roadmap (every step from idea to a looked-after live site) ----------
+  function renderRoadmap() {
+    const rm = BP.roadmap; if (!rm) { $("#stage").innerHTML = '<div class="scroll"><div class="page"><p class="muted">Run blueprint.mjs roadmap to build the roadmap.</p></div></div>'; return; }
+    const WHO = { you: "You", nomsmin: "Nomsmin", both: "You + Nomsmin" }, PRI = { must: "Must do", recommended: "Recommended", optional: "Optional", later: "After launch" };
+    const IC = { done: ["pass", "✓"], doing: ["acc", "~"], skipped: ["todo", "–"], todo: ["todo", "·"] };
+    const next = rm.steps.find((s) => s.id === rm.next); const r = 30, C = 2 * Math.PI * r, pct = rm.progress.pct;
+    const cards = rm.stages.map((st) => { const mine = rm.steps.filter((s) => s.stage === st.id); if (!mine.length) return "";
+      const d = mine.filter((s) => s.status === "done" || s.status === "skipped").length;
+      return `<article class="card"><header><h3>${esc(st.label)}</h3><span class="muted">${d}/${mine.length}</span></header><p class="muted" style="margin:-4px 0 6px;font-size:13px">${esc(st.plain)}</p><div class="checks">${mine.map((s) =>
+        `<div class="check"><span class="ic ${IC[s.status][0]}">${IC[s.status][1]}</span><span${s.status === "skipped" ? ' style="opacity:.55;text-decoration:line-through"' : ""}>${esc(s.title)}<small>${esc(s.why)}<br>${esc(WHO[s.who])} · ${esc(s.time)} · ${esc(s.cost)}</small></span><span class="chip"${s.priority === "must" ? ' style="color:var(--ink);border-color:var(--ink)"' : ""}>${esc(PRI[s.priority])}</span></div>`).join("")}</div></article>`; }).join("");
+    $("#stage").innerHTML = `<div class="scroll"><div class="page">
+      <article class="card"><div class="score"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="37" cy="37" r="${r}" fill="none" stroke="${pct === 100 ? "var(--ok)" : "var(--accent)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct) / 100} ${C}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" style="font:700 15px var(--font);fill:var(--ink)">${pct}%</text></svg>
+        <div><h3 style="margin:0">Your roadmap to a live site</h3><p class="muted" style="margin:4px 0 0">${rm.progress.done} of ${rm.progress.total} launch steps done${rm.goal ? ` · Goal: ${esc(rm.goal)}` : ""}.${next ? ` <b style="color:var(--ink)">Next: ${esc(next.title)}</b> (${esc(WHO[next.who])}).` : ""}</p>
+        <p class="muted" style="margin:4px 0 0;font-size:12px">Mark your own steps done or skipped in blueprint.json under <code>roadmap.steps</code>; Nomsmin ticks the rest from the build and test results.</p></div></div></article>
+      ${cards}
+    </div></div>`;
+  }
+  function readinessCard() {
+    const rd = BP.readiness; if (!rd) return `<article class="cert none"><h3 style="margin:0">Launch readiness: not measured yet</h3><span class="muted">Run <code>blueprint.mjs readiness</code> to score the six checks beyond security: grows with traffic, industry standard, fast and smooth, clean code, tested, and server and database.</span></article>`;
+    const col = { green: "var(--ok)", amber: "var(--warn)", red: "var(--bad)" };
+    return `<article class="card"><header><h3>Launch readiness: ${rd.score}/100${rd.no_code ? " (no app code yet)" : ""}</h3><span class="muted">${esc(String(rd.generated_at || "").slice(0, 10))}</span></header>
+      <div class="checks">${rd.areas.map((a) => { const mine = rd.findings.filter((f) => f.area === a.id && !f.waived);
+        return `<div class="check"><span class="ic" style="background:${col[a.light]}">${a.light === "green" ? "✓" : "!"}</span><span>${esc(a.label)}<small>${mine.length ? mine.slice(0, 3).map((f) => esc(f.message)).join("<br>") + (mine.length > 3 ? `<br>…and ${mine.length - 3} more` : "") : esc(a.plain)}</small></span><span class="chip">${a.score}</span></div>`; }).join("")}</div></article>`;
   }
 
   // ---------- details (right panel) ----------
@@ -1711,11 +1745,11 @@ function clientApp(BP) {
     $("#tg-left").setAttribute("aria-pressed", String(state.left)); $("#tg-right").setAttribute("aria-pressed", String(state.right));
     document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === state.view)));
     renderOutline(); renderDetails();
-    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "brand") renderBrand(); else if (state.view === "plan") renderPlan(); else if (state.view === "maintenance") renderMaintenance(); else renderSecurity();
+    if (state.view === "map") renderMap(); else if (state.view === "flow") renderFlow(); else if (state.view === "brand") renderBrand(); else if (state.view === "plan") renderPlan(); else if (state.view === "roadmap") renderRoadmap(); else if (state.view === "maintenance") renderMaintenance(); else renderSecurity();
   }
   function select(id, fly) {
     state.sel = id; state.editingNode = false; if (!state.right) { state.right = true; store.set("right", true); }
-    if (["plan", "security", "brand", "maintenance"].includes(state.view)) { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) && !["brand", "maintenance"].includes(state.view) ? state.view : "map"; }
+    if (["plan", "security", "brand", "maintenance", "roadmap"].includes(state.view)) { if (byId.has(id) || id.startsWith("__")) state.view = byId.has(id) && !["brand", "maintenance", "roadmap"].includes(state.view) ? state.view : "map"; }
     // expand ancestors on the map so the node is visible
     if (state.view === "map") { const root = buildTree(); (function find(t, path) { if (t.id === id) path.forEach((p) => state.collapsed.delete(p)); t.children.forEach((c) => find(c, [...path, t.id])); })(root, []); }
     render(); if (fly && positions.has(id)) { const p = positions.get(id); centerOn(p.x, p.y); }
@@ -1835,7 +1869,7 @@ function clientApp(BP) {
   stage.addEventListener("wheel", (e) => { if (!e.target.closest("#canvas")) return; e.preventDefault(); const r = $("#canvas").getBoundingClientRect();
     if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 1.5 && !e.shiftKey && e.deltaMode === 0 && Math.abs(e.deltaY) >= 40) zoomBy(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
     else { state.touched[state.view] = true; const c = cam(); c.x -= e.deltaX; c.y -= e.deltaY; applyCam(); } }, { passive: false });
-  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "brand", "plan", "security", "maintenance"].includes(h)) state.view = h; render(); };
+  const route = () => { const h = location.hash.slice(1); if (["map", "flow", "brand", "roadmap", "plan", "security", "maintenance"].includes(h)) state.view = h; render(); };
   window.addEventListener("hashchange", route);
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
     let changed = false;
@@ -1848,11 +1882,11 @@ function clientApp(BP) {
   route();
 }
 
-function renderHtml(bp, v, { fragment, security, certificate, incidents }) {
+function renderHtml(bp, v, { fragment, security, certificate, incidents, readiness, roadmap }) {
   const phases = ACTIVE_PHASES;
   const data = { site: bp.meta.site, track: bp.meta.track, phases, updated: bp.meta.updated, description: bp.meta.description, brand: normaliseBrand(bp.meta.brand, bp.meta.site), design: bp.meta.design || null, nodes: bp.nodes,
     links: bp.links.map((l) => ({ from: l.from, type: l.type, to: l.to })), problems: problemIds(bp),
-    security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [] };
+    security: security || null, certificate: certificate ? { ...certificate, expired: Date.parse(certificate.valid_until) < Date.now() } : null, required: requiredChecks(bp).ids, incidents: incidents || [], readiness: readiness || null, roadmap: roadmap || buildRoadmap(bp, { phases: ACTIVE_PHASES, track: bp.meta.track }) };
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">`;
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1863,7 +1897,7 @@ ${fragment ? `<meta name="claude:viewport-fit-sides" content="cover">\n` : ""}${
   <header class="topbar">
     <button class="iconbtn" id="tg-left" aria-label="Show or hide the outline" title="Outline  [">${icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>')}</button>
     <div class="site"><b>${esc(bp.meta.site)}</b><span>${esc(TRACK.label)}${bp.meta.updated ? ` · ${esc(bp.meta.updated)}` : ""}</span></div>
-    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="plan">Build plan</button><button data-view="security">Security</button><button data-view="maintenance">Maintenance</button></nav>
+    <nav class="seg" aria-label="View"><button data-view="map">Map</button><button data-view="flow">Flow</button><button data-view="brand">Brand</button><button data-view="roadmap">Roadmap</button><button data-view="plan">Build plan</button><button data-view="security">Security</button><button data-view="maintenance">Maintenance</button></nav>
     <span class="spacer"></span>
     <div class="overall" id="overall"></div>
     <select class="area" id="area" aria-label="Filter by area"><option value="all">Everything</option><option value="storefront">Storefront</option><option value="account">Account</option><option value="admin">Admin</option><option value="system">Data and automations</option></select>
@@ -1998,9 +2032,11 @@ const incidents = loadIncidents(docsDir);
 
 if (IS_INIT) {
   const htmlFile = path.join(docsDir, "blueprint.html"), mdFile = path.join(docsDir, "blueprint.md");
-  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: false, security: null, certificate: null, incidents }));
+  const initRoadmap = buildRoadmap(BP, { docsDir, phases: ACTIVE_PHASES, track: BP.meta.track });
+  fs.writeFileSync(htmlFile, renderHtml(BP, v, { fragment: false, security: null, certificate: null, incidents, roadmap: initRoadmap }));
+  fs.writeFileSync(path.join(docsDir, "roadmap.md"), renderRoadmapMd(initRoadmap, BP.meta.site));
   fs.writeFileSync(mdFile, renderMarkdown(BP, v));
-  console.log(`✓ Validated (${BP.nodes.length} nodes, ${BP.links.length} links) and rendered blueprint.html + blueprint.md`);
+  console.log(`✓ Validated (${BP.nodes.length} nodes, ${BP.links.length} links) and rendered blueprint.html, blueprint.md and roadmap.md`);
   console.log("  Next: open blueprint.html (Brand tab) to customize logo/colours, then run `blueprint.mjs scaffold <project>` for Phase 1.");
   process.exit(v.errors.length ? 1 : 0);
 } else if (cmd === "validate") {
@@ -2010,7 +2046,8 @@ if (IS_INIT) {
   if (v.warnings.length) { console.log(`\n${v.warnings.length} warning(s):`); v.warnings.forEach((w) => console.log("  ! " + w)); }
   process.exit(v.errors.length ? 1 : 0);
 } else if (cmd === "render") {
-  const extra = { security: readJsonIf(path.join(docsDir, "security-results.json")), certificate: readJsonIf(path.join(docsDir, "certificate.json")), incidents };
+  const extra = { security: readJsonIf(path.join(docsDir, "security-results.json")), certificate: readJsonIf(path.join(docsDir, "certificate.json")), incidents,
+    readiness: readJsonIf(path.join(docsDir, "readiness.json")), roadmap: buildRoadmap(BP, { docsDir, phases: ACTIVE_PHASES, track: BP.meta.track }) };
   if (opt("html-file")) { // write only the visual map, to an exact path (e.g. a GitHub Pages demo)
     const file = path.resolve(opt("html-file"));
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -2072,7 +2109,9 @@ if (IS_INIT) {
   const res = scaffoldProject(BP, projectDir, renderThemeCss, { dryRun: flag("dry-run"), force: flag("force") });
   console.log(res.text);
 } else if (cmd === "scaffold-tests") {
-  const testCode = renderScaffoldTests(BP, requiredChecks);
+  const kind = opt("kind") || "security";
+  if (!["security", "features"].includes(kind)) { console.error("--kind is security or features"); process.exit(1); }
+  const testCode = kind === "features" ? renderFeatureTests(BP) : renderScaffoldTests(BP, requiredChecks);
   if (opt("out")) {
     const outFile = path.resolve(opt("out"));
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -2084,8 +2123,35 @@ if (IS_INIT) {
 } else if (cmd === "ingest-results") {
   const reportFile = rest.find((a) => !a.startsWith("--"));
   if (!reportFile) { console.error("Usage: blueprint.mjs ingest-results <project-dir> <vitest-or-playwright.json> [--target <url>]"); process.exit(1); }
-  const res = ingestTestResults(projectDir, docsDir, path.resolve(reportFile), { targetUrl: opt("target") || "" });
-  console.log(`✓ Ingested ${res.total} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}; ${res.kept} earlier result(s) kept) → ${path.relative(process.cwd(), res.outPath)}`);
+  const kind = opt("kind") || "";
+  if (kind && !["security", "features"].includes(kind)) { console.error("--kind is security or features"); process.exit(1); }
+  const res = ingestTestResults(projectDir, docsDir, path.resolve(reportFile), { targetUrl: opt("target") || "", kind });
+  console.log(`✓ Ingested ${res.total} ${res.kind === "features" ? "feature" : "security"} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}; ${res.kept} earlier result(s) kept) → ${path.relative(process.cwd(), res.outPath)}`);
+} else if (cmd === "ingest-perf") {
+  const reportFile = rest.find((a) => !a.startsWith("--") && a !== opt("page"));
+  if (!reportFile) { console.error("Usage: blueprint.mjs ingest-perf <project-dir> <lighthouse.json | load-test.json> [--page <name>]"); process.exit(1); }
+  try {
+    const res = ingestPerf(docsDir, path.resolve(reportFile), { page: opt("page") || "" });
+    if (res.kind === "load") console.log(`✓ Load test for ${res.entry.url}: p95 ${res.entry.p95_ms} ms, ${Math.round(res.entry.error_rate * 1000) / 10}% errors at ${res.entry.concurrency} users at once → ${path.relative(process.cwd(), res.outPath)}`);
+    else { const m = res.entry.metrics; console.log(`✓ Lighthouse for ${res.entry.page}: LCP ${m.lcp_ms} ms, CLS ${m.cls}, TBT ${m.tbt_ms} ms, JS ${m.js_kb} KB, score ${m.score} → ${path.relative(process.cwd(), res.outPath)}`); }
+  } catch (e) { console.error(e.message); process.exit(1); }
+} else if (cmd === "readiness") {
+  const scanScript = path.join(path.dirname(fileURLToPath(import.meta.url)), "scan-project.mjs");
+  const r = spawnSync(process.execPath, [scanScript, projectDir], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  let scan = null; try { scan = JSON.parse(r.stdout); } catch {}
+  if (!scan) { console.error("scan-project.mjs failed:\n" + (r.stderr || r.stdout)); process.exit(1); }
+  const rep = buildReadiness(scan, docsDir);
+  fs.mkdirSync(docsDir, { recursive: true });
+  fs.writeFileSync(path.join(docsDir, "readiness.json"), JSON.stringify(rep, null, 2) + "\n");
+  if (flag("md")) process.stdout.write(readinessMarkdown(rep, BP.meta.site));
+  else { console.log(`Launch readiness: ${rep.score}/100 (${rep.light})${rep.no_code ? " (no app code yet: only recorded results count)" : ""}`); for (const a of rep.areas) console.log(`  ${a.light === "green" ? "✓" : a.light === "red" ? "✗" : "!"} ${a.label}: ${a.score} (${a.open} open)`); console.log(`Wrote ${path.relative(process.cwd(), path.join(docsDir, "readiness.json"))}. Add --md for the full list.`); }
+} else if (cmd === "roadmap") {
+  const rm = buildRoadmap(BP, { docsDir, phases: ACTIVE_PHASES, track: BP.meta.track });
+  const outFile = opt("out") ? path.resolve(opt("out")) : path.join(docsDir, "roadmap.md");
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, renderRoadmapMd(rm, BP.meta.site));
+  const next = rm.steps.find((s) => s.id === rm.next);
+  console.log(`✓ Roadmap: ${rm.progress.done} of ${rm.progress.total} launch steps done (${rm.progress.pct}%).${next ? ` Next: ${next.title}.` : ""}\nWrote ${path.relative(process.cwd(), outFile)}`);
 } else if (cmd === "incident") {
   if (subCmd === "add") {
     const { entry, outPath } = addIncident(BP, docsDir, {
@@ -2112,7 +2178,7 @@ if (IS_INIT) {
 } else if (cmd === "gate") {
   const checkResult = check(BP, projectDir, false);
   const driftRes = runDrift(BP, projectDir, checkResult, incidents);
-  const gateRes = runReleaseGate(BP, v, projectDir, docsDir, driftRes, { certified: flag("certified") });
+  const gateRes = runReleaseGate(BP, v, projectDir, docsDir, driftRes, { certified: flag("certified"), launch: flag("launch"), extraFailures: readinessGateFailures(docsDir, { launch: flag("launch") }) });
   console.log(gateRes.text);
   process.exit(gateRes.ok ? 0 : 2);
 } else if (cmd === "tests") {

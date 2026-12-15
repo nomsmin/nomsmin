@@ -11,6 +11,11 @@ Read when the user points to a site they **do not own** and says "make it feel l
 | Interaction feel (card density, drawer transitions, table ergonomics) | Identical colour palettes + font pairings lifted verbatim |
 | Section ordering and conversion flow (hero → proof → offer → FAQ) | Proprietary assets, CSS files, or source markup |
 
+## Where to look for ideas (optional)
+
+- **maxibestof.one** (free): a daily feed of real websites with their colour palettes (exact hex codes) and font pairings. Good for finding a palette *mood* the owner likes. Then build the owner's own palette in the Brand tab: shift the hues, keep the contrast checks, and never lift one site's exact palette and font pair together.
+- **Details.so** (paid, about $9 a month at the time of writing): thousands of real site sections (heroes, footers, pricing, transitions), with an MCP server that agents like Claude Code, Cursor and Codex can search. If the owner has it connected, use it in the design step to show 3 to 5 real examples of the section being invented, then invent the owner's own. Never required, and Impeccable (or `visual-design.md`) still decides the direction.
+
 ## How to run it in Phase 0 and Phase 3
 
 1. **Ask what they like about it.** One short question: is it the spacing and calmness, the bold typography, the product grid, the checkout flow, or the navigation?

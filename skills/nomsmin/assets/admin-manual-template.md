@@ -45,6 +45,16 @@ For: <owner name>   Last updated: <date>   Admin panel: <https://site/admin>
 ## Backups
 - Automatic: <schedule, provider>. Restore: <who to ask / steps>. Last restore test: <date, duration>.
 
+## Looking after the site
+| How often | What | Time |
+| --- | --- | --- |
+| Weekly | Open Admin → Maintenance and the error alerts. Anything red, tell your developer or agent. | 5 min |
+| Monthly | Merge the dependency update pull requests (Renovate or Dependabot opens them) after the tests pass. Check your goal in analytics. | 30 min |
+| Every 3 months | Restore a backup into a scratch database and time it. Re-run the security check (the certificate lasts 90 days). Remove staff who left. Rotate API keys. | 1 to 2 hours |
+| Yearly | Check the domain's auto-renew and payment card, and have the legal pages re-checked. | 1 hour |
+
+If the site has to go down, switch on the maintenance banner in Settings so customers see "we'll be right back" instead of an error.
+
 ## Who to contact
 | For | Contact |
 | --- | --- |

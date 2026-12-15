@@ -1,6 +1,18 @@
 # Website content: components, page composer, menus, branding, revisions
 
-Read in Phase 6. The goal: the site owner can change their website without a developer, and can't break it while doing so.
+Read in Phase 6 (and the Content plan section in Phase 0). The goal: the site owner can change their website without a developer, and can't break it while doing so.
+
+## Content plan (start in Phase 0)
+
+Real words and photos are where most small-site projects stall, so they start on day one, in parallel with the build. Draft `docs/nomsmin/content-plan.md` from the blueprint's pages:
+
+| Page | Section | What it needs (text, photos, prices, FAQs) | Who provides it | Status |
+| --- | --- | --- | --- | --- |
+
+- **Who provides it:** the owner (facts only they know: prices, story, team, policies), Nomsmin (a first draft the owner edits), or a photographer.
+- **Tone:** three words for how the site should sound (for example "warm, plain, expert"), written at the top and used for every draft.
+- **Photos:** the owner's own or properly licensed (stock sites with a commercial licence, a photographer's release). Never images copied from other sites. Record the source next to each one.
+- Nomsmin's drafts are marked as drafts until the owner approves them. The launch check fails on any placeholder left (`launch-check.md`, 2c).
 
 ## Component library
 - Site sections are React components (Hero, Feature grid, Product carousel, Testimonials, FAQ, CTA, Rich text, Image + text, Category grid, Newsletter, Embed). Each one is built once, styled from the design tokens, and accessible.

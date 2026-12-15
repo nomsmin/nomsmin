@@ -35,30 +35,30 @@ const BASIC_PHASE_REFS = {
   0: { refs: ["basic-build.md", "design-invention.md (§ 1–6)"], companions: ["impeccable (optional brand polish)"] },
   1: { refs: ["basic-build.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "brand-theme.md (§ One theme file)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction, if installed)", "emil-kowalski (motion, if installed)"] },
   2: { refs: ["basic-build.md (§ Phase 2)", "roles-permissions.md (§ Enforcement)", "security.md (§ Auth and access)", "motion.md (§ your level, Quiet admin)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["ponytail", "emil-kowalski (motion, if installed)"] },
-  3: { refs: ["basic-build.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)", "motion.md (§ Reduced motion, Done when)"], companions: ["ponytail"] },
-  4: { refs: ["basic-build.md (§ Phase 4)", "security.md (§ Find, fix and retest)"], companions: ["ponytail-review"] },
+  3: { refs: ["basic-build.md (§ Phase 3)", "payments-events.md (§ Server decides amount + Webhooks)", "customer-side.md (§ Analytics and the goal, Spam protection, Technical SEO)", "performance.md (§ Database connections)", "motion.md (§ Reduced motion, Done when)"], companions: ["ponytail"] },
+  4: { refs: ["basic-build.md (§ Phase 4)", "security.md (§ Find, fix and retest)", "launch-check.md (§ 2b, 2c)", "performance.md (§ Measuring it)"], companions: ["ponytail-review"] },
 };
 
 const INTERMEDIATE_PHASE_REFS = {
-  0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction)"] },
+  0: { refs: ["intermediate-build.md", "architecture.md (§ 1–4)", "blueprint.md", "content.md (§ Content plan)", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["intermediate-build.md (§ Phase 1)", "build-phases.md (§ Phase 1)", "performance.md (§ Database connections)", "design-invention.md (§ 5, 7–9)", "brand-theme.md (§ One theme file)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens, Basic level)", "visual-design.md"], companions: ["ponytail (minimal setup)", "impeccable (design direction)"] },
   2: { refs: ["intermediate-build.md (§ Phase 2)", "roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
   3: { refs: ["intermediate-build.md (§ Phase 3)", "admin-panel.md", "products-orders.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ Intermediate level, Quiet admin)", "visual-design.md (§ Section pattern library, Screenshot loop)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["intermediate-build.md (§ Phase 4)", "payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
   5: { refs: ["intermediate-build.md (§ Phase 5)", "content.md", "customer-side.md", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ Intermediate level, Reduced motion, Done when)", "visual-design.md", "performance.md (§ Front end)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
-  6: { refs: ["intermediate-build.md (§ Phase 6)", "launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
+  6: { refs: ["intermediate-build.md (§ Phase 6)", "launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "performance.md (§ Measuring it, Budgets)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
 };
 
 const PHASE_REFS = {
-  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
-  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "design-invention.md (§ 5, 7–9)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)", "visual-design.md (§ Ban list, Type, Screenshot loop)"], companions: ["ponytail (minimal setup)"] },
+  0: { refs: ["architecture.md (§ 1–4)", "blueprint.md", "content.md (§ Content plan)", "design-invention.md (§ 1–6)", "packs.md", "risk-flags.md"], companions: ["graphify (existing code)", "egm (blueprint review)"] },
+  1: { refs: ["architecture.md (§ 1–3)", "build-phases.md (§ Phase 1)", "performance.md (§ Database connections)", "design-invention.md (§ 5, 7–9)", "forms-errors-media.md (§ 1–2)", "security.md (§ Secrets, Network)", "motion.md (§ Pick a level, The tokens)", "visual-design.md (§ Ban list, Type, Screenshot loop)"], companions: ["ponytail (minimal setup)"] },
   2: { refs: ["roles-permissions.md", "security.md (§ Auth and access)"], companions: ["ponytail", "security-review (if installed)"] },
   3: { refs: ["admin-panel.md", "ui-patterns.md (§ Cards & Admin defaults)", "motion.md (§ your level, Quiet admin; Emil's values win if installed)", "visual-design.md (§ Ban list, Screenshot loop)", "brand-theme.md (§ Admin theme)", "maintenance-console.md"], companions: ["impeccable (design direction)", "emil-kowalski (motion)", "ponytail"] },
   4: { refs: ["products-orders.md", "forms-errors-media.md (§ 3–4)", "performance.md (§ Back end)"], companions: ["ponytail", "graphify (impact queries)"] },
   5: { refs: ["payments-events.md", "deployment-ops.md (§ 3 Jobs)", "risk-flags.md (#2, #3)"], companions: ["ponytail", "graphify"] },
   6: { refs: ["content.md", "design-invention.md (§ 4–9)", "brand-theme.md (§ Branding editor)", "ui-patterns.md (§ Storefront defaults)", "motion.md (§ your level)", "visual-design.md"], companions: ["impeccable", "emil-kowalski", "stageshow (marketing shots)"] },
   7: { refs: ["customer-side.md", "performance.md (§ Front end)", "motion.md (§ Reduced motion, Loops and performance, Done when)", "visual-design.md (§ Screenshot loop, Done when)"], companions: ["impeccable", "emil-kowalski (break-ui, mobile-native)"] },
-  8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
+  8: { refs: ["launch-check.md", "attack-tests.md", "security.md (§ Find, fix and retest)", "performance.md (§ Database connections, Measuring it, Budgets)", "deployment-ops.md (§ 4–6)"], companions: ["ponytail-review", "browser-qa / verification-loop (if installed)"] },
   9: { refs: ["addons.md"], companions: ["ponytail", "impeccable", "emil-kowalski"] },
 };
 
@@ -888,6 +888,35 @@ export function renderScaffoldTests(bp, requiredChecksFn) {
 }
 
 // ---------- 7. Proof Engine: ingest-results (Vitest / Playwright JSON -> security-results.json) ----------
+// Feature tests: one happy-path test per page and per non-system action, so "it works" is proven,
+// not only "it's safe". Ids are `feature.<node-id>`; ingest with `ingest-results --kind features`.
+export function renderFeatureTests(bp) {
+  const q = (s) => String(s || "").replace(/"/g, "'");
+  const pages = bp.nodes.filter((n) => n.type === "page");
+  const actions = bp.nodes.filter((n) => n.type === "action" && n.access !== "system");
+  const who = (n) => (n.access === "staff" ? "a staff member with the right permission" : n.access === "user" ? "a signed-in customer" : "a visitor");
+  const L = [
+    `// Generated by Nomsmin from docs/nomsmin/blueprint.json (${bp.meta.site}): feature tests.`,
+    "// One happy-path test per page and action. Replace each expect.fail with the real steps",
+    "// (Playwright for pages, Vitest calling the server action for actions), then run with a JSON",
+    "// reporter and record the results: blueprint.mjs ingest-results <project> <report.json> --kind features",
+    "",
+    'import { describe, it, expect } from "vitest";',
+    "",
+    `describe("Nomsmin feature tests: ${q(bp.meta.site)}", () => {`,
+    '  describe("pages", () => {',
+    ...pages.map((n) => `    it("[feature.${n.id}] ${q(n.label)} opens for ${who(n)}${n.route ? ` at ${q(n.route)}` : ""}", async () => {\n      // Phase ${n.phase ?? "?"} · ${n.file || "file not planned yet"}\n      expect.fail("Open the page, check the main content shows and nothing errors");\n    });`),
+    "  });",
+    "",
+    '  describe("actions", () => {',
+    ...actions.map((n) => `    it("[feature.${n.id}] ${q(n.label)} works for ${who(n)}", async () => {\n      // ${q(n.about || "")}${n.file ? ` · ${n.file}` : ""}\n      expect.fail("Call it with valid input, then check what it changed (database, email, event)");\n    });`),
+    "  });",
+    "});",
+    "",
+  ];
+  return L.join("\n");
+}
+
 function inferCategory(id, title = "") {
   const s = `${id} ${title}`.toLowerCase();
   if (s.startsWith("authz.") || /\b(permission|role|403|admin-protects)\b/.test(s)) return "authorization";
@@ -906,7 +935,7 @@ function inferSeverity(category) {
   return "medium";
 }
 
-export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl = "" } = {}) {
+export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl = "", kind = "" } = {}) {
   const rawReport = readJson(reportFile);
   if (!rawReport) throw new Error(`Could not read JSON test report at ${reportFile}`);
 
@@ -974,11 +1003,16 @@ export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl =
     if (!prev || rank[c.status] < rank[prev.status]) fresh.set(c.id, c);
   }
 
+  // Feature tests (ids `feature.*`, from `scaffold-tests --kind features`) go to test-results.json;
+  // attack tests go to security-results.json. With no --kind, a report whose ids are all feature.* counts as features.
+  const isFeatures = kind ? kind === "features" : fresh.size > 0 && [...fresh.keys()].every((id) => id.startsWith("feature."));
+  if (isFeatures) for (const c of fresh.values()) { c.category = "feature"; c.severity = "medium"; }
+
   // Merge into the existing file instead of replacing it, so manual checks (gitleaks, header checks)
   // and risks the owner signed off (`accepted`, with `accepted_by`) are never lost.
   // A test that ran (pass or fail) replaces the old entry with the same id; a skipped test (todo) never
   // overwrites an earlier result.
-  const outPath = path.join(docsDir, "security-results.json");
+  const outPath = path.join(docsDir, isFeatures ? "test-results.json" : "security-results.json");
   const existing = readJson(outPath);
   const merged = new Map();
   for (const c of Array.isArray(existing?.checks) ? existing.checks : []) if (c && c.id) merged.set(c.id, c);
@@ -1006,7 +1040,7 @@ export function ingestTestResults(projectDir, docsDir, reportFile, { targetUrl =
   const ingested = [...fresh.values()];
   const passed = ingested.filter((c) => c.status === "pass").length;
   const failed = ingested.filter((c) => c.status === "fail").length;
-  return { outPath, total: ingested.length, passed, failed, kept, gitSha };
+  return { outPath, total: ingested.length, passed, failed, kept, gitSha, kind: isFeatures ? "features" : "security" };
 }
 
 // ---------- 8. Plain-Language Maintenance Console (incidents.json + lessons.md) ----------
@@ -1084,8 +1118,8 @@ export function resolveIncident(bp, docsDir, id, opts) {
 }
 
 // ---------- 9. Single Release Gate ----------
-export function runReleaseGate(bp, v, projectDir, docsDir, driftResult, { certified = false } = {}) {
-  const failures = [];
+export function runReleaseGate(bp, v, projectDir, docsDir, driftResult, { certified = false, launch = false, extraFailures = [] } = {}) {
+  const failures = [...extraFailures];
   if (v.errors.length) failures.push(`blueprint.json has ${v.errors.length} validation error(s)`);
   if (driftResult.report.missingPermissionCheck.length) failures.push(`${driftResult.report.missingPermissionCheck.length} staff action(s) missing server-side permission checks`);
   if (driftResult.report.builtButMissing.length) failures.push(`${driftResult.report.builtButMissing.length} built/tested node(s) missing files`);
@@ -1106,7 +1140,7 @@ export function runReleaseGate(bp, v, projectDir, docsDir, driftResult, { certif
     "",
     ...(failures.length
       ? [`✗ **GATE FAILED (${failures.length} blocker${failures.length === 1 ? "" : "s"})**`, ...failures.map((f) => `  - ${f}`)]
-      : ["✓ **GATE PASSED**: blueprint valid, permissions checked, no thin-page DB leaks, no raw colours outside theme.css, no open high/critical incidents" + (certified ? ", security certificate valid." : ".")]),
+      : ["✓ **GATE PASSED**: blueprint valid, permissions checked, no thin-page DB leaks, no raw colours outside theme.css, no open high/critical incidents, speed budgets and feature tests OK" + (certified ? ", security certificate valid" : "") + (launch ? ", launch evidence recorded." : ".")]),
   ];
   return { ok: failures.length === 0, text: L.join("\n"), failures };
 }

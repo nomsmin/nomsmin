@@ -26,7 +26,7 @@ Security is built in from Phase 1, not bolted on at the end. Each phase reads it
 
 ## Network and config
 1. **Enforce HTTPS.** How: the host's HTTPS plus a redirect, and HSTS (`max-age=63072000; includeSubDomains; preload` once the owner is sure). Check: an `http://` request redirects.
-2. **Rate limiting.** How: on login, signup, password reset, 2FA, OTP, contact forms, search, checkout and public APIs. Key by IP plus account; use a Postgres or Redis backed limiter (in-memory doesn't work on serverless). Check: the 11th login attempt in a minute gets 429.
+2. **Rate limiting** (and spam protection on public forms: honeypot plus Cloudflare Turnstile verified on the server, `customer-side.md`). How: on login, signup, password reset, 2FA, OTP, contact forms, search, checkout and public APIs. Key by IP plus account; use a Postgres or Redis backed limiter (in-memory doesn't work on serverless). Check: the 11th login attempt in a minute gets 429.
 3. **Strict CORS settings.** How: no `Access-Control-Allow-Origin: *` on credentialed endpoints. Allow-list origins for the public API only. Check: a request from an unlisted origin is refused.
 4. **Security headers.** How: in `next.config` `headers()` or middleware/proxy:
    - `Content-Security-Policy` (nonce-based for scripts; `frame-ancestors 'none'` or `'self'`)
