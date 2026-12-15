@@ -69,6 +69,8 @@ ol.list b::before { content: counter(n) ". "; color: var(--blue); }
 footer { margin-top: 80px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; justify-content: space-between; }
 footer nav { gap: 18px; justify-content: flex-start; }
 footer nav a { color: var(--muted); }
+footer .badge { display: inline-flex; flex-basis: 100%; }
+footer .badge img { height: auto; }
 
 @media (max-width: 760px) {
   .hero { padding-block: 56px 40px; }
@@ -138,6 +140,7 @@ footer nav a { color: var(--muted); }
       <a href="https://github.com/nomsmin/nomsmin">Source</a>
       <a href="https://github.com/nomsmin/nomsmin/blob/main/ROADMAP.md">Roadmap</a>
     </nav>
+    <a class="badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=dark" width="120" alt="Launched on Fazier"></a>
   </footer>
 </div>
 <script>
