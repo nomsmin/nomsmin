@@ -18,6 +18,18 @@ Read in Phase 7.
 - Privacy policy, terms of service, refund and returns policy, cookie policy, plus shipping policy for physical goods. Create them as editable pages with sensible starter text, and tell the owner plainly that these need review by someone qualified for their country.
 - A cookie consent banner with real choices (necessary / analytics / marketing). Nothing non-essential loads before consent. Store the consent record.
 
+## Analytics and the goal
+Every site gets analytics in Phase 7, at every level, because without it the owner can't tell whether the site works.
+- **Pick one:** Plausible or Umami (simple, cookie-free, privacy-friendly) for most sites; PostHog when the owner also wants funnels, session replay or feature flags (`addons.md`). Loaded after consent where the law needs it (rule 7) and after the page is interactive.
+- **Track the goal:** the goal from `decisions.md` ("50 bookings a month") becomes one named event (`booking_completed`, `order_paid`, `signup_completed`), sent from the server after the real thing happens, never from a button click alone. Add 2 or 3 supporting events (checkout started, contact form sent).
+- **Show it to the owner:** the admin dashboard shows the goal for this month next to sales, so they see it without opening another tool.
+
+## Spam protection on public forms
+Rate limits stop brute force; they don't stop bots filling the contact form 500 times from 500 addresses.
+- **Every public form** (contact, sign-up, newsletter, reviews, booking requests, comments) gets a hidden honeypot field (bots fill it, people never see it) and a minimum fill time (a form sent within about 2 seconds of loading is a bot).
+- **Plus Cloudflare Turnstile** (free, no puzzles for real people) on sign-up, contact and review forms, verified **on the server** before anything is saved or emailed. Keys live in env vars like every other secret.
+- Log blocked submissions (count only, no personal data) so the owner can see it working.
+
 ## Technical SEO
 - `generateMetadata` on every page: title, description, canonical URL, Open Graph and Twitter cards. Use the SEO fields from products, categories and posts.
 - `sitemap.ts` (products, categories, pages and posts that are published and not expired), `robots.ts` (block `/admin`, `/account`, `/api`, preview URLs).
@@ -25,6 +37,9 @@ Read in Phase 7.
 - Dynamic OG images (Satori / `next/og`) for products and posts.
 - Clean URLs, one URL per piece of content, and 301s for renames (`content.md`).
 - Static generation or ISR for catalogue pages, with on-demand revalidation when an admin edits.
+- **After launch, the owner tells search engines the site exists:** verify it in Google Search Console and Bing Webmaster Tools (a DNS TXT record or an HTML meta tag; Nomsmin adds the tag from an env var), then submit `/sitemap.xml` in both. Give the owner these steps in plain words; only they can sign in to their Google account.
+- **Local businesses** (gym, salon, clinic, restaurant, coaching centre): suggest a Google Business Profile with the same name, address and phone as the site's footer and `LocalBusiness` JSON-LD.
+- Check how shared links look (OG image, title) with each platform's link preview tool before launch.
 
 ## Accessibility pass
 - Keyboard: everything reachable and operable, a visible focus ring, no focus traps except inside open dialogs, and a skip link.

@@ -12,6 +12,7 @@ multi_tenant: false | true
 
 ## The site
 - **What and who for:**
+- **Goal (how we'll know it works):** one number to count, e.g. 50 bookings a month (tracked in analytics from launch)
 - **Business type / pack:**
 - **Sells or manages (enabled product modules):** physical / digital / service / subscription / booking / course / content-only
 - **Customers located in:**

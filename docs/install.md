@@ -58,7 +58,7 @@ Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Copilot CLI, Pi, Hermes, Grok 
 
 Optional. Nomsmin detects them and decides who owns what.
 
-`npx nomsmin` (and `node install.mjs`) offers to install them right after Nomsmin itself. It asks first, because they're third-party skills, and it ticks a safe set that doesn't overlap: Impeccable, Emil Kowalski's skills, Ponytail and REA. Stageshow, Graphify and UI UX Pro Max are offered unticked; pick them by number. If one fails to install, Nomsmin stays installed and the installer tells you what it skipped. Without a terminal to ask in (CI, scripts), it installs no companions unless you pass `--with-companions`, and prints the commands instead.
+`npx nomsmin` (and `node install.mjs`) offers to install them right after Nomsmin itself. It asks first, because they're third-party skills, and it ticks a safe set that doesn't overlap: Impeccable, Emil Kowalski's skills, Ponytail and REA, plus Graphify when your computer has [uv](https://docs.astral.sh/uv/) (Graphify needs it). Stageshow is offered unticked; pick it by number. UI UX Pro Max isn't offered any more, because it fights Impeccable over the design; install it by hand only if you want it instead of Impeccable. If one fails to install, Nomsmin stays installed and the installer tells you what it skipped. Without a terminal to ask in (CI, scripts), it installs no companions unless you pass `--with-companions`, and prints the commands instead.
 
 | Skill | What it adds | Install |
 | --- | --- | --- |

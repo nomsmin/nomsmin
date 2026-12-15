@@ -5,13 +5,14 @@ These are the **Advanced** build's 10 phases (0 to 9). Basic (`basic-build.md`) 
 Each phase lists its tasks, the risk flags to re-check (numbers refer to `risk-flags.md`), and a definition of done. "Done" means every box is true, it's recorded in `docs/nomsmin/progress.md`, and it's committed. Skip tasks for modules the user didn't choose.
 
 ## Phase 0: Plan
-- Ask the setup questions (SKILL.md) and write `decisions.md`.
+- Ask the setup questions (SKILL.md), including the goal, and write `decisions.md`.
 - Existing project: run the Graphify scan and write `gap-report.md` before anything else (`existing-project.md`).
 - Draw `data-model.md`: the tables for the chosen modules only, as a Mermaid ER diagram, with a one-line purpose per table.
 - List the admin sections this site needs (core plus chosen modules) and the moderator permissions they imply.
 - Draw `blueprint.json` (`blueprint.md` explains how): every page with its route and parent, the sections and actions on it, the permission each staff action needs, the tables it reads and writes, the events it emits and what they trigger, plus the `brand` object (logos, light/dark + status colours, Display/Body/Mono fonts, full type scale). Give each item its phase and planned file. Run `blueprint.mjs validate` until it's clean, then `render`.
 - Risk check: 1, 2, 8, 9. Write any that apply into `decisions.md` under "Risks to watch".
-- **Done when:** the user has seen the decisions, the data model, the phase list and `blueprint.html` (including the **Brand** tab for logos, colours and typography), and said go. No app code yet.
+- Run `blueprint.mjs roadmap` and draft `content-plan.md` (`content.md`, Content plan), so the owner knows from day one what only they can do (accounts in their name, words, photos, legal review) and can start while the build runs.
+- **Done when:** the user has seen the decisions, the data model, the phase list and `blueprint.html` (the **Roadmap** tab, and the **Brand** tab for logos, colours and typography), and said go. No app code yet.
 
 Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blueprint.mjs check --update` plus `render`, so the map always shows what's planned, building, built and tested.
 
@@ -21,7 +22,7 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Wire `theme.css`, `next-themes`, self-hosted fonts, and `check-tokens.mjs` (CI gate failing on raw colours outside `theme.css`).
 - Folder structure from `architecture.md`. Path aliases. Local dev `docker-compose.yml` (Postgres + Mailpit) and seed scripts (`deployment-ops.md`) on the Advanced level.
 - `src/env.ts`: validated env; build fails on missing vars. `.env.example` committed, `.env*` git-ignored.
-- Postgres connection with pooling (pooled URL for the app, direct URL for migrations). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
+- Postgres connection with pooling (pooled URL for the app, direct URL for migrations), a pool sized for the host, and query time limits (`performance.md`, Database connections). Drizzle schema for the Phase 1 tables (`setting`, `audit_log`, `event_outbox`, `webhook_event`) and the first migration.
 - Security headers and HTTPS redirect in `next.config` (see `security.md`, Network).
 - Standard `ActionResult<T>` contract and error boundaries (`global-error.tsx`, `error.tsx`, `not-found.tsx` — `forms-errors-media.md`).
 - Sentry (or chosen error monitor), `instrumentation.ts` for OpenTelemetry, `/api/health`.
@@ -80,14 +81,15 @@ Every later phase starts with `blueprint.mjs slice --phase N` and ends with `blu
 - Account area: orders, downloads, bookings, courses, subscriptions, addresses, security (password, sessions), data export and delete if GDPR applies.
 - Transactional emails from editable templates, using the brand layout. Favicon set, manifest icons, social share images and the invoice header, all from the brand setting. SPF, DKIM and DMARC instructions for the owner.
 - Legal pages (privacy, terms, refunds, cookies) as editable pages with a clear "have a lawyer review" note.
-- Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images.
+- Technical SEO: metadata, sitemap, robots, canonical URLs, structured data, OG images, the Search Console verification tag.
+- Analytics with the goal as a server-sent event, after consent; spam protection on every public form (`customer-side.md`).
 - Accessibility pass: keyboard navigation, focus states, labels, contrast, reduced motion and the motion "Done when" list (`motion.md`).
 - Customer site search. Localisation and number/currency formatting for the chosen locales.
 - **Done when:** a customer can sign up, buy, find their purchase in their account and get the emails; account pages and emails pass the screenshot loop; Lighthouse accessibility is 95 or higher on key pages; and the sitemap validates.
 
 ## Phase 8: Launch check
-- Work through `launch-check.md`: the full security checklist with the find, fix and retest loop (`security.md`), performance budgets, contrast in both themes, backups with a tested restore, generating the admin manual, and switching to production keys.
-- **Done when:** `security-report.md` opens with a plain-language summary and score, has no open critical or high items (each fix retested), lists every step only the user can do, budgets are met or explicitly waived, a restore from backup has been tested, and `admin-manual.md` exists.
+- Work through `launch-check.md`: the full security checklist with the find, fix and retest loop (`security.md`), feature tests, performance budgets and a load test, the content, link and real-device checks, contrast in both themes, backups with a tested restore, generating the admin manual with the upkeep schedule, and switching to production keys.
+- **Done when:** `security-report.md` opens with a plain-language summary and score plus the launch-readiness table, has no open critical or high items (each fix retested), lists every step only the user can do, every feature test passes, budgets are met or explicitly waived, a restore from backup has been tested, `admin-manual.md` exists, and `blueprint.mjs gate --certified --launch` passes.
 
 ## Phase 9: Add-ons
 - One add-on at a time from `addons.md`, each as its own mini-phase: plan, build, test, commit.

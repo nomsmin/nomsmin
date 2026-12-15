@@ -534,6 +534,7 @@ test("installer skips companion skills that are already installed and stops aski
     assert.match(out, /emilkowalski\/skills/, "missing Emil Kowalski skills are still offered");
     skill(path.join(home, ".agents", "skills", "emil-design-eng"), "emil-design-eng");
     skill(path.join(home, ".agents", "skills", "nested", "reverse-engineer-anything"), "reverse-engineer-anything");
+    skill(path.join(home, ".agents", "skills", "graphify"), "graphify"); // ticked by default when uv is on the machine
     out = run().stdout;
     assert.match(out, /Companion skills already installed/);
     assert.doesNotMatch(out, /npx -y skills add/);
@@ -623,4 +624,92 @@ test("blueprint shows design directions in the Brand tab and keeps them on rewri
   const bp = JSON.parse(fs.readFileSync(exampleBp, "utf8"));
   assert.equal(bp.design.directions.length, 3);
   assert.ok(bp.design.directions.some((d) => d.name === bp.design.chosen));
+});
+
+test("readiness: the scanner finds speed, scale, database, code and test gaps, and scores six checks", () => {
+  const dir = tmpDir("nomsmin-ready-");
+  const w = (rel, text) => { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.writeFileSync(path.join(dir, rel), text); };
+  try {
+    w("package.json", JSON.stringify({ dependencies: { next: "15.0.0", "drizzle-orm": "1", pg: "8" }, devDependencies: { vitest: "1" } }));
+    w("tsconfig.json", JSON.stringify({ compilerOptions: { strict: false } }));
+    w("src/db/schema.ts", 'export const orders = pgTable("orders", {\n  id: uuid("id").primaryKey(),\n  customerId: uuid("customer_id").references(() => customers.id),\n  productId: uuid("product_id").references(() => products.id),\n}, (t) => [index("p").on(t.productId)]);\n');
+    w("src/db/index.ts", 'import { Pool } from "pg";\nexport const pool = new Pool({ connectionString: process.env.DATABASE_URL });\n');
+    w("src/app/api/up/route.ts", 'import fs from "node:fs";\nexport async function POST() {\n  const rows = await prisma.user.findMany({ where: { a: 1 } });\n  fs.writeFileSync("/tmp/x", "y");\n  const r = await fetch("https://api.example.com/x");\n  return Response.json(rows);\n}\n');
+    w("src/app/shop/page.tsx", '"use client";\nexport default function P() { return <img src="/a.png" />; }\n');
+    const r = runNode(scanScript, [dir]);
+    assert.equal(r.status, 0, r.stderr);
+    const { readiness } = JSON.parse(r.stdout);
+    const ids = new Set(readiness.findings.map((f) => f.id));
+    for (const id of ["pool-not-sized", "no-query-timeout", "fk-without-index", "unbounded-list-query", "fetch-without-timeout", "local-disk-writes", "client-pages", "raw-img-tags", "ts-not-strict", "no-test-files", "no-ci"]) assert.ok(ids.has(id), `missing ${id}`);
+    const fk = readiness.findings.find((f) => f.id === "fk-without-index");
+    assert.ok(fk.files.some((f) => /customer_id/.test(f)) && !fk.files.some((f) => /product_id/.test(f)), "only the unindexed foreign key is flagged");
+    assert.equal(readiness.areas.length, 6);
+    assert.equal(readiness.areas.find((a) => a.id === "scalability").light === "green", false, "a high finding keeps the area off green");
+    assert.ok(readiness.score < 100);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("launch evidence: ingest-perf, feature tests and gate --launch; roadmap ticks itself; load test refuses other people's sites", () => {
+  const dir = tmpDir("nomsmin-launch-");
+  try {
+    assert.equal(runNode(bpScript, ["init", dir, "--name", "Test Gym", "--type", "booking", "--level", "basic"]).status, 0);
+    const docs = path.join(dir, "docs", "nomsmin");
+    assert.ok(fs.existsSync(path.join(docs, "roadmap.md")), "init writes the roadmap");
+    assert.match(fs.readFileSync(path.join(docs, "blueprint.html"), "utf8"), /data-view="roadmap"/);
+
+    let gate = runNode(bpScript, ["gate", dir, "--launch"]);
+    assert.equal(gate.status, 2);
+    assert.match(gate.stdout, /no Lighthouse results/);
+    assert.match(gate.stdout, /no load test result/);
+    assert.match(gate.stdout, /no feature test results/);
+
+    const lh = path.join(dir, "lh.json");
+    fs.writeFileSync(lh, JSON.stringify({ requestedUrl: "http://localhost:3000/", finalDisplayedUrl: "http://localhost:3000/", categories: { performance: { score: 0.7 } }, audits: { "largest-contentful-paint": { numericValue: 3100 }, "cumulative-layout-shift": { numericValue: 0.02 }, "total-blocking-time": { numericValue: 90 }, "resource-summary": { details: { items: [{ resourceType: "script", transferSize: 100000 }] } } } }));
+    assert.equal(runNode(bpScript, ["ingest-perf", dir, lh, "--page", "home"]).status, 0);
+    const load = path.join(dir, "load.json");
+    fs.writeFileSync(load, JSON.stringify({ tool: "nomsmin-load-test", url: "http://localhost:3000/api/health", concurrency: 25, duration_s: 30, requests: 9000, rps: 300, p50_ms: 20, p95_ms: 80, p99_ms: 120, error_rate: 0 }));
+    assert.equal(runNode(bpScript, ["ingest-perf", dir, load]).status, 0);
+
+    const features = runNode(bpScript, ["scaffold-tests", dir, "--kind", "features"]).stdout;
+    assert.match(features, /\[feature\.page\.home\]/);
+    const rep = path.join(dir, "vt.json");
+    fs.writeFileSync(rep, JSON.stringify({ testResults: [{ name: path.join(dir, "f.test.ts"), assertionResults: [{ title: "[feature.page.home] Home opens", status: "passed" }] }] }));
+    const ing = runNode(bpScript, ["ingest-results", dir, rep]);
+    assert.match(ing.stdout, /feature test result/);
+    assert.ok(fs.existsSync(path.join(docs, "test-results.json")) && !fs.existsSync(path.join(docs, "security-results.json")), "feature results stay out of the security results");
+
+    gate = runNode(bpScript, ["gate", dir, "--launch"]);
+    assert.equal(gate.status, 2);
+    assert.match(gate.stdout, /Largest Contentful Paint is 3100ms/);
+    const perf = JSON.parse(fs.readFileSync(path.join(docs, "perf-results.json"), "utf8"));
+    perf.waivers.push({ metric: "lcp_ms", page: "home", reason: "Hero video the owner wants", accepted_by: "owner" });
+    fs.writeFileSync(path.join(docs, "perf-results.json"), JSON.stringify(perf));
+    gate = runNode(bpScript, ["gate", dir, "--launch"]);
+    assert.equal(gate.status, 0, gate.stdout);
+
+    const ready = runNode(bpScript, ["readiness", dir]);
+    assert.equal(ready.status, 0, ready.stderr);
+    assert.ok(JSON.parse(fs.readFileSync(path.join(docs, "readiness.json"), "utf8")).areas.length === 6);
+
+    const bpFile = path.join(docs, "blueprint.json");
+    const bp = JSON.parse(fs.readFileSync(bpFile, "utf8"));
+    bp.roadmap = { goal: "20 class bookings a month", steps: { "own.domain": "done", "launch.local": "skip" } };
+    fs.writeFileSync(bpFile, JSON.stringify(bp));
+    assert.equal(runNode(bpScript, ["roadmap", dir]).status, 0);
+    const md = fs.readFileSync(path.join(docs, "roadmap.md"), "utf8");
+    assert.match(md, /\*\*Goal:\*\* 20 class bookings a month/);
+    assert.match(md, /\| \[x\] \| \*\*Buy the domain in your own name/);
+    assert.match(md, /\| \[-\] \| \*\*Google Business Profile/);
+    assert.match(md, /\| \[x\] \| \*\*Load test on staging/);
+    assert.match(md, /\| \[x\] \| \*\*Fast on a cheap phone/, "a budget the owner waived counts as handled");
+    assert.match(md, /\| \[x\] \| \*\*Feature tests pass/);
+
+    const lt = runNode(path.join(root, "skills", "nomsmin", "scripts", "load-test.mjs"), ["https://example.com/", "--duration", "1"]);
+    assert.equal(lt.status, 1);
+    assert.match(lt.stderr, /--i-own-this/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -174,6 +174,7 @@ What an Intermediate site adds:
 | **Checkout steps** | The progress line fills to the next step; the step content slides a short way in the direction of travel | 300ms `--ease-in-out`, 16px slide |
 | **Loading to content** | Skeleton crossfades into the real content with the same size, so nothing jumps | 200ms |
 | **Mega menu** | Opens from its trigger with the safe triangle (UI pattern 20), content fades in with a short stagger | 200ms, 20ms stagger |
+| **Carousels and sliders** | Product rows, testimonials and galleries that scroll sideways use **Smooothy** (`npm i smooothy`, MIT, one small dependency): drag with momentum, snap, infinite loop, works in any framework. Mount it in a small client component; CSS scroll-snap is the zero-JavaScript fallback for simple rows | Follows the finger exactly; snaps smoothly. Never autoplay with reduced motion on; give prev/next buttons and keyboard arrows |
 
 ## Advanced level
 
@@ -214,6 +215,7 @@ The admin panel and app work screens follow these on top of the level:
 | **Scroll-linked effects** (parallax, scrubbed timelines, pinned sections) | Marketing pages only, at most one per page, always with a still version for reduced motion and small screens |
 | **Cursor followers, magnetic buttons, tilt** | Desktop with a fine pointer only, small movements (a few pixels or degrees), never on forms or checkout |
 | **Canvas and 3D** | Marketing pages only, loaded lazily, with a still image fallback. Cap the pixel ratio at 2 |
+| **Ready-made GSAP effects** (Annnimate, Osmo's Vault, similar paid libraries the owner already has) | Marketing pages only, loaded lazily, and only if the owner already pays for the library: Nomsmin never requires them. Emil's rules and this file still set the timing and the reduced-motion version. Never copy pieces out of a paid library into a project the licence doesn't cover |
 
 ## Loops and performance
 

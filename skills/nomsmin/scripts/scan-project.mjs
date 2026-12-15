@@ -2,12 +2,14 @@
 // Nomsmin project scanner. Node 18+, no dependencies.
 // Usage: node scan-project.mjs [project-dir] [--md]
 // Prints JSON (default) or a short Markdown summary (--md) describing the stack,
-// user-like tables, admin routes, conflicts and security red flags.
-// Read-only: it never writes to the project.
+// user-like tables, admin routes, conflicts, security red flags, and readiness findings
+// for the six launch checks (scalability, industry standard, speed, clean code, testing,
+// server and database). Read-only: it never writes to the project.
 
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { scoreReadiness } from "./readiness.mjs";
 
 const args = process.argv.slice(2);
 const asMarkdown = args.includes("--md");
@@ -278,6 +280,133 @@ if (hasCode && database.length && !hasMigrations) flag("medium", "no-migrations"
 if (hasCode && pkgs.length && tests.length === 0) flag("low", "no-tests", "No test framework found. Add smoke tests for critical paths before changing them.");
 if (hasCode && has("next") && !other.includes("env validation") && !files.some((f) => /(^|\/)env\.(ts|mjs|js)$/.test(rel(f)))) flag("low", "no-env-validation", "No env validation found. Missing env vars will fail at runtime instead of at build.");
 
+// ---------- readiness: the six launch checks beyond security ----------
+// Static, heuristic checks. Each finding names an area so the score can say *what kind* of work is missing.
+const readinessFindings = [];
+const rflag = (area, severity, id, message, list = null) => {
+  if (Array.isArray(list) && list.length === 0) return;
+  const l = Array.isArray(list) ? list : [];
+  readinessFindings.push({ area, severity, id, message, files: l.slice(0, 15), count: l.length });
+};
+const serverish = (f, t) => !/^\s*["']use client["']/m.test(t) && !/\.(test|spec)\.[jt]sx?$/.test(f) && ![".sql", ".prisma"].includes(path.extname(f));
+const appCode = files.filter((f) => !/(^|\/)(tests?|__tests__|e2e|scripts|seed|seeds|migrations|drizzle)\//.test(rel(f)) && !/\.(test|spec)\.[jt]sx?$/.test(f) && !/(^|\/)[^/]+\.config\.[cm]?[jt]s$/.test(rel(f)));
+const allText = (re) => files.some((f) => { const t = content(f); return t && re.test(t); });
+const envExample = [".env.example", ".env.sample", ".env.template"].map((n) => readText(path.join(root, n))).find(Boolean) || "";
+const isPostgres = database.includes("postgres");
+
+if (hasCode && database.length) {
+  // Connection pooling: a pooled URL for the app and a direct one for migrations.
+  const pooledMarker = /pooler|pgbouncer|:6543\b|DIRECT_URL|DATABASE_URL_UNPOOLED|POSTGRES_URL_NON_POOLING|prisma:\/\/|accelerate/i;
+  const envAll = envExample + realEnv.map((f) => (readText(f) || "").replace(/=.*$/gm, "=")).join("\n");
+  const codePooled = allText(/directUrl|DIRECT_URL|neon\(|@neondatabase\/serverless|createPool|new Pool\(|PgBouncer|pooler/);
+  if (isPostgres && !pooledMarker.test(envAll) && !codePooled) rflag("server-db", "medium", "no-pooled-connection", "No sign of a pooled database connection (PgBouncer, Neon or Supabase pooler) or a separate direct URL for migrations. Serverless hosts open a new connection per request and run out fast.");
+  const unsizedPool = appCode.filter((f) => { const t = content(f); return t && /new\s+Pool\s*\(/.test(t) && !/\bmax\s*:/.test(t); }).map(rel);
+  rflag("server-db", "medium", "pool-not-sized", "A database pool is created without a size limit (`max`). On serverless keep it small per instance (1 to 5) so you don't exhaust the database's connections.", unsizedPool);
+  if (isPostgres && !allText(/statement_timeout|statementTimeout|query_timeout|idle_in_transaction_session_timeout|connectionTimeoutMillis|connect_timeout/)) rflag("server-db", "low", "no-query-timeout", "No database time limits found (`statement_timeout`, connection timeout). One slow query can hold a connection forever and stall the whole site.");
+  if (!hasMigrations) rflag("server-db", "medium", "no-migrations", "No migrations folder: database changes can't be reviewed, repeated or rolled back.");
+
+  // Foreign keys without an index (slow joins and deletes as tables grow).
+  const unindexed = [];
+  if (prismaSchema) {
+    for (const m of prismaSchema.matchAll(/model\s+(\w+)\s*{([\s\S]*?)^}/gm)) {
+      const [, model, body] = m;
+      for (const r of body.matchAll(/@relation\([^)]*fields:\s*\[([^\]]+)\]/g)) {
+        const first = r[1].split(",")[0].trim();
+        const indexed = new RegExp(`@@(index|unique|id)\\(\\s*\\[\\s*${first}\\b`).test(body) || new RegExp(`^\\s*${first}\\s+\\S+[^\\n]*@(unique|id)\\b`, "m").test(body);
+        if (!indexed) unindexed.push(`${model}.${first}`);
+      }
+    }
+  }
+  for (const f of files) {
+    const t = content(f);
+    if (!t) continue;
+    if (/pgTable\(/.test(t)) {
+      for (const m of t.matchAll(/(\w+)\s*:\s*\w+\(\s*["'`](\w+)["'`][^\n]*?\.references\(/g)) {
+        const [, key, col] = m;
+        if (!new RegExp(`\\.on\\(\\s*\\w+\\.${key}\\b|index\\([^)]*\\)\\.on\\([^)]*\\b${key}\\b|\\.unique\\(\\)[^\\n]*$`, "m").test(t) && !new RegExp(`${key}\\s*:[^\\n]*\\.(primaryKey|unique)\\(`).test(t)) unindexed.push(`${rel(f)}: ${col}`);
+      }
+    }
+    if (path.extname(f) === ".sql") {
+      for (const m of t.matchAll(/(\w+)\s+[\w()]+[^,\n]*\bREFERENCES\b/gi)) {
+        const col = m[1];
+        if (/^(constraint|foreign)$/i.test(col)) continue;
+        if (!new RegExp(`CREATE\\s+(UNIQUE\\s+)?INDEX[^;]*\\(\\s*"?${col}"?`, "i").test(t)) unindexed.push(`${rel(f)}: ${col}`);
+      }
+    }
+  }
+  rflag("speed", "medium", "fk-without-index", "Foreign keys without an index. Postgres doesn't index them automatically, so lists, joins and deletes slow down as the table grows.", [...new Set(unindexed)]);
+}
+
+// Lists with no page limit, SELECT *, outside calls with no time limit, awaits that could run together.
+const unbounded = [], selectStar = [], noTimeout = [], sequential = [], localDisk = [], slowInRequest = [];
+for (const f of appCode) {
+  const t = content(f);
+  if (!t || !serverish(f, t)) continue;
+  const r = rel(f);
+  for (const m of t.matchAll(/\.findMany\(/g)) {
+    let depth = 0, i = m.index + m[0].length - 1, body = "";
+    for (; i < t.length && i < m.index + 1500; i++) { const c = t[i]; if (c === "(") depth++; else if (c === ")") { depth--; if (depth === 0) break; } body += c; }
+    if (!/\b(take|limit)\s*:/.test(body)) { unbounded.push(r); break; }
+  }
+  if (/["'`]\s*SELECT\s+\*\s+FROM/i.test(t)) selectStar.push(r);
+  if (/\bfetch\(\s*(["'`]https?:\/\/|`\$\{process\.env|process\.env\.|new URL\()/.test(t) && !/AbortSignal\.timeout|signal\s*:|AbortController/.test(t)) noTimeout.push(r);
+  if (/const\s+(\w+)\s*=\s*await\s+[^\n;]+;?\s*\n\s*const\s+\w+\s*=\s*await\s+(?:db|prisma|sql|supabase|fetch)\b(?![^\n]*\b\1\b)[^\n]*\n\s*const\s+\w+\s*=\s*await\s+(?:db|prisma|sql|supabase|fetch)\b/.test(t)) sequential.push(r);
+  if (/(app|pages)\/.*(api|actions?)|actions?\.[jt]s$|route\.[jt]s$/.test(r) && /\bfs\.(promises\.)?writeFile|\bwriteFileSync\(|createWriteStream\(/.test(t)) localDisk.push(r);
+  if (/route\.[jt]s$|actions?\.[jt]s$/.test(r) && /resend\.emails\.send|sendMail\(|transporter\.send|puppeteer|sharp\(|PDFDocument/.test(t)) slowInRequest.push(r);
+}
+rflag("scalability", "medium", "unbounded-list-query", "List queries with no page limit (`findMany` without `take`/`limit`). Fine with 50 rows, a crash with 50,000. Paginate with a server-side maximum.", unbounded);
+rflag("speed", "low", "select-star", "`SELECT *` in queries. Select only the columns the screen needs, especially on wide tables.", selectStar);
+rflag("server-db", "medium", "fetch-without-timeout", "Calls to outside services with no time limit. If the provider hangs, the request hangs. Add `AbortSignal.timeout(5000)` and retry idempotent calls with backoff.", noTimeout);
+rflag("speed", "low", "sequential-awaits", "Several independent `await`s in a row. If they don't depend on each other, run them together with `Promise.all`.", sequential);
+rflag("scalability", "high", "local-disk-writes", "The server writes files to its own disk. On serverless or with more than one server those files vanish or split. Upload to object storage (S3, R2) with presigned URLs.", localDisk);
+rflag("scalability", "low", "slow-work-in-request", "Emails, PDFs or image processing run inside the request. Move them to a background job so the visitor isn't kept waiting and retries are safe.", slowInRequest);
+if (hasCode && database.length && !(other.includes("pg-boss") || other.includes("inngest") || other.includes("trigger.dev") || has("bullmq") || has("@upstash/qstash"))) rflag("scalability", "low", "no-job-queue", "No background job system found (pg-boss, Inngest, Trigger.dev, BullMQ). Slow or retryable work has nowhere to go.");
+
+// Front-end speed (Next.js).
+if (has("next")) {
+  const rawImg = appCode.filter((f) => /\.(tsx|jsx)$/.test(f) && /<img\s/.test(content(f) || "")).map(rel);
+  rflag("speed", "low", "raw-img-tags", "Plain `<img>` tags. `next/image` serves WebP/AVIF at the right size and lazy-loads below the fold.", rawImg);
+  const clientPages = appCode.filter((f) => /(^|\/)app\/(.*\/)?(page|layout)\.(tsx|jsx)$/.test(rel(f)) && /^\s*["']use client["']/m.test(content(f) || "")).map(rel);
+  rflag("speed", "medium", "client-pages", "Whole pages or layouts marked `\"use client\"`. The entire page ships as JavaScript. Keep pages as server components and make only the interactive pieces client components.", clientPages);
+  const googleFonts = appCode.filter((f) => /fonts\.googleapis\.com/.test(content(f) || "")).map(rel);
+  rflag("speed", "low", "external-font-css", "Fonts loaded from Google's CSS link. `next/font` self-hosts them with no layout shift.", googleFonts);
+}
+
+// Clean code.
+const tsconfig = readJson(path.join(root, "tsconfig.json"));
+const scripts = Object.assign({}, ...pkgs.map((p) => p.json.scripts || {}));
+if (hasCode && pkgs.length) {
+  if (!tsconfig) rflag("clean-code", "medium", "no-typescript", "No TypeScript. Types catch whole classes of bugs before they reach users.");
+  else if (!(tsconfig.compilerOptions && tsconfig.compilerOptions.strict)) rflag("clean-code", "medium", "ts-not-strict", "TypeScript `strict` is off, so many mistakes pass silently. Turn it on and fix what it finds.");
+  if (!scripts.lint && !has("eslint") && !has("@biomejs/biome") && !has("oxlint")) rflag("clean-code", "low", "no-linter", "No linter (ESLint, Biome or oxlint) and no `lint` script.");
+  if (tsconfig && !scripts.typecheck && !scripts["type-check"] && !/tsc\b/.test(Object.values(scripts).join(" "))) rflag("clean-code", "low", "no-typecheck-script", "No `typecheck` script (`tsc --noEmit`), so type errors only surface at build time.");
+}
+const pagesWithDb = appCode.filter((f) => /(^|\/)app\/(.*\/)?page\.(tsx|jsx)$/.test(rel(f)) && /from\s+["'](@prisma\/client|drizzle-orm[^"']*|(@\/|~\/|\.\.?\/)+(lib\/|server\/)?(db|prisma)(\/index)?)["']/.test(content(f) || "")).map(rel);
+rflag("clean-code", "low", "db-in-pages", "Pages query the database directly. Put data access in one module per domain (`src/modules/*/queries.ts`) so permission checks and filters live in one place.", pagesWithDb);
+const bigFiles = appCode.filter((f) => { const t = content(f); return t && t.split("\n").length > 600 && !/\.(sql|prisma)$/.test(f) && !/generated|\.d\.ts$/.test(f); }).map(rel);
+rflag("clean-code", "low", "very-large-files", "Files over 600 lines. Hard to review and easy to break; split by responsibility.", bigFiles);
+
+// Testing.
+const testFiles = files.filter((f) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(f) || /(^|\/)(__tests__|e2e|tests)\//.test(rel(f)));
+if (hasCode && pkgs.length) {
+  if (tests.length === 0) rflag("testing", "medium", "no-test-framework", "No test framework (Vitest, Jest, Playwright). Nothing proves the main flows still work after a change.");
+  else if (testFiles.length === 0) rflag("testing", "medium", "no-test-files", "A test framework is installed but there are no test files.");
+  if (!tests.includes("playwright") && !tests.includes("cypress")) rflag("testing", "low", "no-e2e", "No end-to-end tests (Playwright). They click through sign-up, checkout and admin like a real person.");
+  if (!scripts.test) rflag("testing", "low", "no-test-script", "No `test` script in package.json, so CI can't run the tests.");
+}
+
+// Industry standard.
+const hasCi = exists(path.join(root, ".github", "workflows")) || exists(path.join(root, ".gitlab-ci.yml")) || exists(path.join(root, "bitbucket-pipelines.yml")) || exists(path.join(root, ".circleci"));
+if (hasCode && pkgs.length) {
+  if (!hasCi) rflag("standards", "medium", "no-ci", "No CI pipeline. Typecheck, lint, tests and build should run on every push and block a broken merge.");
+  if (has("next") && !files.some((f) => /(^|\/)(api\/)?health(z)?(\/route)?\.[jt]s$/.test(rel(f)))) rflag("standards", "low", "no-health-check", "No `/api/health` endpoint. Uptime monitors and deploys need one place that says the app and database are up.");
+  if (!other.includes("sentry") && !has("@highlight-run/next") && !has("@bugsnag/js") && !hasPrefix("@datadog/") && !has("@vercel/otel")) rflag("standards", "low", "no-error-monitoring", "No error monitoring (Sentry or similar). Crashes in production go unseen until a customer complains.");
+  if (has("next") && router.includes("app-router") && !files.some((f) => /(^|\/)app\/(.*\/)?(global-)?error\.(tsx|jsx|js)$/.test(rel(f)))) rflag("standards", "low", "no-error-boundary", "No `error.tsx` / `global-error.tsx`. A crash shows a blank or framework error screen instead of a calm retry.");
+  if (has("next") && !other.includes("env validation") && !files.some((f) => /(^|\/)env\.(ts|mjs|js)$/.test(rel(f)))) rflag("standards", "low", "no-env-validation", "No env validation. A missing key fails at runtime in front of a customer instead of at build.");
+  if (realEnv.length && !envExample) rflag("standards", "low", "no-env-example", "No `.env.example`, so a new developer can't tell which settings the app needs.");
+}
+const readiness = { ...scoreReadiness(readinessFindings), findings: readinessFindings };
+
 const middleware = files.filter((f) => /^(src\/)?(middleware|proxy)\.(ts|js)$/.test(rel(f))).map(rel);
 
 // ---------- conflicts ----------
@@ -314,6 +443,7 @@ const result = {
   git: { isRepo: git.isRepo, envIgnored },
   conflicts,
   redFlags: redFlags.sort((a, b) => ["high", "medium", "low"].indexOf(a.severity) - ["high", "medium", "low"].indexOf(b.severity)),
+  readiness,
   scanned: { codeFiles: files.length, truncated: files.length >= MAX_FILES },
   next:
     mode === "resume" ? "Read docs/nomsmin/progress.md and decisions.md, then continue the current phase."
@@ -334,6 +464,9 @@ if (!asMarkdown) {
     line("Admin routes", result.adminRoutes), line("Migrations", hasMigrations ? "yes" : "no"),
     "", "## Conflicts", ...(conflicts.length ? conflicts.map((c) => `- ${c.message}`) : ["- none"]),
     "", "## Red flags", ...(result.redFlags.length ? result.redFlags.map((f) => `- **${f.severity}** ${f.message}${f.files.length ? ` (${f.files.join(", ")})` : ""}`) : ["- none"]),
+    "", `## Launch readiness: ${readiness.score}/100 (${readiness.light})`,
+    ...readiness.areas.map((a) => `- **${a.label}:** ${a.score} (${a.light})`),
+    ...(readinessFindings.length ? ["", ...readinessFindings.slice().sort((a, b) => ["high", "medium", "low"].indexOf(a.severity) - ["high", "medium", "low"].indexOf(b.severity)).map((f) => `- **${f.severity}** [${f.area}] ${f.message}${f.files.length ? ` (${f.files.join(", ")})` : ""}`)] : []),
     "", `**Next:** ${result.next}`,
   ];
   console.log(out.join("\n"));

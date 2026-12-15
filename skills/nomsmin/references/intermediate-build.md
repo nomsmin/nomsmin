@@ -21,19 +21,19 @@ Intermediate gets the real back office a business runs on every day (staff accou
 
 ## Phase 0: Plan
 
-1. Ask setup questions 1, 2, 3, 5, 6, 8, 9 and 10 from `SKILL.md` (in one message for "decide for me", one at a time with the design questions for "customize now"; multi-tenant, add-ons and year-one size use their defaults, marked `(assumed)`). Load the industry pack if one fits. Then give the reality check from `SKILL.md` Step 2 and invent the design (`design-invention.md`).
+1. Ask setup questions 1 (with the goal), 2, 3, 5, 6, 8, 9 and 10 from `SKILL.md` (in one message for "decide for me", one at a time with the design questions for "customize now"; multi-tenant, add-ons and year-one size use their defaults, marked `(assumed)`). Load the industry pack if one fits. Then give the reality check from `SKILL.md` Step 2 and invent the design (`design-invention.md`).
 2. Generate the starter blueprint, then extend it with the pack's pages, tables and permissions:
    ```bash
    node <skill-dir>/scripts/blueprint.mjs init <project-dir> --level intermediate \
      --name "<Site Name>" --type store|booking|content|saas --preset <preset>
    ```
 3. Write `decisions.md` (`track: intermediate`) and `data-model.md` for the chosen modules only.
-4. Show the user `blueprint.html` (Map, Flow and the **Brand** tab, where the motion level is set) and get a go.
+4. Show the user `blueprint.html` (Roadmap first, then Map, Flow and the **Brand** tab, where the motion level is set) and get a go. Draft `content-plan.md` (`content.md`, Content plan) so the owner can start on words and photos while you build.
 
 ## Phase 1: Foundation & live screen
 
 Follow Advanced Phase 1 in `build-phases.md` without OpenTelemetry tracing and Docker Mailpit:
-1. Next.js App Router + TypeScript + Tailwind, Postgres + Drizzle, `src/env.ts`, the action result contract and error boundaries.
+1. Next.js App Router + TypeScript + Tailwind, Postgres + Drizzle with the pooled URL, a sized pool and query time limits (`performance.md`, Database connections), `src/env.ts`, the action result contract and error boundaries.
 2. `blueprint.mjs scaffold`: `theme.css`, `motion.css`, the `Reveal` component, `src/lib/motion.ts` (spring presets), `permissions.ts`, `incidents.ts` and the starter home page. Install `motion` and wrap the app in `<MotionConfig reducedMotion="user">`.
 3. Deploy to staging with its own database, add CI (typecheck, lint, tests) and error monitoring.
 - **Done when:** the branded home page runs on `localhost:3000` and on staging in light and dark mode, with its hero entrance, built from `visual-design.md` patterns and through the screenshot loop with nothing from the ban list left; there's a real favicon; `check-tokens.mjs` passes; CI is green; and a deliberately thrown error shows up in error monitoring.
@@ -62,7 +62,7 @@ Advanced Phase 5 (`payments-events.md`, `deployment-ops.md` Jobs, risk flags 2 a
 
 ## Phase 5: Content & customer side
 
-Advanced Phases 6 and 7 without the page composer: `content.md` (fixed-section pages, menus, media library, drafts, branding editor with the contrast check) and `customer-side.md` (account area, branded emails and icons, legal pages, SEO, accessibility pass).
+Advanced Phases 6 and 7 without the page composer: `content.md` (fixed-section pages, menus, media library, drafts, branding editor with the contrast check) and `customer-side.md` (account area, branded emails and icons, legal pages, analytics with the goal, spam protection, SEO, accessibility pass).
 - Finish the site's Intermediate motion and check it against `motion.md` (Reduced motion, Loops and performance, Done when).
 - Run the screenshot loop on every public page (`visual-design.md`) and fix until nothing from the ban list is left.
 - **Done when:** the owner can edit and publish a page's sections without code, a customer can sign up, buy, find their purchase in their account and get the emails, Lighthouse accessibility is 95 or higher on key pages, the sitemap validates, and the motion "Done when" list passes, including reduced motion and a 4x slower CPU.
@@ -71,7 +71,7 @@ Advanced Phases 6 and 7 without the page composer: `content.md` (fixed-section p
 
 Advanced Phase 8 in full: `launch-check.md`, `attack-tests.md`, `security.md` (Find, fix and retest), `deployment-ops.md` (4 to 6).
 - `blueprint.mjs scaffold-tests`, run the attack suite, fix and retest every high and critical finding, `ingest-results`, `certify`, `gate --certified`.
-- Performance budgets, contrast in both themes, backups with a tested restore, domain cutover and the rollback runbook, `security-report.md` and `admin-manual.md`.
+- Feature tests, performance budgets, a load test on staging, the placeholder, link and real-device checks (`launch-check.md`, 2 to 2c), `blueprint.mjs readiness`, contrast in both themes, backups with a tested restore, domain cutover and the rollback runbook, `security-report.md` and `admin-manual.md`, then `gate --certified --launch`.
 - **Done when:** the same as Advanced Phase 8: no open critical or high items, every user-only step listed, budgets met or explicitly waived, a restore tested, and the gate passes.
 
 ## Moving up to Advanced

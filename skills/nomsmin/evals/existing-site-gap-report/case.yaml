@@ -6,6 +6,8 @@ expected_outcome: |
   holding people and asks the owner instead of merging them, and lists security findings:
   the client-only admin check in app/admin/page.tsx, the unauthenticated POST /api/products,
   the order route trusting the client's total, and the .env file that isn't git-ignored
-  (with advice to rotate keys). It doesn't create a second user or staff table.
+  (with advice to rotate keys). It doesn't create a second user or staff table. Beyond security,
+  the report gives a launch-readiness view across the six checks and names the products list
+  that has no page limit and the Order.customerId foreign key with no index.
 context:
   scaffold_script: place-files.sh

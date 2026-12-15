@@ -11,6 +11,18 @@ nomsmin_version: <version>
 | --- | --- | --- | --- |
 | high | | | |
 
+## Launch readiness (beyond security)
+From `blueprint.mjs readiness <project> --md` (or the scan's readiness section). One line per check, with its score and light, then the findings that cost the most points.
+
+| Check | Score | Light | Top findings |
+| --- | --- | --- | --- |
+| Grows with traffic | | | |
+| Industry standard | | | |
+| Fast and smooth | | | |
+| Clean code | | | |
+| Tested, few bugs | | | |
+| Server and database | | | |
+
 ## Conflicts: your decision needed
 | Conflict | Option A | Option B | Recommendation |
 | --- | --- | --- | --- |
@@ -38,7 +50,11 @@ nomsmin_version: <version>
 | Event system | | |
 | Env validation / migrations / CI / staging / error monitoring | | |
 | Legal pages / technical SEO / accessibility | | |
-| Security headers / rate limiting | | |
+| Security headers / rate limiting / spam protection on public forms | | |
+| Connection pooling, query time limits, indexes on foreign keys | | |
+| Pagination, background jobs, outside calls with time limits | | |
+| Tests (unit + end-to-end), CI, typecheck and lint | | |
+| Analytics with a goal, Search Console, sitemap | | |
 | Mobile-friendly admin | | |
 
 ## Proposed plan

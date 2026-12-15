@@ -15,7 +15,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2c56c9">
-  <img alt="Version 1.4.2" src="https://img.shields.io/badge/version-1.4.2-2c56c9">
+  <img alt="Version 1.5.0" src="https://img.shields.io/badge/version-1.5.0-2c56c9">
   <img alt="Node 18+" src="https://img.shields.io/badge/node-18%2B-4a6b23">
 </p>
 
@@ -71,7 +71,8 @@ Every other install option is in [docs/install.md](docs/install.md).
 1. **One question first:** decide for me (three quick questions, change anything later), customize now (logo, colours, fonts with live previews, shape, dark mode and features, one at a time), rebuild from a link, or add to a project you already have.
 2. **A reality check.** Before any plan, Nomsmin tells you honestly what your idea takes: costs, legal issues, the hardest part and what to cut from version one. You decide.
 3. **Three design directions**, invented for your site, shown in the blueprint. Pick one, mix them, or say "surprise me".
-4. **Then the build,** one tested phase at a time.
+4. **Your roadmap.** Every step from idea to a live site, including the ones that aren't code (your domain and accounts, words and photos, legal review, Search Console, upkeep), each with who does it, how long, what it costs, and whether you can skip it.
+5. **Then the build,** one tested phase at a time.
 
 <br>
 
@@ -94,7 +95,8 @@ Before writing code, Nomsmin draws a blueprint of every page, button, permission
 - **Your brand, light and dark.** Interactive **Brand** studio in the blueprint with curated presets, logos, auto dark-mode palette, one-click WCAG contrast auto-fixer, fonts and fluid `clamp()` type scale (Heading, Medium heading, Small heading, Body 1, Body 2, Paragraph), exported straight to `theme.css`.
 - **Coding Brain & Maintenance Console.** Zero-dependency blast-radius (`impact`), token-budget `context`, `drift` audit, deterministic scaffolding, proof-backed test ingestion, and a plain-language **Maintenance** console storing every broken click and lesson learned.
 - **Your industry.** Packs for SaaS, gyms, salons, clinics, schools, restaurants and real estate.
-- **Your existing project.** It scans, writes a gap report, and builds on the auth you already have.
+- **Fast, steady and tested, not just safe.** Pooled database connections with time limits, indexes, pagination, background jobs, speed budgets measured with Lighthouse, a zero-dependency load test, and a feature test for every page and action. The release gate checks all of it.
+- **Your existing project.** It scans, writes a gap report with a security score and a launch-readiness score (speed, scale, database, tests, code), and builds on the auth you already have.
 
 The full tour is in [docs/features.md](docs/features.md).
 
@@ -107,6 +109,8 @@ Before launch, Nomsmin attacks your own staging site with tests generated from t
 The result is `security-report.md`. It opens with a plain-language summary and a score out of 100: Green, Amber or Red. Anything only you can do, like replacing a leaked key, is listed as a simple step.
 
 When the tests pass, it issues a 90-day certificate and a README badge. It confirms your own automated checklist passed. It is not an independent audit, and it says so.
+
+Next to it sits a **launch-readiness score** for the six things security doesn't cover: does it grow with traffic, is it set up to industry standard, is it fast and smooth, is the code clean, is it tested, and are the server and database connections sturdy. The release gate won't pass on a missed speed budget or a failing feature test unless you've signed off on why.
 
 <br>
 
