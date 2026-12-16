@@ -1,7 +1,7 @@
 {
   "name": "nomsmin",
   "displayName": "Nomsmin",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Plans and builds a complete, secure web system (Next.js, Postgres, admin panel with roles, 2FA and audit logs) one tested phase at a time, with a visual blueprint of every page and connection.",
   "author": {
     "name": "Noman Sadi",

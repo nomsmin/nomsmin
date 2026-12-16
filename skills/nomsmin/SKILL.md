@@ -3,7 +3,7 @@ name: nomsmin
 description: Plans and builds a complete, secure web system (Next.js front end, Postgres database, back end, and a full admin panel with roles, moderator permissions, 2FA and audit logs), one tested phase at a time with security built in from the start. Use this skill whenever someone wants to build an online store, SaaS, booking site, course platform, membership site, or any site that needs an admin panel, dashboard, back office, CMS, user management, roles and permissions, orders or payments, even if they only say "make me a website where I can manage my products/orders/users". Also use it to add an admin panel to an existing project, to audit an existing site against a full-system checklist (gap report with a security score and a launch-readiness score for speed, scale, database, tests and code), or to continue any project that has a docs/nomsmin/ folder. Skip for static landing pages with no backend, pure UI mockups, CLI tools, or libraries.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   author: Noman Sadi
   homepage: https://github.com/nomsmin/nomsmin
 ---
@@ -35,8 +35,9 @@ Everything Nomsmin decides lives in the user's project under `docs/nomsmin/`, so
 | `gap-report.md` | Existing projects only: what exists vs what Nomsmin expects |
 | `security-report.md` | A plain-language summary with a security score, then the findings, fixes, retests and steps only the user can do (`assets/security-report-template.md`) |
 | `admin-manual.md` | Plain-language handover manual for the site owner |
+| `mockups/`, `design-feedback.json`, `team.json`, `handoff.md` | Opt-in design review only: design rounds, the owner's notes and answers, which agent does which job, and the note for the next agent (`design-review.md`) |
 
-**On every start, look for `docs/nomsmin/progress.md` first** (or `docs/nodmin/` in projects started when this skill was called Nodmin; offer to rename the folder to `docs/nomsmin/` and `nodmin_version` to `nomsmin_version`). If it exists, read it with `decisions.md` and resume at the current phase. Don't re-ask setup questions that already have answers.
+**On every start, look for `docs/nomsmin/progress.md` first** (or `docs/nodmin/` in projects started when this skill was called Nodmin; offer to rename the folder to `docs/nomsmin/` and `nodmin_version` to `nomsmin_version`). If it exists, read it with `decisions.md` (and `handoff.md`, if another agent left one) and resume at the current phase. Don't re-ask setup questions that already have answers.
 
 ## Step 1: Detect the situation, then ask the first question
 
@@ -99,6 +100,8 @@ Basic asks its own 5 questions (`basic-build.md`) and Intermediate asks question
 **Then the roadmap.** Run `blueprint.mjs roadmap` and show the **Roadmap** tab: every step to a live site, including the ones only the user can do (domain and accounts in their name, words and photos, legal review, Search Console, upkeep), with what each costs and what can be skipped. Beginners should never wonder "what do I do next?".
 
 **Then the design.** Follow `design-invention.md`: write the concept, roll the design dice (`scripts/styles.mjs pick`), invent the key sections, and show 3 directions in the Brand tab. The same prompt twice should never give the same site.
+
+**Design review first (opt-in, never offered by default).** Only when the owner asks to review and mark up the design before the build, to design in Figma, to recreate an existing app in Figma, or to give the design and the build to different agents, read `design-review.md`. The build then starts only from a round the owner approved.
 
 ## Step 3: Build order
 

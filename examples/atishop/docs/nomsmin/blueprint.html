@@ -690,6 +690,7 @@ select.area { border: 1px solid var(--line); background: var(--surface-2); borde
     const designCard = !dz ? "" : `<article class="card">
         <div class="b-bar"><div><h3 style="margin:0">Design directions</h3><span class="muted" style="font-size:13px">${esc(dz.concept || "Invented from the style library for this site.")}${Array.isArray(dz.mix) && dz.mix.length ? ` · mixed from ${dz.mix.map(esc).join(", ")}` : ""}</span></div>
         ${dz.chosen ? `<span class="b-chosen">Chosen: ${esc(dz.chosen)}</span>` : `<span class="muted" style="font-size:12px">Tell your agent which one to build, or how to mix them.</span>`}</div>
+        ${dz.review && typeof dz.review === "object" ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Design review (${dz.review.mode === "figma" ? "in Figma" : "on the review page"}): ${dz.review.approved ? `approved ${esc(dz.review.approved.round)} on ${esc(dz.review.approved.date)}` : `round ${esc(dz.review.round || "v1")}, ${Number(dz.review.open) || 0} open note${Number(dz.review.open) === 1 ? "" : "s"}`}</p>` : ""}
         <div class="b-dirs">${dirs.map((d, i) => `<div class="b-dir${d.name === dz.chosen ? " on" : ""}">
           <div class="b-dir-head"><b>${esc(d.name || "Direction " + (i + 1))}</b><span class="muted">${esc([d.shape, d.type].filter(Boolean).join(" · "))}</span></div>
           ${d.summary ? `<p>${esc(d.summary)}</p>` : ""}
