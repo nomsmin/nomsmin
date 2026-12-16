@@ -54,6 +54,7 @@ multi_tenant: false | true
 - **Signature moment:**
 - **Human touches:**
 - **Feedback:** rating 1-5 · sent to Nomsmin? yes / no · saved to the user's own library? yes / no
+- **Design review (opt-in, design-review.md):** off / review page / Figma (file link) · starts from: new design / the app as built · team: one agent / design = ..., build = ... · approved round and date
 
 ## Stack (defaults from architecture.md unless changed)
 | Concern | Choice | Why it differs from the default (if it does) |

@@ -449,7 +449,10 @@ function validate(bp) {
     if (dz.directions !== undefined && !Array.isArray(dz.directions)) errors.push("design.directions must be a list");
     for (const [i, d] of (Array.isArray(dz.directions) ? dz.directions : []).entries()) if (!d || !d.name) errors.push(`design.directions[${i}] needs a name`);
     if (dz.chosen && !(dz.directions || []).some((d) => d && d.name === dz.chosen)) warnings.push(`design.chosen "${dz.chosen}" isn't one of the directions`);
-    if (/#[0-9a-f]{3,8}\b/i.test(JSON.stringify(dz))) warnings.push("design: directions describe colour roles; the site's colours live in brand.colors");
+    const rv = dz.review;
+    if (rv !== undefined && (typeof rv !== "object" || rv === null)) errors.push("design.review must be an object (written by design-review.mjs)");
+    else if (rv && rv.mode !== undefined && !["board", "figma"].includes(rv.mode)) warnings.push(`design.review.mode "${rv.mode}" isn't board or figma`);
+    if (/#[0-9a-f]{3,8}\b/i.test(JSON.stringify({ ...dz, review: undefined }))) warnings.push("design: directions describe colour roles; the site's colours live in brand.colors");
   }
   return { errors, warnings };
 }
@@ -1417,6 +1420,7 @@ function clientApp(BP) {
     const designCard = !dz ? "" : `<article class="card">
         <div class="b-bar"><div><h3 style="margin:0">Design directions</h3><span class="muted" style="font-size:13px">${esc(dz.concept || "Invented from the style library for this site.")}${Array.isArray(dz.mix) && dz.mix.length ? ` · mixed from ${dz.mix.map(esc).join(", ")}` : ""}</span></div>
         ${dz.chosen ? `<span class="b-chosen">Chosen: ${esc(dz.chosen)}</span>` : `<span class="muted" style="font-size:12px">Tell your agent which one to build, or how to mix them.</span>`}</div>
+        ${dz.review && typeof dz.review === "object" ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Design review (${dz.review.mode === "figma" ? "in Figma" : "on the review page"}): ${dz.review.approved ? `approved ${esc(dz.review.approved.round)} on ${esc(dz.review.approved.date)}` : `round ${esc(dz.review.round || "v1")}, ${Number(dz.review.open) || 0} open note${Number(dz.review.open) === 1 ? "" : "s"}`}</p>` : ""}
         <div class="b-dirs">${dirs.map((d, i) => `<div class="b-dir${d.name === dz.chosen ? " on" : ""}">
           <div class="b-dir-head"><b>${esc(d.name || "Direction " + (i + 1))}</b><span class="muted">${esc([d.shape, d.type].filter(Boolean).join(" · "))}</span></div>
           ${d.summary ? `<p>${esc(d.summary)}</p>` : ""}

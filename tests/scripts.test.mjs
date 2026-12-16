@@ -713,3 +713,102 @@ test("launch evidence: ingest-perf, feature tests and gate --launch; roadmap tic
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+const drScript = path.join(root, "skills", "nomsmin", "scripts", "design-review.mjs");
+
+test("design review: board, notes, answers, approval gate, team and handoff", () => {
+  const dir = tmpDir("nomsmin-dr-");
+  try {
+    const docs = path.join(dir, "docs", "nomsmin");
+    assert.equal(runNode(drScript, ["board", dir]).status, 1, "no mockups yet");
+    fs.mkdirSync(path.join(docs, "mockups", "v1"), { recursive: true });
+    fs.writeFileSync(path.join(docs, "mockups", "v1", "home.html"), "<!doctype html><html><head><title>x</title></head><body><h1>Hi</h1><script>/* </script> test */</script></body></html>");
+    fs.copyFileSync(exampleBp, path.join(docs, "blueprint.json"));
+    const b = runNode(drScript, ["board", dir]);
+    assert.equal(b.status, 0, b.stderr);
+    const html = fs.readFileSync(path.join(docs, "design-review.html"), "utf8");
+    assert.ok(!html.includes("</script> test"), "mockup HTML is escaped inside the page's data");
+    assert.match(html, /Add notes/);
+
+    const exp = path.join(dir, "notes.json");
+    fs.writeFileSync(exp, JSON.stringify({ round: "v1", approved: false, notes: [
+      { page: "home", view: "desktop", x: 0.5, y: 120, unit: "px", target: { tag: "h1", text: "Hi", selector: "h1" }, text: "Bigger headline" },
+      { page: "home", view: "phone", text: "Too much space" }, { page: "home", text: "  " } ] }));
+    assert.match(runNode(drScript, ["import", dir, exp]).stdout, /Added 2 notes/);
+    assert.match(runNode(drScript, ["import", dir, exp]).stdout, /Added 0 notes/, "importing twice adds nothing");
+    assert.match(runNode(drScript, ["note", dir, "--page", "home", "--text", "Use our real prices"]).stdout, /n3/);
+    const ap = runNode(drScript, ["approve", dir]);
+    assert.equal(ap.status, 1); assert.match(ap.stderr, /3 notes are still open/);
+    assert.equal(runNode(drScript, ["answer", dir, "n2", "--status", "kept"]).status, 1, "kept needs a reason");
+    for (const [id, st] of [["n1", "fixed"], ["n2", "kept"], ["n3", "fixed"]]) assert.equal(runNode(drScript, ["answer", dir, id, "--status", st, "--reply", "Done in v2"]).status, 0);
+    fs.mkdirSync(path.join(docs, "mockups", "v2"));
+    fs.copyFileSync(path.join(docs, "mockups", "v1", "home.html"), path.join(docs, "mockups", "v2", "home.html"));
+    assert.equal(runNode(drScript, ["board", dir]).status, 0);
+    assert.match(fs.readFileSync(path.join(docs, "design-review.html"), "utf8"), /"earlier":\[\{/, "v2 page carries the v1 answers");
+    assert.equal(runNode(drScript, ["handoff", dir, "--to", "build"]).status, 1, "no handoff to build before approval");
+    assert.equal(runNode(drScript, ["approve", dir]).status, 0);
+    const bp = JSON.parse(fs.readFileSync(path.join(docs, "blueprint.json"), "utf8"));
+    assert.equal(bp.design.review.approved.round, "v2");
+    assert.equal(runNode(bpScript, ["validate", path.join(docs, "blueprint.json")]).status, 0);
+
+    assert.match(runNode(drScript, ["team", dir, "--design", "gemini-cli", "--build", "claude-code"]).stdout, /design: Gemini CLI/);
+    const h = runNode(drScript, ["handoff", dir, "--to", "build"]);
+    assert.equal(h.status, 0, h.stderr);
+    assert.match(h.stdout, /open Claude Code .*\/nomsmin continue/);
+    const md = fs.readFileSync(path.join(docs, "handoff.md"), "utf8");
+    assert.match(md, /\*\*From:\*\* Gemini CLI/); assert.match(md, /mockups\/v2/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("design review in Figma: pull open comments, reply to answered ones, never print the token", async () => {
+  const http = await import("node:http");
+  const { spawn } = await import("node:child_process");
+  const posted = [];
+  const srv = http.createServer((req, res) => {
+    let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
+      const send = (o, code = 200) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
+      if (req.headers["x-figma-token"] !== "secret-tok") return send({ err: "no" }, 403);
+      const u = new URL(req.url, "http://x");
+      if (u.pathname === "/v1/me") return send({ id: "me", handle: "agent" });
+      if (u.pathname === "/v1/files/KEY1234567890") return send({ document: { children: [{ id: "0:1", name: "v1", children: [{ id: "1:2", name: "Home (desktop)" }] }] } });
+      if (u.pathname.endsWith("/comments") && req.method === "GET") return send({ comments: [
+        { id: "c1", message: "Hero too small", client_meta: { node_id: "1:2" }, user: { id: "u" } },
+        { id: "c2", message: "done already", resolved_at: "2026-01-01", user: { id: "u" } },
+        { id: "c3", message: "agent reply", user: { id: "me" } }] });
+      if (u.pathname.endsWith("/comments") && req.method === "POST") { posted.push(JSON.parse(body)); return send({ id: "r1" }); }
+      send({}, 404);
+    });
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const env = { ...process.env, FIGMA_API: `http://127.0.0.1:${srv.address().port}`, FIGMA_TOKEN: "secret-tok" };
+  const run = (args, e = env) => new Promise((resolve) => {
+    const p = spawn(process.execPath, [drScript, ...args], { env: e });
+    let out = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
+    p.on("close", (status) => resolve({ status, out }));
+  });
+  const dir = tmpDir("nomsmin-drf-");
+  try {
+    assert.equal((await run(["figma", "pull", dir])).status, 1, "no file linked");
+    assert.equal((await run(["figma", "link", dir, "--file", "https://www.figma.com/design/KEY1234567890/App?node-id=1-2"])).status, 0);
+    const bad = await run(["figma", "check", dir], { ...env, FIGMA_TOKEN: "wrong" });
+    assert.equal(bad.status, 1); assert.match(bad.out, /expired|scope/);
+    const pull = await run(["figma", "pull", dir]);
+    assert.equal(pull.status, 0, pull.out);
+    assert.match(pull.out, /Pulled 1 new comment/);
+    assert.match(pull.out, /n1 \[v1\] Home \(desktop\)/);
+    assert.match((await run(["figma", "pull", dir])).out, /Pulled 0 new/);
+    assert.equal((await run(["answer", dir, "n1", "--status", "fixed", "--reply", "Fixed in v2: bigger hero"])).status, 0);
+    const rep = await run(["figma", "reply", dir]);
+    assert.equal(rep.status, 0, rep.out);
+    assert.deepEqual(posted, [{ message: "Fixed in v2: bigger hero", comment_id: "c1" }]);
+    await run(["figma", "reply", dir]);
+    assert.equal(posted.length, 1, "each comment is answered once");
+    const saved = fs.readFileSync(path.join(dir, "docs", "nomsmin", "design-feedback.json"), "utf8");
+    assert.ok(!saved.includes("secret-tok") && !pull.out.includes("secret-tok") && !rep.out.includes("secret-tok"), "the token is never written or printed");
+  } finally {
+    srv.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

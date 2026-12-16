@@ -34,6 +34,7 @@ Some of the best design resources are libraries, sites or paid MCP servers rathe
 | **Details.so** | Paid (MCP included in paid plans) | If the owner has its MCP connected, the design step can search real section examples (`design-reference.md`). Impeccable still owns direction |
 | **Annnimate** (GSAP animations) | Paid | Marketing pages only, if the owner already pays for it. Emil's skills and `motion.md` still set the rules |
 | **Osmo** (The Vault) | Paid; its terms forbid redistribution | Same as Annnimate: members can use Vault pieces on their own marketing pages. Nomsmin never copies them in |
+| **Figma MCP server** (Figma's own plugin and skills) | Needs a Full seat on a paid plan, or the Education plan; writing is a beta | Opt-in design review in Figma only (`design-review.md`). Nomsmin calls Figma's tools and follows Figma's skills for drawing; it never replaces them |
 
 ## ECC (Everything Claude Code) skills
 

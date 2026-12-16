@@ -100,6 +100,12 @@ Your own choices always win: colours, fonts, logo, corner shape, light or dark, 
 - A Framer-level visual standard (`visual-design.md`), learned from real Framer templates: a style system to commit to (base, exact opposite, one vivid accent, one shape, display type, a signature element), accent-only borders, two-tone headlines, a hover library and six scroll reveals in the scaffold (`motion.md`), a ban list of AI giveaways, a section pattern library (bento grids, sticky scroll stories, editorial lists, statement heroes), big tight display type, and a screenshot loop (`scripts/screenshot.mjs`) that captures desktop and phone in light and dark so the agent checks and fixes its own design.
 - Impeccable and Emil Kowalski's skills own visual direction and motion when installed.
 
+**Review the design before the build (opt-in).** Nomsmin never offers this to beginners, but if you ask, it designs your key pages as mockups first and makes a review page where you click anything and type what's wrong, on desktop or phone (`scripts/design-review.mjs`). It revises in rounds (v1, v2 ...), answers every note in plain words, and builds only from the round you approve, then compares the built pages with it. You can also:
+
+- **Review in Figma.** With Figma's own MCP server connected, the design goes into a Figma file, your Figma comments become the notes, and the agent replies under each one. It needs a Full seat on a paid Figma plan, or the Education plan.
+- **Start from the app you already have.** Nomsmin recreates it 1:1 in Figma (or as screenshots) as round 1, so you can mark what to change from there.
+- **Split the work between agents.** For example, Gemini CLI does the design rounds and Claude Code builds. A handoff note tells the next agent exactly where to pick up.
+
 ## Local by default
 
 bKash, SSLCommerz, cash on delivery, ৳ formatting and Bangla fonts are first-class, alongside Stripe.
