@@ -21,7 +21,11 @@
 
 <br>
 
-<!-- DEMO GIF: not recorded yet. Record a run from "I want a shop" to the blueprint, save it as docs/assets/demo.gif, and place it here. -->
+<p align="center">
+  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Demo: one prompt, build a system for running a school, becomes a blueprint, ten tested build phases, and SkoolTech, a finished school website with an admin panel." width="100%"></a>
+</p>
+
+<p align="center"><sub>One prompt in, a finished school system out: <a href="docs/assets/demo.mp4">watch the full video (MP4)</a>. If it helps you, a ⭐ helps others find it.</sub></p>
 
 <br>
 
