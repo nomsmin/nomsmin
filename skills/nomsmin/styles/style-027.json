@@ -1,0 +1,152 @@
+{
+  "status": "active",
+  "id": "style-027",
+  "name": "Soft Home",
+  "tags": [
+    "furniture",
+    "home",
+    "decor",
+    "ecommerce",
+    "store",
+    "interior",
+    "lifestyle",
+    "warm",
+    "light",
+    "soft"
+  ],
+  "mood": "Warm and homey: soft studio photos, an en-dash headline, offer tiles and a room you can shop by tapping.",
+  "sources": [
+    {
+      "url": "https://beetlepro.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): soft studio product photos, en-dash two-line headline, hero mini product cards, one-time welcome code, offer tiles, shop-the-look hotspots."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "primary button",
+      "offer pills"
+    ],
+    "moments": [
+      "rounded photo tiles with text on them",
+      "one dark button style"
+    ],
+    "image_treatment": "Soft, warm studio and room photos"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Regular sans, second line starts with an en-dash",
+    "labels": "Small muted captions",
+    "numbers": "Prices and discounts in the body face"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Headline left, product photo right, two mini product cards under the headline",
+      "media": "Studio photo",
+      "type": "En-dash headline",
+      "motion": "Rise blur",
+      "interaction": "Shop now",
+      "uses": [
+        "split-text-media",
+        "hero-product-cards"
+      ]
+    },
+    "offer": {
+      "layout": "Bestsellers grid",
+      "media": "Product photos",
+      "type": "Names and prices",
+      "motion": "Rise",
+      "interaction": "Save",
+      "uses": [
+        "product-grid-tiles",
+        "hover-zoom"
+      ]
+    },
+    "feature": {
+      "layout": "Offer tiles",
+      "media": "Room photos",
+      "type": "Text on photos",
+      "motion": "Rise",
+      "interaction": "Shop the offer",
+      "uses": [
+        "offer-tiles"
+      ]
+    },
+    "work": {
+      "layout": "Shop the look",
+      "media": "One room photo with hotspots",
+      "type": "Small cards",
+      "motion": "Fade",
+      "interaction": "Tap a hotspot",
+      "uses": [
+        "shop-the-look"
+      ]
+    },
+    "about": {
+      "layout": "Made with heart: the workshop",
+      "media": "Workshop photo",
+      "type": "Sans",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "testimonials": {
+      "layout": "Customer reviews",
+      "media": "Product thumbnails",
+      "type": "Quote",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "cta": {
+      "layout": "First-order code, once",
+      "media": "Photo",
+      "type": "Sans",
+      "motion": "Fade",
+      "interaction": "Copy code",
+      "uses": [
+        "welcome-offer-modal"
+      ]
+    }
+  },
+  "signature": [
+    "A room photo you can shop by tapping",
+    "Offers written on the photos themselves"
+  ],
+  "motion": {
+    "personality": "Soft and settled",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "Who made it and how long it took",
+    "Real measurements next to every photo"
+  ],
+  "donts": [
+    "Don't show the offer pop-up on first paint",
+    "Don't use harsh white studio light",
+    "Don't put more than three offers on the home page"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "halftone-imagery",
+    "visible-grid-lines"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

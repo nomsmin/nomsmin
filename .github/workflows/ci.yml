@@ -54,6 +54,14 @@ jobs:
       - name: Validate the style library
         run: node skills/nomsmin/scripts/styles.mjs validate
 
+      - name: Style gallery is up to date
+        run: |
+          node skills/nomsmin/scripts/styles.mjs gallery --out /tmp/styles-gallery.html
+          diff -q /tmp/styles-gallery.html docs/styles/index.html || (echo "Run: node skills/nomsmin/scripts/styles.mjs gallery --out docs/styles/index.html" && exit 1)
+
+      - name: AI box tools build from the example
+        run: node skills/nomsmin/scripts/blueprint.mjs ai-tools examples/atishop
+
       - name: Validate example blueprint
         run: node skills/nomsmin/scripts/blueprint.mjs validate skills/nomsmin/assets/blueprint-example.json
 

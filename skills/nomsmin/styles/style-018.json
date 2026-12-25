@@ -1,0 +1,154 @@
+{
+  "status": "active",
+  "id": "style-018",
+  "name": "Grand Arrival",
+  "tags": [
+    "hotel",
+    "boutique-hotel",
+    "villa",
+    "resort",
+    "hospitality",
+    "travel",
+    "luxury",
+    "romantic",
+    "light",
+    "serif"
+  ],
+  "mood": "Slow and romantic: a moody landscape, the name in a tall serif across the bottom, and pairs of photos that feel like a travel journal.",
+  "sources": [
+    {
+      "url": "https://bellevoire.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): full-bleed landscape with a huge serif name on the bottom edge, two-line headings with an italic second line, asymmetric photo pairs and a line drawing."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "booking button",
+      "thin line drawings"
+    ],
+    "moments": [
+      "a full-bleed hero",
+      "warm greige body"
+    ],
+    "image_treatment": "Moody, warm, natural light"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "serif-editorial",
+    "case": "title",
+    "headline": "Two-line serif headings, second line italic",
+    "labels": "Tiny centred captions",
+    "numbers": "Room counts and nights in the serif"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed landscape with the name huge on the bottom edge",
+      "media": "Photo or slow video",
+      "type": "High-contrast serif wordmark",
+      "motion": "Rise blur",
+      "interaction": "Book a stay",
+      "uses": [
+        "full-bleed-media",
+        "wordmark-over-photo",
+        "video-background"
+      ]
+    },
+    "about": {
+      "layout": "Welcome text between asymmetric photo pairs",
+      "media": "Arched windows, doors, details",
+      "type": "Serif with italic line",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "serif-accent-line",
+        "photo-grid-hero"
+      ]
+    },
+    "offer": {
+      "layout": "Rooms in a side-scrolling row",
+      "media": "Room photos",
+      "type": "Room names, from-price",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards",
+        "hover-zoom"
+      ]
+    },
+    "feature": {
+      "layout": "Personalised services list",
+      "media": "Small photos",
+      "type": "Serif with italic line",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "schedule": {
+      "layout": "Activities nearby",
+      "media": "Photos",
+      "type": "Small titles",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "bento-grid"
+      ]
+    },
+    "cta": {
+      "layout": "Banner photo with one line and the booking form",
+      "media": "Wide photo",
+      "type": "Serif",
+      "motion": "Rise",
+      "interaction": "Dates and guests",
+      "uses": [
+        "form-in-cta"
+      ]
+    },
+    "footer": {
+      "layout": "Name and address, small",
+      "media": "None",
+      "type": "Serif",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "The hotel's name as tall as the horizon",
+    "A hand-drawn line connecting photo pairs"
+  ],
+  "motion": {
+    "personality": "Slow, like a deep breath",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "The host's favourite nearby walk",
+    "Breakfast times written as a sentence, not a table"
+  ],
+  "donts": [
+    "Don't use bright saturated photos",
+    "Don't put prices in the hero",
+    "Don't use sans headlines"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "halftone-imagery",
+    "mascot-sticker"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

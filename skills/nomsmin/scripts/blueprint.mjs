@@ -13,8 +13,9 @@
 //   node blueprint.mjs drift          <project-dir>
 //   node blueprint.mjs theme-css      <project-dir | blueprint.json> [--out <file>]
 //   node blueprint.mjs scaffold       <project-dir> [--dry-run] [--force]
-//   node blueprint.mjs scaffold-tests <project-dir | blueprint.json> [--kind security|features] [--out <file>]
+//   node blueprint.mjs scaffold-tests <project-dir | blueprint.json> [--kind security|features|integration|ai] [--out <file>]
 //   node blueprint.mjs ingest-results <project-dir> <vitest-or-playwright-report.json> [--kind security|features] [--target <url>]
+//   node blueprint.mjs ai-tools       <project-dir | blueprint.json>   (writes docs/nomsmin/ai-tools.json for the dashboard AI box)
 //   node blueprint.mjs ingest-perf    <project-dir> <lighthouse.json | load-test.json> [--page <name>]
 //   node blueprint.mjs readiness      <project-dir> [--md]   (six launch checks beyond security; writes readiness.json)
 //   node blueprint.mjs roadmap        <project-dir | blueprint.json> [--out <file>]   (writes docs/nomsmin/roadmap.md)
@@ -40,6 +41,7 @@ import {
 } from "./brain.mjs";
 import { buildReadiness, readinessMarkdown, ingestPerf, readinessGateFailures } from "./readiness.mjs";
 import { buildRoadmap, renderRoadmapMd } from "./roadmap.mjs";
+import { aiBoxChecks, aiToolsManifest, renderAiTests, renderIntegrationTests } from "./ai-box.mjs";
 import { spawnSync } from "node:child_process";
 
 const argv = process.argv.slice(2);
@@ -74,7 +76,7 @@ const AREAS = ["storefront", "account", "admin", "system"];
 const AREA_ACCESS = { storefront: "public", account: "user", admin: "staff", system: "system" };
 
 function usage(code = 1) {
-  console.log("Usage: node blueprint.mjs <init|init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|ingest-perf|readiness|roadmap|incident|gate|tests|certify> <project-dir|blueprint.json> [options]");
+  console.log("Usage: node blueprint.mjs <init|init-lean|validate|render|slice|context|impact|brief|check|drift|theme-css|scaffold|scaffold-tests|ingest-results|ingest-perf|readiness|roadmap|incident|gate|tests|certify|ai-tools> <project-dir|blueprint.json> [options]");
   process.exit(code);
 }
 if (!cmd || !target || ["-h", "--help"].includes(cmd)) usage(cmd ? 0 : 1);
@@ -125,7 +127,7 @@ function normalise(bp) {
     if (!n.area) n.area = ["page", "action"].includes(n.type) ? "storefront" : "system";
     if (["page", "action"].includes(n.type) && !n.access) n.access = AREA_ACCESS[n.area] || "public";
   }
-  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null, design: bp.design || null, roadmap: bp.roadmap || null }, nodes, links, byId, out, inn };
+  return { meta: { site: bp.site || "Untitled site", track: normaliseTrack(bp.track), updated: bp.updated || "", description: bp.description || "", brand: bp.brand || null, design: bp.design || null, roadmap: bp.roadmap || null, ai_box: bp.ai_box }, nodes, links, byId, out, inn };
 }
 const BP = normalise(raw);
 const TRACK = trackInfo(BP.meta.track);
@@ -444,6 +446,8 @@ function validate(bp) {
     if (r.bad) errors.push(`brand (${r.theme}): "${r.fg}" or "${r.bg}" isn't a #hex colour`);
     else if (!r.ok) warnings.push(`brand (${r.theme}): ${r.name} is ${r.ratio.toFixed(2)}:1 on its background, needs ${r.min}:1 (${r.fg} on ${r.bg})`);
   }
+  const ai = aiBoxChecks(bp, bp.meta.ai_box);
+  errors.push(...ai.errors); warnings.push(...ai.warnings);
   const dz = bp.meta.design;
   if (dz) {
     if (dz.directions !== undefined && !Array.isArray(dz.directions)) errors.push("design.directions must be a list");
@@ -2114,8 +2118,8 @@ if (IS_INIT) {
   console.log(res.text);
 } else if (cmd === "scaffold-tests") {
   const kind = opt("kind") || "security";
-  if (!["security", "features"].includes(kind)) { console.error("--kind is security or features"); process.exit(1); }
-  const testCode = kind === "features" ? renderFeatureTests(BP) : renderScaffoldTests(BP, requiredChecks);
+  if (!["security", "features", "integration", "ai"].includes(kind)) { console.error("--kind is security, features, integration or ai"); process.exit(1); }
+  const testCode = kind === "features" ? renderFeatureTests(BP) : kind === "integration" ? renderIntegrationTests(BP) : kind === "ai" ? renderAiTests(BP) : renderScaffoldTests(BP, requiredChecks);
   if (opt("out")) {
     const outFile = path.resolve(opt("out"));
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -2127,8 +2131,8 @@ if (IS_INIT) {
 } else if (cmd === "ingest-results") {
   const reportFile = rest.find((a) => !a.startsWith("--"));
   if (!reportFile) { console.error("Usage: blueprint.mjs ingest-results <project-dir> <vitest-or-playwright.json> [--target <url>]"); process.exit(1); }
-  const kind = opt("kind") || "";
-  if (kind && !["security", "features"].includes(kind)) { console.error("--kind is security or features"); process.exit(1); }
+  const kind = ["integration", "ai"].includes(opt("kind")) ? "features" : opt("kind") || "";
+  if (kind && !["security", "features"].includes(kind)) { console.error("--kind is security or features (integration and ai tests count as features)"); process.exit(1); }
   const res = ingestTestResults(projectDir, docsDir, path.resolve(reportFile), { targetUrl: opt("target") || "", kind });
   console.log(`✓ Ingested ${res.total} ${res.kind === "features" ? "feature" : "security"} test result(s) (${res.passed} passed, ${res.failed} failed${res.gitSha ? `, commit ${res.gitSha}` : ""}; ${res.kept} earlier result(s) kept) → ${path.relative(process.cwd(), res.outPath)}`);
 } else if (cmd === "ingest-perf") {
@@ -2185,6 +2189,16 @@ if (IS_INIT) {
   const gateRes = runReleaseGate(BP, v, projectDir, docsDir, driftRes, { certified: flag("certified"), launch: flag("launch"), extraFailures: readinessGateFailures(docsDir, { launch: flag("launch") }) });
   console.log(gateRes.text);
   process.exit(gateRes.ok ? 0 : 2);
+} else if (cmd === "ai-tools") {
+  if (v.errors.length) { console.error(`Fix the blueprint first:\n${v.errors.map((e) => "  ✗ " + e).join("\n")}`); process.exit(1); }
+  const m = aiToolsManifest(BP, BP.meta.ai_box, NOMSMIN_VERSION);
+  const outFile = path.join(docsDir, "ai-tools.json");
+  fs.mkdirSync(docsDir, { recursive: true });
+  fs.writeFileSync(outFile, JSON.stringify(m, null, 2) + "\n");
+  console.log(`✓ AI box: ${m.tools.length} tool(s)${m.settings.enabled ? "" : " (ai_box is off: set \"ai_box\": { \"enabled\": true } to build it)"}, ${m.blocked.length} blocked.`);
+  for (const t of m.tools) console.log(`  ${t.confirm === "typed" ? "⌨" : t.confirm === "preview" ? "◐" : "○"} ${t.name.padEnd(28)} needs ${t.permissions.join(", ")}${t.writes.length ? ` · changes ${t.writes.join(", ")}` : " · read only"}`);
+  for (const b of m.blocked) console.log(`  ✗ ${b.action}: never (${b.why})`);
+  console.log(`Wrote ${path.relative(process.cwd(), outFile)}`);
 } else if (cmd === "tests") {
   console.log(renderTestChecklist(BP));
 } else if (cmd === "certify") {

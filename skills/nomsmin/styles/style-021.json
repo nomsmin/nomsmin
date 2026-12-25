@@ -1,0 +1,157 @@
+{
+  "status": "active",
+  "id": "style-021",
+  "name": "Main Stage",
+  "tags": [
+    "conference",
+    "event",
+    "summit",
+    "festival",
+    "tickets",
+    "speakers",
+    "tech",
+    "bold",
+    "high-contrast",
+    "poster"
+  ],
+  "mood": "Urgent and poster-like: black-and-white crowds, condensed capitals with one phrase in the accent, and a countdown on a departure board.",
+  "sources": [
+    {
+      "url": "https://sumvia.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): b&w crowd hero, condensed capitals with one accent phrase, dot-matrix countdown card, giant cut-off name with a circle behind a letter."
+    }
+  ],
+  "color_pattern": {
+    "base": "grey",
+    "contrast": "high",
+    "accent_use": [
+      "one phrase per headline",
+      "ticket button",
+      "the circle behind the name"
+    ],
+    "moments": [
+      "black-and-white photos",
+      "colour-blocked program cards (ink, accent, paper)"
+    ],
+    "image_treatment": "Black and white"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Condensed capitals, one phrase in the accent",
+    "labels": "Bracketed numbers [03] and small capitals",
+    "numbers": "Dot-matrix countdown and dates"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Crowd photo with headline left and a countdown card right; giant name cut off at the bottom",
+      "media": "Black-and-white crowd photo",
+      "type": "Condensed capitals",
+      "motion": "Rise",
+      "interaction": "Get your pass",
+      "uses": [
+        "full-bleed-media",
+        "condensed-caps",
+        "dot-matrix-data",
+        "live-timer",
+        "bw-photography"
+      ]
+    },
+    "about": {
+      "layout": "The summit story with audience rows",
+      "media": "None",
+      "type": "Condensed",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "offer": {
+      "layout": "Program as colour-blocked stacked cards",
+      "media": "None",
+      "type": "Condensed",
+      "motion": "Tilt up",
+      "interaction": "None",
+      "uses": [
+        "sticky-stack"
+      ]
+    },
+    "team": {
+      "layout": "Speakers grid with index chips",
+      "media": "Black-and-white portraits",
+      "type": "Names",
+      "motion": "Rise",
+      "interaction": "Hover to colour",
+      "uses": [
+        "grey-to-colour",
+        "mono-labels"
+      ]
+    },
+    "schedule": {
+      "layout": "Three days, tabbed",
+      "media": "None",
+      "type": "Times in dot-matrix",
+      "motion": "Rise",
+      "interaction": "Switch day",
+      "uses": [
+        "reason-tabs",
+        "dot-matrix-data"
+      ]
+    },
+    "results": {
+      "layout": "Numbers from last year",
+      "media": "None",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "cta": {
+      "layout": "Ticket tiers",
+      "media": "None",
+      "type": "Condensed",
+      "motion": "Rise",
+      "interaction": "Buy",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    }
+  },
+  "signature": [
+    "A countdown that looks like a departure board",
+    "The event name cut off huge with one accent circle"
+  ],
+  "motion": {
+    "personality": "Punchy",
+    "reveals": [
+      "tilt-up",
+      "count-up"
+    ],
+    "hovers": [
+      "grey-to-colour",
+      "arrow-chip"
+    ]
+  },
+  "human_touches": [
+    "Speakers' one-line hot takes under their names",
+    "Last year's real attendance numbers"
+  ],
+  "donts": [
+    "Don't use colour photos",
+    "Don't use more than one accent phrase per heading",
+    "Don't let the countdown run past the event (switch to 'on now' or 'see you next year')"
+  ],
+  "clashes_with": [
+    "soft-gradient-backdrop",
+    "blob-display"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

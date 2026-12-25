@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomsmin styles: 30 design starting points</title>
+<meta name="description" content="Every design style Nomsmin can mix when it designs a site: 30 styles learned from top templates, described as patterns so your own brand colours are always used.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter+Tight:wght@400;500;700;800&family=Martian+Mono:wght@400&display=swap">
+<style>
+:root{--ink:#0b0b0d;--body:#47474e;--muted:#8d8d95;--line:#e6e6e8;--tint:#f5f5f3;--blue:#0000fd;--serif:"Fraunces",Georgia,serif;--sans:"Inter Tight",system-ui,sans-serif;--mono:"Martian Mono",ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--sans)}
+a{color:inherit}header,main,footer{max-width:1312px;margin:0 auto;padding:0 24px}
+header{padding-top:40px}.back{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:none}
+h1{font:400 clamp(40px,6vw,76px)/1.02 var(--serif);letter-spacing:-.02em;margin:24px 0 12px;max-width:16ch}
+.lede{color:var(--body);max-width:62ch;margin:0 0 28px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.filters button{font:12px var(--mono);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;padding-bottom:64px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.card[hidden]{display:none}
+.pv{aspect-ratio:16/10;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.base-light{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}.base-dark{background:#111114;color:#f4f4f0}.base-grey{background:#e9e9e6;color:var(--ink)}
+.pv-nav{display:flex;align-items:center;gap:8px}.pv-nav i{width:18px;height:18px;border-radius:var(--r);background:currentColor;opacity:.85}
+.pv-nav span{height:4px;width:22px;background:currentColor;opacity:.3;border-radius:2px}.pv-nav b{margin-left:auto;height:14px;width:48px;border-radius:var(--r);background:var(--blue)}
+.pv-title{font:500 30px/1 var(--sans);letter-spacing:-.03em;margin-top:auto}
+.d-display-sans .pv-title{font-weight:800}.d-condensed-caps .pv-title{font-weight:800;text-transform:uppercase;transform:scaleX(.78);transform-origin:left;letter-spacing:-.01em;white-space:nowrap}
+.d-serif-editorial .pv-title{font:300 32px/1 var(--serif);letter-spacing:-.02em}.d-grotesk-plus-serif .pv-title em{font:italic 400 32px/1 var(--serif);color:var(--blue)}
+.d-mono .pv-title{font:400 22px/1.1 var(--mono)}
+.pv-row{display:flex;gap:8px;align-items:center}.pv-row b{height:16px;width:64px;border-radius:var(--r);background:var(--blue)}.pv-row span{height:16px;width:56px;border-radius:var(--r);border:1px solid currentColor;opacity:.4}
+.pv-blocks{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;height:42px}.pv-blocks div{border-radius:var(--r);background:currentColor;opacity:.12}
+.meta{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.id{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+h3{font:400 24px/1.1 var(--serif);margin:0}.meta p{margin:0;color:var(--body);font-size:14px}
+.meta ul{margin:0;padding-left:18px;color:var(--body);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.tags span{font:11px var(--mono);background:var(--tint);padding:3px 8px;border-radius:999px;color:var(--body)}
+.src{font-size:12px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 24px 48px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← Nomsmin</a>
+  <h1>30 styles your site can be built from</h1>
+  <p class="lede">When Nomsmin designs a site it rolls the design dice: it picks three styles that fit the kind of site, mixes their ideas with a concept for your business, and shows you three directions. Each style was learned from a top template by studying its patterns, never copying it, and uses your own brand colours. The blue in these previews stands for your colour. It also learns from what you pick on your own computer.</p>
+  <div class="filters" role="group" aria-label="Filter by kind of site">
+    <button type="button" aria-pressed="true" data-k="">All</button>
+    <button type="button" aria-pressed="false" data-k="restaurant">restaurant</button>
+    <button type="button" aria-pressed="false" data-k="cafe">cafe</button>
+    <button type="button" aria-pressed="false" data-k="ecommerce">ecommerce</button>
+    <button type="button" aria-pressed="false" data-k="fashion">fashion</button>
+    <button type="button" aria-pressed="false" data-k="furniture">furniture</button>
+    <button type="button" aria-pressed="false" data-k="beauty">beauty</button>
+    <button type="button" aria-pressed="false" data-k="salon">salon</button>
+    <button type="button" aria-pressed="false" data-k="spa">spa</button>
+    <button type="button" aria-pressed="false" data-k="clinic">clinic</button>
+    <button type="button" aria-pressed="false" data-k="medical">medical</button>
+    <button type="button" aria-pressed="false" data-k="dentist">dentist</button>
+    <button type="button" aria-pressed="false" data-k="therapy">therapy</button>
+    <button type="button" aria-pressed="false" data-k="gym">gym</button>
+    <button type="button" aria-pressed="false" data-k="fitness">fitness</button>
+    <button type="button" aria-pressed="false" data-k="coaching">coaching</button>
+    <button type="button" aria-pressed="false" data-k="education">education</button>
+    <button type="button" aria-pressed="false" data-k="courses">courses</button>
+    <button type="button" aria-pressed="false" data-k="saas">saas</button>
+    <button type="button" aria-pressed="false" data-k="software">software</button>
+    <button type="button" aria-pressed="false" data-k="ai">ai</button>
+    <button type="button" aria-pressed="false" data-k="agency">agency</button>
+    <button type="button" aria-pressed="false" data-k="portfolio">portfolio</button>
+    <button type="button" aria-pressed="false" data-k="photography">photography</button>
+    <button type="button" aria-pressed="false" data-k="architecture">architecture</button>
+    <button type="button" aria-pressed="false" data-k="construction">construction</button>
+    <button type="button" aria-pressed="false" data-k="home-services">home services</button>
+    <button type="button" aria-pressed="false" data-k="real-estate">real estate</button>
+    <button type="button" aria-pressed="false" data-k="legal">legal</button>
+    <button type="button" aria-pressed="false" data-k="finance">finance</button>
+    <button type="button" aria-pressed="false" data-k="consulting">consulting</button>
+    <button type="button" aria-pressed="false" data-k="hotel">hotel</button>
+    <button type="button" aria-pressed="false" data-k="travel">travel</button>
+    <button type="button" aria-pressed="false" data-k="event">event</button>
+    <button type="button" aria-pressed="false" data-k="conference">conference</button>
+    <button type="button" aria-pressed="false" data-k="wedding">wedding</button>
+    <button type="button" aria-pressed="false" data-k="music">music</button>
+    <button type="button" aria-pressed="false" data-k="magazine">magazine</button>
+    <button type="button" aria-pressed="false" data-k="blog">blog</button>
+    <button type="button" aria-pressed="false" data-k="podcast">podcast</button>
+    <button type="button" aria-pressed="false" data-k="kids">kids</button>
+    <button type="button" aria-pressed="false" data-k="community">community</button>
+    <button type="button" aria-pressed="false" data-k="app">app</button>
+  </div>
+</header>
+<main class="grid">
+<article class="card" data-kinds="agency portfolio">
+  <div class="pv base-light d-tight-grotesk" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Ribbon Studio</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-001 · light · soft · tight grotesk</div>
+    <h3>Ribbon Studio</h3>
+    <p>Playful, confident and colourful on a calm light page. Work is the hero; the brand name is part of the art.</p>
+    <ul><li>The brand name wrapped in a moving ribbon of work</li><li>A pile of testimonial cards you flick through</li></ul>
+    <div class="tags"><span>agency</span><span>studio</span><span>branding</span><span>creative</span><span>portfolio</span><span>design</span><span>marketing</span><span>playful</span></div>
+    <div class="src">Learned from <a href="https://kringle.framer.website/" rel="noopener nofollow" target="_blank">kringle.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="portfolio photography">
+  <div class="pv base-dark d-display-sans" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Mono Smoke</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-002 · dark · soft · display sans</div>
+    <h3>Mono Smoke</h3>
+    <p>Quiet, premium, black and white. Soft smoke, big photos, nothing shouts.</p>
+    <ul><li>Soft drifting smoke behind the hero and footer</li><li>A wall of black-and-white work</li></ul>
+    <div class="tags"><span>portfolio</span><span>freelancer</span><span>designer</span><span>branding</span><span>personal</span><span>packaging</span><span>photography</span><span>minimal</span></div>
+    <div class="src">Learned from <a href="https://portfolite.framer.website/" rel="noopener nofollow" target="_blank">portfolite.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="saas agency">
+  <div class="pv base-dark d-grotesk-plus-serif" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Ember <em>Reel</em></div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-003 · dark · rounded · grotesk plus serif</div>
+    <h3>Ember Reel</h3>
+    <p>Cinematic and warm: a near-black page lit by a red-orange glow, with motion everywhere.</p>
+    <ul><li>A wall of moving clips under the hero</li><li>A warm glow that lights every section from below</li></ul>
+    <div class="tags"><span>video</span><span>editing</span><span>agency</span><span>creator</span><span>media</span><span>streaming</span><span>production</span><span>saas</span></div>
+    <div class="src">Learned from <a href="https://vidaro.framer.website/" rel="noopener nofollow" target="_blank">vidaro.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="gym fitness coaching">
+  <div class="pv base-grey d-condensed-caps" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Steel Method</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-004 · grey · sharp · condensed caps</div>
+    <h3>Steel Method</h3>
+    <p>A serious training method: cool steel greys, black bands, signal orange and huge capitals.</p>
+    <ul><li>Tilted marquee bands of method words crossing the page</li><li>The brand name huge at the bottom of the hero and footer</li></ul>
+    <div class="tags"><span>coaching</span><span>gym</span><span>fitness</span><span>personal-training</span><span>performance</span><span>sports</span><span>method</span><span>light</span></div>
+    <div class="src">Learned from <a href="https://vyrnex.framer.website/" rel="noopener nofollow" target="_blank">vyrnex.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="gym fitness community">
+  <div class="pv base-light d-display-sans" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Golden Hour Club</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-005 · light · soft · display sans</div>
+    <h3>Golden Hour Club</h3>
+    <p>Warm and welcoming: a white page with sunset gradients, glassy live cards and two-tone headlines.</p>
+    <ul><li>Floating glass cards with real stats over the hero photo</li><li>Every heading ends in the accent</li></ul>
+    <div class="tags"><span>gym</span><span>fitness</span><span>wellness</span><span>community</span><span>club</span><span>membership</span><span>lifestyle</span><span>warm</span></div>
+    <div class="src">Learned from <a href="https://thryvon.framer.website/" rel="noopener nofollow" target="_blank">thryvon.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="gym fitness">
+  <div class="pv base-dark d-condensed-caps" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Night Lime</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-006 · dark · sharp · condensed caps</div>
+    <h3>Night Lime</h3>
+    <p>Black, loud and simple: neon accent on condensed capitals, black-and-white photos of real people.</p>
+    <ul><li>The brand name in the accent filling the bottom of the page</li><li>The weekly timetable right on the home page</li></ul>
+    <div class="tags"><span>gym</span><span>fitness</span><span>boxing</span><span>classes</span><span>membership</span><span>timetable</span><span>dark</span><span>bold</span></div>
+    <div class="src">Learned from <a href="https://stronvex.framer.website/" rel="noopener nofollow" target="_blank">stronvex.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="gym fitness coaching community">
+  <div class="pv base-dark d-condensed-caps" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Furnace</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-007 · dark · rounded · condensed caps</div>
+    <h3>Furnace</h3>
+    <p>Dark and hot: charcoal-black with orange glow buttons, ghost words and member stories.</p>
+    <ul><li>A huge ghost word behind the hero</li><li>Buttons that glow like embers</li></ul>
+    <div class="tags"><span>coaching</span><span>online-coaching</span><span>fitness</span><span>gym</span><span>transformation</span><span>personal-training</span><span>dark</span><span>warm</span></div>
+    <div class="src">Learned from <a href="https://gymnexa.framer.website/" rel="noopener nofollow" target="_blank">gymnexa.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="coaching">
+  <div class="pv base-light d-condensed-caps" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Grid Lab</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-008 · light · sharp · condensed caps</div>
+    <h3>Grid Lab</h3>
+    <p>A lab notebook for athletes: visible grid lines, neon on black and white bands, huge condensed capitals.</p>
+    <ul><li>Visible grid lines with dots tying every section together</li><li>One photo split into before and after</li></ul>
+    <div class="tags"><span>sports</span><span>athlete</span><span>coaching</span><span>performance</span><span>training</span><span>results</span><span>bold</span><span>condensed</span></div>
+    <div class="src">Learned from <a href="https://trainix.framer.website/" rel="noopener nofollow" target="_blank">trainix.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="fitness">
+  <div class="pv base-grey d-tight-grotesk" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Pulse Editorial</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-009 · grey · soft · tight grotesk</div>
+    <h3>Pulse Editorial</h3>
+    <p>Calm, clever and data-led: a light grey page, black-and-white photos, two-tone sentences and one warm accent.</p>
+    <ul><li>The week&#39;s classes as a day rail in the hero</li><li>A live calculator that shows each visitor their own number</li></ul>
+    <div class="tags"><span>fitness-studio</span><span>classes</span><span>wellness</span><span>health</span><span>data</span><span>boutique</span><span>booking</span><span>light</span></div>
+    <div class="src">Learned from <a href="https://thresholdtemplate.framer.website/" rel="noopener nofollow" target="_blank">thresholdtemplate.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="restaurant cafe">
+  <div class="pv base-dark d-display-sans" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Corner Café</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-010 · dark · rounded · display sans</div>
+    <h3>Corner Café</h3>
+    <p>Cheeky and warm: a big playful name over a close-up photo, the menu as the star, and copy that talks like the person behind the counter.</p>
+    <ul><li>The name drawn huge over the photo, like a shop sign</li><li>Opening hours and the local time live in the hero</li></ul>
+    <div class="tags"><span>restaurant</span><span>cafe</span><span>coffee</span><span>bakery</span><span>food</span><span>menu</span><span>neighbourhood</span><span>playful</span></div>
+    <div class="src">Learned from <a href="https://cafe-moka.framer.website/" rel="noopener nofollow" target="_blank">cafe-moka.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="ecommerce fashion">
+  <div class="pv base-light d-serif-editorial" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Quiet Catalogue</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-011 · light · sharp · serif editorial</div>
+    <h3>Quiet Catalogue</h3>
+    <p>Quiet luxury: a white page, a refined serif, products on soft tiles and nothing shouting.</p>
+    <ul><li>Products presented like a printed catalogue</li><li>An announcement bar that the owner edits from the admin panel</li></ul>
+    <div class="tags"><span>ecommerce</span><span>fashion</span><span>accessories</span><span>jewellery</span><span>bags</span><span>store</span><span>luxury</span><span>minimal</span></div>
+    <div class="src">Learned from <a href="https://mesco-framlix.framer.website/" rel="noopener nofollow" target="_blank">mesco-framlix.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="beauty salon spa">
+  <div class="pv base-light d-serif-editorial" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Hushed Clinic</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-012 · light · sharp · serif editorial</div>
+    <h3>Hushed Clinic</h3>
+    <p>Hushed and clinical-luxury: black-and-white skin close-ups, a hairline serif name across the page and treatments listed like a menu.</p>
+    <ul><li>The name as a thin line of type the full width of the page</li><li>Treatments priced like a restaurant menu</li></ul>
+    <div class="tags"><span>beauty</span><span>spa</span><span>med-spa</span><span>skin</span><span>aesthetics</span><span>salon</span><span>luxury</span><span>editorial</span></div>
+    <div class="src">Learned from <a href="https://medspa-maison.framer.website/" rel="noopener nofollow" target="_blank">medspa-maison.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="saas software ai">
+  <div class="pv base-dark d-tight-grotesk" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Night Console</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-013 · dark · soft · tight grotesk</div>
+    <h3>Night Console</h3>
+    <p>Precise and premium dark: a starfield, one hot accent on the verbs that matter, stats with tiny units and panels with hairline borders.</p>
+    <ul><li>Headline verbs lit in the accent</li><li>A floating &#39;latest release&#39; card in the hero</li></ul>
+    <div class="tags"><span>saas</span><span>software</span><span>ai</span><span>startup</span><span>b2b</span><span>platform</span><span>dashboard</span><span>dark</span></div>
+    <div class="src">Learned from <a href="https://plat-form.framer.ai/" rel="noopener nofollow" target="_blank">plat-form.framer.ai</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="education courses app">
+  <div class="pv base-light d-tight-grotesk" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Bright Lessons</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-014 · light · rounded · tight grotesk</div>
+    <h3>Bright Lessons</h3>
+    <p>Friendly and app-like: a clean white page, a soft bright glow, floating lesson cards and steps you can follow.</p>
+    <ul><li>Floating cards that look like the real lesson app</li><li>Big faded step numbers behind the features</li></ul>
+    <div class="tags"><span>education</span><span>courses</span><span>tutoring</span><span>language</span><span>school</span><span>online-learning</span><span>friendly</span><span>light</span></div>
+    <div class="src">Learned from <a href="https://talkee.framer.website/" rel="noopener nofollow" target="_blank">talkee.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="architecture construction">
+  <div class="pv base-light d-condensed-caps" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Safety Yellow</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-015 · light · rounded · condensed caps</div>
+    <h3>Safety Yellow</h3>
+    <p>Bold and sunny-industrial: a split hero, golden-hour site photos and a huge condensed name in the accent across both halves.</p>
+    <ul><li>The company name built huge across the hero like site signage</li><li>Projects laid out as a staggered, numbered drawing set</li></ul>
+    <div class="tags"><span>construction</span><span>building</span><span>architecture</span><span>engineering</span><span>contractor</span><span>industrial</span><span>bold</span><span>condensed</span></div>
+    <div class="src">Learned from <a href="https://buildex.framer.ai/" rel="noopener nofollow" target="_blank">buildex.framer.ai</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="clinic medical dentist">
+  <div class="pv base-light d-serif-editorial" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Glass Calm</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-016 · light · soft · serif editorial</div>
+    <h3>Glass Calm</h3>
+    <p>Airy and gentle: a soft fixed gradient, a big light serif line, a care journey with faded numbers and nothing sharp.</p>
+    <ul><li>Everything floats on one soft fixed gradient</li><li>The care journey told beside one calm portrait</li></ul>
+    <div class="tags"><span>clinic</span><span>medical</span><span>health</span><span>wellness</span><span>aesthetics</span><span>dentist</span><span>care</span><span>calm</span></div>
+    <div class="src">Learned from <a href="https://althea-template.framer.website/" rel="noopener nofollow" target="_blank">althea-template.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="legal finance consulting">
+  <div class="pv base-light d-grotesk-plus-serif" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Counsel</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-017 · light · rounded · grotesk plus serif</div>
+    <h3>Counsel</h3>
+    <p>Calm authority with a human face: a condensed serif, warm off-white, real meeting photos and reasons you can click through.</p>
+    <ul><li>Reasons to choose you as clickable tabs beside a real portrait</li><li>Section titles that end with a dash and a label</li></ul>
+    <div class="tags"><span>legal</span><span>law</span><span>attorney</span><span>consulting</span><span>finance</span><span>accounting</span><span>professional-services</span><span>trust</span></div>
+    <div class="src">Learned from <a href="https://lexedge.framer.website/" rel="noopener nofollow" target="_blank">lexedge.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="hotel travel">
+  <div class="pv base-light d-serif-editorial" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Grand Arrival</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-018 · light · sharp · serif editorial</div>
+    <h3>Grand Arrival</h3>
+    <p>Slow and romantic: a moody landscape, the name in a tall serif across the bottom, and pairs of photos that feel like a travel journal.</p>
+    <ul><li>The hotel&#39;s name as tall as the horizon</li><li>A hand-drawn line connecting photo pairs</li></ul>
+    <div class="tags"><span>hotel</span><span>boutique-hotel</span><span>villa</span><span>resort</span><span>hospitality</span><span>travel</span><span>luxury</span><span>romantic</span></div>
+    <div class="src">Learned from <a href="https://bellevoire.framer.website/" rel="noopener nofollow" target="_blank">bellevoire.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="agency travel">
+  <div class="pv base-light d-display-sans" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Open Road</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-019 · light · soft · display sans</div>
+    <h3>Open Road</h3>
+    <p>Warm and outdoorsy: a big sky video, a floating pill nav, earthy tinted trip cards and steps from browsing to boarding.</p>
+    <ul><li>Each trip card&#39;s footer tinted by its landscape</li><li>A floating pill nav over the sky</li></ul>
+    <div class="tags"><span>travel</span><span>tours</span><span>adventure</span><span>small-group</span><span>outdoor</span><span>booking</span><span>agency</span><span>warm</span></div>
+    <div class="src">Learned from <a href="https://tripmate-travel.framer.website/" rel="noopener nofollow" target="_blank">tripmate-travel.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="event wedding">
+  <div class="pv base-dark d-serif-editorial" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Wax Seal</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-020 · dark · rounded · serif editorial</div>
+    <h3>Wax Seal</h3>
+    <p>Intimate and ceremonial: a closed envelope with a seal opens into cards for the story, the day and the RSVP.</p>
+    <ul><li>The whole site is an envelope you open</li><li>The RSVP is a card, not a page</li></ul>
+    <div class="tags"><span>wedding</span><span>invitation</span><span>rsvp</span><span>event</span><span>celebration</span><span>engagement</span><span>romantic</span><span>dark</span></div>
+    <div class="src">Learned from <a href="https://bordeaux.framer.website/" rel="noopener nofollow" target="_blank">bordeaux.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="event conference">
+  <div class="pv base-grey d-condensed-caps" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Main Stage</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-021 · grey · sharp · condensed caps</div>
+    <h3>Main Stage</h3>
+    <p>Urgent and poster-like: black-and-white crowds, condensed capitals with one phrase in the accent, and a countdown on a departure board.</p>
+    <ul><li>A countdown that looks like a departure board</li><li>The event name cut off huge with one accent circle</li></ul>
+    <div class="tags"><span>conference</span><span>event</span><span>summit</span><span>festival</span><span>tickets</span><span>speakers</span><span>tech</span><span>bold</span></div>
+    <div class="src">Learned from <a href="https://sumvia.framer.website/" rel="noopener nofollow" target="_blank">sumvia.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="music">
+  <div class="pv base-dark d-grotesk-plus-serif" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">After <em>Hours</em></div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-022 · dark · sharp · grotesk plus serif</div>
+    <h3>After Hours</h3>
+    <p>Mysterious and nocturnal: a dark scene to enter, heavy capitals with italic serif words in the accent, and a statement that lights up word by word.</p>
+    <ul><li>Visitors &#39;enter&#39; the site through a scene</li><li>A statement that lights up word by word</li></ul>
+    <div class="tags"><span>music</span><span>artist</span><span>band</span><span>dj</span><span>label</span><span>tour</span><span>merch</span><span>dark</span></div>
+    <div class="src">Learned from <a href="https://coral-difference-992313.framer.app/" rel="noopener nofollow" target="_blank">coral-difference-992313.framer.app</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="magazine blog podcast">
+  <div class="pv base-light d-serif-editorial" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">The Issue</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-023 · light · sharp · serif editorial</div>
+    <h3>The Issue</h3>
+    <p>Literary and calm: a cover beside its contents, big page numbers, an audio band and back issues like a shelf.</p>
+    <ul><li>The homepage reads like the cover and contents page of a printed issue</li><li>Big page numbers instead of dates</li></ul>
+    <div class="tags"><span>magazine</span><span>publishing</span><span>blog</span><span>newsletter</span><span>podcast</span><span>journal</span><span>editorial</span><span>light</span></div>
+    <div class="src">Learned from <a href="https://honest-violet-373788.framer.app/" rel="noopener nofollow" target="_blank">honest-violet-373788.framer.app</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="portfolio architecture real-estate">
+  <div class="pv base-dark d-display-sans" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Fjord Studio</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-024 · dark · sharp · display sans</div>
+    <h3>Fjord Studio</h3>
+    <p>Serene and monumental: a project slideshow with a counter, a huge name bleeding off the page and calm statements over slow water.</p>
+    <ul><li>The studio&#39;s name too big for the page</li><li>Projects shown one at a time, with a counter</li></ul>
+    <div class="tags"><span>architecture</span><span>interior</span><span>design-studio</span><span>real-estate</span><span>portfolio</span><span>property</span><span>serene</span><span>monumental</span></div>
+    <div class="src">Learned from <a href="https://norda.framer.website/" rel="noopener nofollow" target="_blank">norda.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="kids community app">
+  <div class="pv base-dark d-display-sans" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Candy Cloud</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-025 · dark · soft · display sans</div>
+    <h3>Candy Cloud</h3>
+    <p>Cheeky and loud: a chunky headline in a glowing stage, a friendly mascot, tilted stickers and numbers you can see.</p>
+    <ul><li>A mascot sitting on the headline</li><li>Stickers stuck on the page at an angle</li></ul>
+    <div class="tags"><span>app</span><span>consumer</span><span>fintech</span><span>kids</span><span>toys</span><span>community</span><span>playful</span><span>colourful</span></div>
+    <div class="src">Learned from <a href="https://puff.framer.media/" rel="noopener nofollow" target="_blank">puff.framer.media</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="saas ai agency consulting">
+  <div class="pv base-grey d-tight-grotesk" style="--r:0px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Blueprint Grid</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-026 · grey · sharp · tight grotesk</div>
+    <h3>Blueprint Grid</h3>
+    <p>Engineered and precise: the layout grid is visible, images are halftone, buttons are square and every label is mono.</p>
+    <ul><li>The page&#39;s own grid is part of the design</li><li>Every image is halftone</li></ul>
+    <div class="tags"><span>ai</span><span>automation</span><span>agency</span><span>saas</span><span>b2b</span><span>tech</span><span>consulting</span><span>technical</span></div>
+    <div class="src">Learned from <a href="https://oberon.framer.website/" rel="noopener nofollow" target="_blank">oberon.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="ecommerce furniture">
+  <div class="pv base-light d-tight-grotesk" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Soft Home</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-027 · light · soft · tight grotesk</div>
+    <h3>Soft Home</h3>
+    <p>Warm and homey: soft studio photos, an en-dash headline, offer tiles and a room you can shop by tapping.</p>
+    <ul><li>A room photo you can shop by tapping</li><li>Offers written on the photos themselves</li></ul>
+    <div class="tags"><span>furniture</span><span>home</span><span>decor</span><span>ecommerce</span><span>store</span><span>interior</span><span>lifestyle</span><span>warm</span></div>
+    <div class="src">Learned from <a href="https://beetlepro.framer.website/" rel="noopener nofollow" target="_blank">beetlepro.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="therapy coaching">
+  <div class="pv base-light d-serif-editorial" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Gentle Path</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-028 · light · soft · serif editorial</div>
+    <h3>Gentle Path</h3>
+    <p>Gentle and reassuring: a hazy portrait, a big kind serif, one hand-drawn line that walks with the visitor through the page.</p>
+    <ul><li>One hand-drawn line walks with the visitor down the page</li><li>Headlines that sound like a kind voice</li></ul>
+    <div class="tags"><span>therapy</span><span>counselling</span><span>coaching</span><span>mental-health</span><span>wellbeing</span><span>psychologist</span><span>calm</span><span>light</span></div>
+    <div class="src">Learned from <a href="https://clearpath-template.framer.website/" rel="noopener nofollow" target="_blank">clearpath-template.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="home-services">
+  <div class="pv base-dark d-display-sans" style="--r:10px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Call Today</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-029 · dark · rounded · display sans</div>
+    <h3>Call Today</h3>
+    <p>Dependable and local: a golden-hour house, the phone number everywhere, guarantees with ticks and the areas you cover.</p>
+    <ul><li>The phone number is always one tap away</li><li>Every town you cover has its own link</li></ul>
+    <div class="tags"><span>home-services</span><span>contractor</span><span>plumbing</span><span>roofing</span><span>renovation</span><span>local-business</span><span>trades</span><span>dark</span></div>
+    <div class="src">Learned from <a href="https://bldr.framer.website/" rel="noopener nofollow" target="_blank">bldr.framer.website</a></div>
+  </div>
+</article>
+<article class="card" data-kinds="agency real-estate">
+  <div class="pv base-light d-display-sans" style="--r:22px">
+    <div class="pv-nav"><i></i><span></span><span></span><span></span><b></b></div>
+    <div class="pv-title">Open House</div>
+    <div class="pv-row"><b></b><span></span></div>
+    <div class="pv-blocks"><div></div><div></div><div></div></div>
+  </div>
+  <div class="meta">
+    <div class="id">style-030 · light · soft · display sans</div>
+    <h3>Open House</h3>
+    <p>Confident and spacious: a dusk house photo with the name huge behind the roofline, a floating capsule nav and listings with video.</p>
+    <ul><li>The agency&#39;s name as big as the house</li><li>How we work told as numbered rows with what&#39;s included</li></ul>
+    <div class="tags"><span>real-estate</span><span>property</span><span>agency</span><span>listings</span><span>rentals</span><span>homes</span><span>agents</span><span>modern</span></div>
+    <div class="src">Learned from <a href="https://shelta.framer.website/" rel="noopener nofollow" target="_blank">shelta.framer.website</a></div>
+  </div>
+</article>
+</main>
+<footer>Generated by <code>styles.mjs gallery</code>. Want a style for a kind of site that's missing? <a href="https://github.com/nomsmin/nomsmin/blob/main/CONTRIBUTING.md">Add one</a> or <a href="https://github.com/nomsmin/nomsmin/issues/new?labels=style-request&amp;title=Style+request%3A+">ask for one</a>.</footer>
+<script>
+document.querySelectorAll(".filters button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  const k = b.dataset.k;
+  document.querySelectorAll(".card").forEach((c) => { c.hidden = Boolean(k) && !c.dataset.kinds.split(" ").includes(k); });
+}));
+</script>
+</body>
+</html>

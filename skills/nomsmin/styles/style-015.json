@@ -1,0 +1,152 @@
+{
+  "status": "active",
+  "id": "style-015",
+  "name": "Safety Yellow",
+  "tags": [
+    "construction",
+    "building",
+    "architecture",
+    "engineering",
+    "contractor",
+    "industrial",
+    "bold",
+    "condensed",
+    "light",
+    "sunny"
+  ],
+  "mood": "Bold and sunny-industrial: a split hero, golden-hour site photos and a huge condensed name in the accent across both halves.",
+  "sources": [
+    {
+      "url": "https://buildex.framer.ai/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): split hero with a muted panel and a crane photo, giant condensed capitals name across both halves, staggered numbered project tiles."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "the giant name",
+      "pill buttons",
+      "small headline"
+    ],
+    "moments": [
+      "a muted earth panel in the hero",
+      "a pale tint of the accent behind projects"
+    ],
+    "image_treatment": "Golden-hour site and building photos"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "condensed-caps",
+    "case": "upper",
+    "headline": "Huge condensed capitals",
+    "labels": "Small numbered captions",
+    "numbers": "Small index numbers on tiles"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Split: muted panel with a small headline and portrait photo, wide photo on the right, giant name across both",
+      "media": "Site photos",
+      "type": "Condensed capitals wordmark",
+      "motion": "Rise",
+      "interaction": "Schedule a call",
+      "uses": [
+        "split-text-media",
+        "wordmark-over-photo",
+        "condensed-caps"
+      ]
+    },
+    "about": {
+      "layout": "Short statement and three numbers",
+      "media": "None",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "work": {
+      "layout": "Staggered numbered project tiles",
+      "media": "Project photos",
+      "type": "Tiny captions",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "photo-grid-hero",
+        "hover-zoom"
+      ]
+    },
+    "offer": {
+      "layout": "Services as tabs with a photo",
+      "media": "One photo per service",
+      "type": "Condensed titles",
+      "motion": "Slide in",
+      "interaction": "Switch tabs",
+      "uses": [
+        "reason-tabs"
+      ]
+    },
+    "testimonials": {
+      "layout": "Client quotes",
+      "media": "Logos",
+      "type": "Quote",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": []
+    },
+    "cta": {
+      "layout": "Accent band with one line",
+      "media": "None",
+      "type": "Condensed capitals",
+      "motion": "Rise",
+      "interaction": "Get a quote",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    },
+    "footer": {
+      "layout": "Big name and links",
+      "media": "None",
+      "type": "Condensed",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "The company name built huge across the hero like site signage",
+    "Projects laid out as a staggered, numbered drawing set"
+  ],
+  "motion": {
+    "personality": "Solid and direct",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "arrow-chip"
+    ]
+  },
+  "human_touches": [
+    "Real site photos with the year finished",
+    "A foreman's quote instead of a CEO's"
+  ],
+  "donts": [
+    "Don't use thin serif type",
+    "Don't use more than one accent",
+    "Don't use rendered images as real projects"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "soft-gradient-backdrop"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

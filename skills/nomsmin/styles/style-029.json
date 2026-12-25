@@ -1,0 +1,154 @@
+{
+  "status": "active",
+  "id": "style-029",
+  "name": "Call Today",
+  "tags": [
+    "home-services",
+    "contractor",
+    "plumbing",
+    "roofing",
+    "renovation",
+    "local-business",
+    "trades",
+    "dark",
+    "dependable",
+    "phone-first"
+  ],
+  "mood": "Dependable and local: a golden-hour house, the phone number everywhere, guarantees with ticks and the areas you cover.",
+  "sources": [
+    {
+      "url": "https://bldr.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): utility bar with phone, quote button, bold Title Case headline with phone button and trust ticks, accordion process beside a photo, sticky call pill, local areas served."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "quote button",
+      "phone button",
+      "active step"
+    ],
+    "moments": [
+      "a golden-hour hero photo",
+      "lighter panels for open steps"
+    ],
+    "image_treatment": "Real jobs at golden hour"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "display-sans",
+    "case": "title",
+    "headline": "Bold Title Case sans, short",
+    "labels": "Small sans with icons",
+    "numbers": "Phone number and rating big and clear"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed house photo, headline bottom-left, phone button, trust ticks, promo card bottom-right",
+      "media": "Golden-hour photo",
+      "type": "Bold sans",
+      "motion": "Rise",
+      "interaction": "Call or get a quote",
+      "uses": [
+        "full-bleed-media",
+        "trust-strip",
+        "sticky-call-button"
+      ]
+    },
+    "offer": {
+      "layout": "Services slider",
+      "media": "Job photos",
+      "type": "Service names",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "about": {
+      "layout": "About us with years and jobs done",
+      "media": "Team photo",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "split-text-media",
+        "big-numbers"
+      ]
+    },
+    "process": {
+      "layout": "Proven process: photo beside accordion steps",
+      "media": "Site photo",
+      "type": "Step titles",
+      "motion": "Fade",
+      "interaction": "Open a step",
+      "uses": [
+        "accordion-steps-photo"
+      ]
+    },
+    "work": {
+      "layout": "Featured projects",
+      "media": "Before and after photos",
+      "type": "Small titles",
+      "motion": "Rise",
+      "interaction": "Compare",
+      "uses": [
+        "before-after-split"
+      ]
+    },
+    "feature": {
+      "layout": "Local areas we serve",
+      "media": "None",
+      "type": "Town names",
+      "motion": "Rise",
+      "interaction": "Local page links",
+      "uses": [
+        "areas-served"
+      ]
+    },
+    "faq": {
+      "layout": "Common questions",
+      "media": "None",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "The phone number is always one tap away",
+    "Every town you cover has its own link"
+  ],
+  "motion": {
+    "personality": "Steady",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "The owner's name and photo on the quote form",
+    "Licence number shown in the footer"
+  ],
+  "donts": [
+    "Don't use stock photos of smiling workers",
+    "Don't hide the phone number",
+    "Don't use thin or fancy type"
+  ],
+  "clashes_with": [
+    "entry-scene",
+    "envelope-reveal",
+    "halftone-imagery"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

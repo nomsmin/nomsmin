@@ -2,7 +2,7 @@
 
 Read when the user picks the **Intermediate** level: online stores, booking sites, course and membership sites, and busy content sites with many pages and a small team. It sits between **Basic** (`basic-build.md`, phases 0 to 4) and **Advanced** (`build-phases.md`, phases 0 to 9).
 
-Intermediate gets the real back office a business runs on every day (staff accounts with permissions, orders, refunds, invoices, a staging site, editable content), with fewer phases than Advanced, because it skips what only big apps need. All ten safety rules in `SKILL.md` apply, exactly as on every level.
+Intermediate gets the real back office a business runs on every day (staff accounts with permissions, orders, refunds, invoices, a staging site, editable content), with fewer phases than Advanced, because it skips what only big apps need. All eleven safety rules in `SKILL.md` apply, exactly as on every level.
 
 ## What it includes and what waits for Advanced
 

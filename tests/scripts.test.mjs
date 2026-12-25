@@ -675,7 +675,7 @@ test("launch evidence: ingest-perf, feature tests and gate --launch; roadmap tic
     const features = runNode(bpScript, ["scaffold-tests", dir, "--kind", "features"]).stdout;
     assert.match(features, /\[feature\.page\.home\]/);
     const rep = path.join(dir, "vt.json");
-    fs.writeFileSync(rep, JSON.stringify({ testResults: [{ name: path.join(dir, "f.test.ts"), assertionResults: [{ title: "[feature.page.home] Home opens", status: "passed" }] }] }));
+    fs.writeFileSync(rep, JSON.stringify({ testResults: [{ name: path.join(dir, "f.test.ts"), assertionResults: [{ title: "[feature.page.home] Home opens", status: "passed" }, { title: "[feature.integration.rollback] a failed action leaves no half rows", status: "passed" }] }] }));
     const ing = runNode(bpScript, ["ingest-results", dir, rep]);
     assert.match(ing.stdout, /feature test result/);
     assert.ok(fs.existsSync(path.join(docs, "test-results.json")) && !fs.existsSync(path.join(docs, "security-results.json")), "feature results stay out of the security results");
@@ -811,4 +811,78 @@ test("design review in Figma: pull open comments, reply to answered ones, never 
     srv.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("design dice learn from the owner's pick and rating, on this computer only", () => {
+  const home = tmpDir("nomsmin-home-");
+  const project = tmpDir("nomsmin-proj-");
+  try {
+    assert.equal(runStyles(["pick", "--tags", "restaurant,cafe", "--seed", "l1", "--project", project], home).status, 0);
+    const mix = JSON.parse(fs.readFileSync(path.join(project, "docs", "nomsmin", "design-mix.json"), "utf8"));
+    const chose = runStyles(["chose", project, "--letter", "A"], home);
+    assert.equal(chose.status, 0, chose.stderr);
+    assert.equal(runStyles(["chose", project, "--letter", "B"], home).status, 1, "a mix counts once");
+    assert.equal(runStyles(["rate", project, "--rating", "5"], home).status, 0);
+    const learned = JSON.parse(fs.readFileSync(path.join(home, "style-learning.json"), "utf8"));
+    assert.equal(learned.styles[mix.letters.A].chosen, 1);
+    assert.deepEqual(learned.styles[mix.letters.A].ratings, [5]);
+    assert.ok(learned.tags.restaurant[mix.letters.A] > 0);
+    assert.match(runStyles(["learned"], home).stdout, /chosen 1\/1/);
+    assert.match(runStyles(["coverage"], home).stdout, /active styles/);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(project, { recursive: true, force: true }); }
+});
+
+test("styles new drafts a file that validate refuses until the TODOs are filled", () => {
+  const home = tmpDir("nomsmin-home-");
+  const out = tmpDir("nomsmin-styles-");
+  try {
+    const r = runStyles(["new", "https://example.com/", "--name", "Draft", "--tags", "a1,b1,c1,d1,e1,f1", "--out", out], home);
+    assert.equal(r.status, 0, r.stderr);
+    const f = fs.readdirSync(out).find((x) => /^style-\d+\.json$/.test(x));
+    const v = runStyles(["validate", path.join(out, f)], home);
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /TODO/);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); }
+});
+
+test("AI box: tools come only from staff actions marked ai, never-allowed areas fail validate", () => {
+  const dir = tmpDir("nomsmin-ai-");
+  try {
+    const docs = path.join(dir, "docs", "nomsmin");
+    fs.mkdirSync(docs, { recursive: true });
+    const bp = JSON.parse(fs.readFileSync(exampleBp, "utf8"));
+    fs.writeFileSync(path.join(docs, "blueprint.json"), JSON.stringify(bp));
+    const r = runNode(bpScript, ["ai-tools", dir]);
+    assert.equal(r.status, 0, r.stderr);
+    const m = JSON.parse(fs.readFileSync(path.join(docs, "ai-tools.json"), "utf8"));
+    assert.ok(m.tools.length >= 5);
+    assert.ok(m.tools.every((t) => t.permissions.length > 0));
+    assert.equal(m.tools.find((t) => t.action === "action.stock.adjust").confirm, "typed");
+    assert.equal(m.tools.find((t) => t.action === "action.search.global").confirm, "none");
+    assert.match(runNode(bpScript, ["scaffold-tests", dir, "--kind", "ai"]).stdout, /\[feature\.ai\.prompt-injection\]/);
+    assert.match(runNode(bpScript, ["scaffold-tests", dir, "--kind", "integration"]).stdout, /TEST_DATABASE_URL/);
+    bp.nodes.find((n) => n.id === "action.order.refund").ai = true;
+    bp.nodes.find((n) => n.id === "action.staff.set-permissions").ai = true;
+    fs.writeFileSync(path.join(docs, "blueprint.json"), JSON.stringify(bp));
+    const v = runNode(bpScript, ["validate", dir]);
+    assert.notEqual(v.status, 0);
+    assert.match(v.stdout + v.stderr, /action\.order\.refund: the AI box may never touch/);
+    assert.match(v.stdout + v.stderr, /action\.staff\.set-permissions: the AI box may never touch/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("scanner flags in-memory state, missing circuit breakers, no auto rollback and no integration tests", () => {
+  const dir = tmpDir("nomsmin-scan-");
+  try {
+    fs.mkdirSync(path.join(dir, "app", "api", "x"), { recursive: true });
+    fs.mkdirSync(path.join(dir, ".github", "workflows"), { recursive: true });
+    fs.mkdirSync(path.join(dir, "prisma"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { next: "15", "@prisma/client": "5", vitest: "1" }, scripts: { test: "vitest" } }));
+    fs.writeFileSync(path.join(dir, "prisma", "schema.prisma"), 'datasource db {\n provider = "postgresql"\n}\n');
+    fs.writeFileSync(path.join(dir, "app", "api", "x", "route.ts"), 'const rateLimits = new Map();\nexport async function POST() { await fetch("https://api.example.com", { signal: AbortSignal.timeout(5000) }); }\n');
+    fs.writeFileSync(path.join(dir, ".github", "workflows", "ci.yml"), "on: push\n");
+    fs.writeFileSync(path.join(dir, "a.test.ts"), 'test("a", () => {});\n');
+    const out = runNode(scanScript, [dir]).stdout;
+    for (const id of ["in-memory-state", "no-circuit-breaker", "no-auto-rollback", "no-integration-tests"]) assert.match(out, new RegExp(`"${id}"`), id);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

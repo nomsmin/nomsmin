@@ -56,7 +56,8 @@ Never run a destructive schema change against live traffic in one deploy:
 - **Structured logging:** emit single-line JSON logs on the server with `requestId`, `actorId` (when signed in), `route`, `durationMs` and `status`. Never log passwords, session cookies, tokens, card numbers or full PII.
 - **Health endpoints:**
   - `GET /api/health`: lightweight check (process + `SELECT 1` DB check with a short timeout) returning `200` or `503`. No secrets or stack traces in the response.
-- **Rollback runbook** (include in `admin-manual.md` / repo docs):
+- **Automatic rollback:** a bad release should undo itself, not wait for someone to notice. Deploy to staging and run the smoke test there first. On production, CI (or the host's checks) calls `/api/health` and a short smoke test right after the release goes live, and watches the error rate for the first few minutes. If either fails, it promotes the last green release again (Vercel: `vercel rollback` or `vercel promote <previous>`; Fly: `fly releases rollback`; Railway: redeploy the previous deployment; a VPS: switch the symlink or container tag back) and tells the owner in plain words. Because migrations are expand-then-contract, the previous version always still works with the database. `scan-project` flags CI with no post-deploy check.
+- **Rollback runbook** (include in `admin-manual.md` / repo docs), for anything the automatic rollback can't fix:
   1. Roll back the app deployment to the previous green release in the host dashboard (one click on Vercel/Railway/Fly).
   2. Because migrations are backwards-compatible (expand–contract), the previous app version keeps working cleanly.
   3. If a migration corrupted data, enable **maintenance mode**, restore from point-in-time recovery (PITR) to just before the bad deploy, verify on a scratch DB first, then swap and disable maintenance mode.

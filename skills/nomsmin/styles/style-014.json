@@ -1,0 +1,154 @@
+{
+  "status": "active",
+  "id": "style-014",
+  "name": "Bright Lessons",
+  "tags": [
+    "education",
+    "courses",
+    "tutoring",
+    "language",
+    "school",
+    "online-learning",
+    "friendly",
+    "light",
+    "app-like",
+    "bright"
+  ],
+  "mood": "Friendly and app-like: a clean white page, a soft bright glow, floating lesson cards and steps you can follow.",
+  "sources": [
+    {
+      "url": "https://talkee.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): grey second headline line, star rating with avatars, faded step numbers behind sticky feature cards, floating lesson cards."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "primary button",
+      "feature panel background",
+      "small badges"
+    ],
+    "moments": [
+      "one bright accent panel behind the product cards",
+      "soft glow blobs in the hero"
+    ],
+    "image_treatment": "Real video-call and classroom photos in rounded cards"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Regular-weight sans, second line muted",
+    "labels": "Small muted captions",
+    "numbers": "Huge faded step numbers behind cards"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Centred headline, two buttons, rating and avatars",
+      "media": "Photo cards of real lessons under it",
+      "type": "Two-tone headline",
+      "motion": "Rise blur",
+      "interaction": "Start free trial",
+      "uses": [
+        "type-only-giant",
+        "two-tone-headline",
+        "warm-glow"
+      ]
+    },
+    "offer": {
+      "layout": "Choose your course: course cards",
+      "media": "Course photos",
+      "type": "Card titles",
+      "motion": "Rise",
+      "interaction": "Filter by level",
+      "uses": [
+        "bento-grid"
+      ]
+    },
+    "process": {
+      "layout": "How it works in three steps",
+      "media": "Small UI",
+      "type": "Numbers",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "feature": {
+      "layout": "Sticky feature cards with faded numbers",
+      "media": "Floating lesson cards",
+      "type": "Ghost numbers",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "sticky-stack",
+        "ghost-type",
+        "live-ui-cards"
+      ]
+    },
+    "testimonials": {
+      "layout": "Learner quotes in a scrolling row",
+      "media": "Avatars",
+      "type": "Quote",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "pricing": {
+      "layout": "Plans with one highlighted",
+      "media": "None",
+      "type": "Plan names",
+      "motion": "Rise",
+      "interaction": "Toggle",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "team": {
+      "layout": "Meet your teachers",
+      "media": "Portraits",
+      "type": "Names and languages",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "hover-zoom"
+      ]
+    }
+  },
+  "signature": [
+    "Floating cards that look like the real lesson app",
+    "Big faded step numbers behind the features"
+  ],
+  "motion": {
+    "personality": "Light and bouncy",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "A founder quote on why they started teaching",
+    "Teachers listed with the languages they really speak"
+  ],
+  "donts": [
+    "Don't use stock classroom photos",
+    "Don't put more than two buttons in the hero",
+    "Don't use dark sections"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "bw-photography"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

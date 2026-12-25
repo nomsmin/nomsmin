@@ -1,0 +1,149 @@
+{
+  "status": "active",
+  "id": "style-023",
+  "name": "The Issue",
+  "tags": [
+    "magazine",
+    "publishing",
+    "blog",
+    "newsletter",
+    "podcast",
+    "journal",
+    "editorial",
+    "light",
+    "serif",
+    "literary"
+  ],
+  "mood": "Literary and calm: a cover beside its contents, big page numbers, an audio band and back issues like a shelf.",
+  "sources": [
+    {
+      "url": "https://honest-violet-373788.framer.app/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): centred serif masthead, cover beside an 'in this issue' list with big page numbers, dark audio band with episode rows, back-issue covers."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "the masthead on the cover",
+      "subscribe button"
+    ],
+    "moments": [
+      "one dark band for audio",
+      "white everywhere else"
+    ],
+    "image_treatment": "Natural documentary photos"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "serif-editorial",
+    "case": "sentence",
+    "headline": "Serif headlines, plain sans for the small print",
+    "labels": "Author, read time and listen time in small sans",
+    "numbers": "Big page numbers in the serif"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Cover on the left, 'In this issue' contents on the right",
+      "media": "Cover photo",
+      "type": "Serif contents with big page numbers",
+      "motion": "Rise",
+      "interaction": "Read the story",
+      "uses": [
+        "cover-and-contents",
+        "hairline-index"
+      ]
+    },
+    "feature": {
+      "layout": "Audio edition band",
+      "media": "Thumbnails",
+      "type": "Episode rows",
+      "motion": "Rise",
+      "interaction": "Play",
+      "uses": [
+        "episode-rows"
+      ]
+    },
+    "work": {
+      "layout": "More stories",
+      "media": "Three photo cards",
+      "type": "Serif titles",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "hover-zoom"
+      ]
+    },
+    "about": {
+      "layout": "One pull quote",
+      "media": "None",
+      "type": "Large serif quote",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "word-reveal"
+      ]
+    },
+    "offer": {
+      "layout": "Back issues as a cover shelf",
+      "media": "Covers",
+      "type": "Issue numbers",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "team": {
+      "layout": "Writers and hosts",
+      "media": "Portraits",
+      "type": "Names",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": []
+    },
+    "cta": {
+      "layout": "The next issue, in your inbox",
+      "media": "None",
+      "type": "Serif",
+      "motion": "Rise",
+      "interaction": "Subscribe",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    }
+  },
+  "signature": [
+    "The homepage reads like the cover and contents page of a printed issue",
+    "Big page numbers instead of dates"
+  ],
+  "motion": {
+    "personality": "Still, like paper",
+    "reveals": [
+      "rise-blur",
+      "word-reveal"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Read time and listen time on every story",
+    "Each issue has a short editor's note"
+  ],
+  "donts": [
+    "Don't use cards with shadows",
+    "Don't autoplay audio",
+    "Don't use more than two type families"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "mascot-sticker",
+    "marquee-band"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

@@ -1,58 +1,750 @@
 {
   "about": "Named design ingredients. Styles describe their sections with these ids, and the invent step combines them into new sections. Each one says how to build it, what it becomes on a phone, how to keep it fast, and what it does when the visitor turns motion off.",
-  "kinds": ["layout", "media", "type", "motion", "interaction"],
+  "kinds": [
+    "layout",
+    "media",
+    "type",
+    "motion",
+    "interaction"
+  ],
   "ingredients": [
-    { "id": "split-text-media", "kind": "layout", "name": "Split: text and media", "build": "Two columns: headline, line and buttons on one side, one strong image or video on the other. Text column 5 to 6 of 12.", "phone": "Stack: text first, media under it, media no taller than 60% of the screen.", "speed": "Media is the LCP image: priority load, sized, modern format.", "reduced_motion": "No change needed." },
-    { "id": "full-bleed-media", "kind": "layout", "name": "Full-bleed media", "build": "Media fills the section edge to edge; text sits on top with a dark or light layer behind it for contrast.", "phone": "Keep the same, crop the media to the subject (object-position).", "speed": "One image or a muted, compressed video with a poster frame.", "reduced_motion": "Video shows its poster frame instead of playing." },
-    { "id": "type-only-giant", "kind": "layout", "name": "Type-only, giant", "build": "No media: one huge headline fills the width, a small line and buttons under it. Whitespace does the work.", "phone": "Headline still fills the width (fluid clamp), at most 4 lines.", "speed": "Fastest hero there is: only the font loads.", "reduced_motion": "No change needed." },
-    { "id": "photo-grid-hero", "kind": "layout", "name": "Photo grid hero", "build": "A grid or masonry of 6 to 12 photos is the hero; the headline sits above, below or across it.", "phone": "Show 4 photos in 2 columns, or a single swipeable row.", "speed": "Lazy-load every photo except the first row; fixed aspect ratios so nothing jumps.", "reduced_motion": "Photos appear without staggered motion." },
-    { "id": "bento-grid", "kind": "layout", "name": "Bento grid", "build": "Cards of different sizes in one grid, each holding one fact, stat, photo or mini UI.", "phone": "One column, the most important card first.", "speed": "Cards are plain HTML; no heavy media in more than two cards.", "reduced_motion": "No staggered entrance." },
-    { "id": "card-stack-carousel", "kind": "layout", "name": "Card pile", "build": "Cards stacked like a deck, slightly rotated; the top one is read, then flicked away to show the next. Arrows and a 03/05 counter.", "phone": "Swipe to flick; arrows stay.", "speed": "Only the top 3 cards render images.", "reduced_motion": "Cards swap instantly with a fade." },
-    { "id": "horizontal-scroll-cards", "kind": "layout", "name": "Sideways card row", "build": "A row of tall cards that scrolls sideways (drag, arrows or scroll-snap), the last card cut off to hint there's more.", "phone": "Native swipe with scroll-snap.", "speed": "Lazy-load cards past the second.", "reduced_motion": "No auto-scroll." },
-    { "id": "sticky-stack", "kind": "layout", "name": "Sticky stack", "build": "Each card sticks to the top while the next one slides over it, so steps or services stack up as you scroll.", "phone": "Keep it if the cards are short; otherwise a normal list.", "speed": "CSS position: sticky only, no scroll listeners.", "reduced_motion": "A normal list." },
-    { "id": "sticky-heading-list", "kind": "layout", "name": "Sticky heading, scrolling list", "build": "The section heading stays pinned on the left while a list of items scrolls on the right.", "phone": "Heading on top, list under it, nothing pinned.", "speed": "CSS sticky only.", "reduced_motion": "No change needed." },
-    { "id": "schedule-rail", "kind": "layout", "name": "Day rail", "build": "Today's item is a big card; the coming days are narrow vertical columns beside it with rotated labels. Click a day to open it.", "phone": "Today on top, the days as a swipeable row of chips.", "speed": "Plain HTML.", "reduced_motion": "Days open without a width animation." },
-    { "id": "visible-grid-lines", "kind": "layout", "name": "Visible grid", "build": "Thin lines mark the columns and rows of the layout, with small dots where they cross. Content snaps to the lines.", "phone": "Keep the outer two lines only.", "speed": "Lines are borders or one background gradient, not extra elements.", "reduced_motion": "No change needed." },
-    { "id": "numbered-steps", "kind": "layout", "name": "Numbered steps", "build": "3 or 4 steps in a row, each with a big number (01, 02), a short title and one line.", "phone": "A vertical list with the numbers on the left.", "speed": "Plain HTML.", "reduced_motion": "No staggered entrance." },
-    { "id": "comparison-columns", "kind": "layout", "name": "Us versus them", "build": "Two columns: what others do (crossed, muted) and what this business does (ticked, accent).", "phone": "Ours first, theirs under it.", "speed": "Plain HTML.", "reduced_motion": "No change needed." },
-    { "id": "pricing-trio-highlight", "kind": "layout", "name": "Three plans, one highlighted", "build": "Three plan cards; the recommended one is inverted or has the accent border and a 'Most popular' label.", "phone": "Recommended plan first, the others under it.", "speed": "Plain HTML.", "reduced_motion": "No change needed." },
-    { "id": "faq-split", "kind": "layout", "name": "FAQ split", "build": "Heading, one line and a contact nudge on the left; an accordion of questions on the right.", "phone": "Heading on top, accordion under it.", "speed": "Native details/summary or a light accordion.", "reduced_motion": "Answers open without a height animation." },
-    { "id": "inverted-cta-band", "kind": "layout", "name": "Inverted call-to-action band", "build": "A full-width band in the opposite colour (or the accent) with one big line and one button.", "phone": "Same, with tighter padding.", "speed": "Plain HTML.", "reduced_motion": "No change needed." },
-    { "id": "form-in-cta", "kind": "layout", "name": "Form inside the call to action", "build": "The final call to action holds the actual form (name, email, one choice) on a card over a photo, so visitors act without leaving.", "phone": "Photo shrinks to a strip above the form.", "speed": "The photo is lazy-loaded; the form posts to a server action.", "reduced_motion": "No change needed." },
-    { "id": "giant-wordmark-footer", "kind": "layout", "name": "Giant wordmark footer", "build": "The brand name set huge across the full width at the bottom of the footer, cut off by the page edge.", "phone": "Still full width, scaled with the screen.", "speed": "Text, not an image.", "reduced_motion": "No change needed." },
-    { "id": "video-background", "kind": "media", "name": "Background video", "build": "A muted, looping, short video behind the content, with a layer for text contrast.", "phone": "A shorter, smaller file, or the poster image only on slow connections.", "speed": "Under about 2 MB, poster frame first, preload none, pause when off screen.", "reduced_motion": "Show the poster frame; no playback." },
-    { "id": "clip-grid", "kind": "media", "name": "Clip grid", "build": "A grid of short muted clips playing slowly at once, like a wall of screens.", "phone": "2 clips, or still frames.", "speed": "Only clips on screen play; each is tiny and short.", "reduced_motion": "Still frames." },
-    { "id": "bw-photography", "kind": "media", "name": "Black-and-white photos", "build": "Every photo is black and white; the accent colour is the only colour on the page.", "phone": "No change.", "speed": "Convert at build time, not with CSS filters on big images.", "reduced_motion": "No change needed." },
-    { "id": "grey-to-colour", "kind": "media", "name": "Grey to colour", "build": "Photos start grey and turn to full colour when they scroll into view or on hover.", "phone": "Turns to colour on scroll only.", "speed": "CSS filter on the image, transition under 600ms.", "reduced_motion": "Photos stay in colour." },
-    { "id": "before-after-split", "kind": "media", "name": "Before and after", "build": "One image split down the middle, or two numbers with an arrow (71 to 58), showing the change the business makes.", "phone": "Keep it; numbers stack if needed.", "speed": "One image.", "reduced_motion": "No change needed." },
-    { "id": "live-ui-cards", "kind": "media", "name": "Live UI cards", "build": "Small floating cards that look like the real product (today's session, a stat, a progress chart) instead of icons or illustrations.", "phone": "One card, the most telling one.", "speed": "Plain HTML and SVG.", "reduced_motion": "Cards don't float." },
-    { "id": "photo-ribbon", "kind": "media", "name": "Photo ribbon", "build": "Photos placed along a curved path (a loop, a wave, an infinity sign) around the brand name.", "phone": "A simpler arc or a single row.", "speed": "Small thumbnails, lazy-loaded.", "reduced_motion": "The ribbon doesn't move." },
-    { "id": "smoke-gradient", "kind": "media", "name": "Soft smoke", "build": "A blurred, slowly drifting gradient or smoke shape behind the hero text.", "phone": "A still version.", "speed": "One CSS gradient or a small image, not a canvas.", "reduced_motion": "Still." },
-    { "id": "warm-glow", "kind": "media", "name": "Colour glow", "build": "A large blurred glow in the accent colour behind the content, fading into the base.", "phone": "No change.", "speed": "CSS radial gradient.", "reduced_motion": "No change needed." },
-    { "id": "two-tone-headline", "kind": "type", "name": "Two-tone headline", "build": "The first half of the headline in the text colour, the second half muted or in the accent.", "phone": "No change.", "speed": "Text only.", "reduced_motion": "No change needed." },
-    { "id": "condensed-caps", "kind": "type", "name": "Condensed capitals", "build": "Headlines in a condensed display face, all capitals, tight line height.", "phone": "No change; keep line length short.", "speed": "One font weight.", "reduced_motion": "No change needed." },
-    { "id": "ghost-type", "kind": "type", "name": "Ghost type", "build": "A huge word sits behind the content, faded, outlined or cut by the edges.", "phone": "Smaller or hidden.", "speed": "Text, not an image.", "reduced_motion": "No change needed." },
-    { "id": "drifting-headline", "kind": "type", "name": "Drifting headline", "build": "Headline words drift slowly sideways or at different speeds as you scroll.", "phone": "Slower and smaller.", "speed": "Transform only, driven by CSS scroll timeline or one rAF loop.", "reduced_motion": "Words stay still." },
-    { "id": "word-reveal", "kind": "type", "name": "Word-by-word reveal", "build": "Headline words rise or brighten one after another on load or scroll.", "phone": "No change.", "speed": "Transform and opacity only.", "reduced_motion": "Text shows at once." },
-    { "id": "big-numbers", "kind": "type", "name": "Big numbers", "build": "Stats set in the display face at headline size with a small label, often in the accent.", "phone": "2 per row.", "speed": "Text only.", "reduced_motion": "No count-up." },
-    { "id": "mono-labels", "kind": "type", "name": "Mono labels", "build": "Small labels above sections and on cards in a monospace or tiny capitals face, sometimes with a dot or number.", "phone": "No change.", "speed": "One extra font weight at most.", "reduced_motion": "No change needed." },
-    { "id": "serif-accent-line", "kind": "type", "name": "Serif accent line", "build": "One line of the headline in an italic serif next to a sans, for contrast.", "phone": "No change.", "speed": "One serif weight only.", "reduced_motion": "No change needed." },
-    { "id": "circular-text", "kind": "type", "name": "Circular text", "build": "A line of text (an email, a slogan) running around a circle or arc, slowly rotating.", "phone": "Smaller.", "speed": "SVG textPath.", "reduced_motion": "No rotation." },
-    { "id": "rise-blur", "kind": "motion", "name": "Rise with blur", "build": "Elements enter from 20 to 48px below with a 4 to 8px blur that clears.", "phone": "Shorter distance.", "speed": "Transform, opacity and filter on a few elements only.", "reduced_motion": "Appear without movement." },
-    { "id": "scale-in", "kind": "motion", "name": "Scale in", "build": "Elements grow from 0.8 to 1 as they enter.", "phone": "No change.", "speed": "Transform only.", "reduced_motion": "Appear without movement." },
-    { "id": "slide-in", "kind": "motion", "name": "Slide in", "build": "Elements slide in from about 48px to the side.", "phone": "Slide from below instead, so nothing overflows.", "speed": "Transform only.", "reduced_motion": "Appear without movement." },
-    { "id": "tilt-up", "kind": "motion", "name": "3D tilt up", "build": "Cards rise from a tilt: perspective 1200px, translateY 80 to 90px, rotateX 20 to 22 degrees.", "phone": "Smaller tilt.", "speed": "Transform only.", "reduced_motion": "Appear without movement." },
-    { "id": "marquee-band", "kind": "motion", "name": "Marquee band", "build": "A band of words separated by a symbol scrolls sideways forever, sometimes tilted.", "phone": "No change.", "speed": "CSS animation on one duplicated row.", "reduced_motion": "The band stays still." },
-    { "id": "count-up", "kind": "motion", "name": "Count up", "build": "Numbers count up from zero when they come into view, once.", "phone": "No change.", "speed": "One small script, runs once per number.", "reduced_motion": "Final number shows at once." },
-    { "id": "scroll-progress", "kind": "motion", "name": "Scroll-linked progress", "build": "Something fills, draws or moves in step with scrolling (a line, a bar, a path).", "phone": "No change.", "speed": "CSS scroll timeline where supported, one listener otherwise.", "reduced_motion": "Shown complete." },
-    { "id": "cursor-spotlight", "kind": "interaction", "name": "Cursor spotlight", "build": "A soft light follows the cursor and brightens or reveals what's under it.", "phone": "Follows scroll or drifts on its own.", "speed": "One CSS variable updated in rAF.", "reduced_motion": "A fixed, soft light." },
-    { "id": "drag-to-pull", "kind": "interaction", "name": "Drag to pull", "build": "Visitors can drag an element (a ribbon, a card, a slider) and it springs back.", "phone": "Touch drag works the same.", "speed": "Pointer events and transforms only.", "reduced_motion": "Still draggable, no spring wobble." },
-    { "id": "text-roll", "kind": "interaction", "name": "Text roll", "build": "On hover the button label slides up and an identical copy rolls in from below.", "phone": "No hover; plain press state.", "speed": "CSS only.", "reduced_motion": "Colour change only." },
-    { "id": "arrow-chip", "kind": "interaction", "name": "Arrow chip", "build": "Buttons carry a small arrow in a circle or square that changes colour or slides on hover.", "phone": "Static arrow.", "speed": "CSS only.", "reduced_motion": "Colour change only." },
-    { "id": "magnetic-button", "kind": "interaction", "name": "Magnetic button", "build": "The main button leans a few pixels toward the cursor when it's near.", "phone": "Off.", "speed": "One listener on the button only.", "reduced_motion": "Off." },
-    { "id": "hover-zoom", "kind": "interaction", "name": "Image zoom", "build": "Card images zoom to 1.06 to 1.1 inside their frame on hover.", "phone": "Off.", "speed": "Transform only.", "reduced_motion": "Off." },
-    { "id": "nav-accent", "kind": "interaction", "name": "Accent nav", "build": "Nav links turn the accent colour on hover and for the current page.", "phone": "Current page only.", "speed": "CSS only.", "reduced_motion": "No change needed." },
-    { "id": "live-calculator", "kind": "interaction", "name": "Live calculator", "build": "A small input (age, size, budget) changes a big number or result right away, showing what the business offers for this visitor.", "phone": "No change.", "speed": "A few lines of client code, no server round trip.", "reduced_motion": "Result updates without animation." },
-    { "id": "live-timer", "kind": "interaction", "name": "Live clock or timer", "build": "A running clock, countdown or 'on now' indicator that makes the page feel alive.", "phone": "No change.", "speed": "One interval, paused when hidden.", "reduced_motion": "Updates without animation." }
+    {
+      "id": "split-text-media",
+      "kind": "layout",
+      "name": "Split: text and media",
+      "build": "Two columns: headline, line and buttons on one side, one strong image or video on the other. Text column 5 to 6 of 12.",
+      "phone": "Stack: text first, media under it, media no taller than 60% of the screen.",
+      "speed": "Media is the LCP image: priority load, sized, modern format.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "full-bleed-media",
+      "kind": "layout",
+      "name": "Full-bleed media",
+      "build": "Media fills the section edge to edge; text sits on top with a dark or light layer behind it for contrast.",
+      "phone": "Keep the same, crop the media to the subject (object-position).",
+      "speed": "One image or a muted, compressed video with a poster frame.",
+      "reduced_motion": "Video shows its poster frame instead of playing."
+    },
+    {
+      "id": "type-only-giant",
+      "kind": "layout",
+      "name": "Type-only, giant",
+      "build": "No media: one huge headline fills the width, a small line and buttons under it. Whitespace does the work.",
+      "phone": "Headline still fills the width (fluid clamp), at most 4 lines.",
+      "speed": "Fastest hero there is: only the font loads.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "photo-grid-hero",
+      "kind": "layout",
+      "name": "Photo grid hero",
+      "build": "A grid or masonry of 6 to 12 photos is the hero; the headline sits above, below or across it.",
+      "phone": "Show 4 photos in 2 columns, or a single swipeable row.",
+      "speed": "Lazy-load every photo except the first row; fixed aspect ratios so nothing jumps.",
+      "reduced_motion": "Photos appear without staggered motion."
+    },
+    {
+      "id": "bento-grid",
+      "kind": "layout",
+      "name": "Bento grid",
+      "build": "Cards of different sizes in one grid, each holding one fact, stat, photo or mini UI.",
+      "phone": "One column, the most important card first.",
+      "speed": "Cards are plain HTML; no heavy media in more than two cards.",
+      "reduced_motion": "No staggered entrance."
+    },
+    {
+      "id": "card-stack-carousel",
+      "kind": "layout",
+      "name": "Card pile",
+      "build": "Cards stacked like a deck, slightly rotated; the top one is read, then flicked away to show the next. Arrows and a 03/05 counter.",
+      "phone": "Swipe to flick; arrows stay.",
+      "speed": "Only the top 3 cards render images.",
+      "reduced_motion": "Cards swap instantly with a fade."
+    },
+    {
+      "id": "horizontal-scroll-cards",
+      "kind": "layout",
+      "name": "Sideways card row",
+      "build": "A row of tall cards that scrolls sideways (drag, arrows or scroll-snap), the last card cut off to hint there's more.",
+      "phone": "Native swipe with scroll-snap.",
+      "speed": "Lazy-load cards past the second.",
+      "reduced_motion": "No auto-scroll."
+    },
+    {
+      "id": "sticky-stack",
+      "kind": "layout",
+      "name": "Sticky stack",
+      "build": "Each card sticks to the top while the next one slides over it, so steps or services stack up as you scroll.",
+      "phone": "Keep it if the cards are short; otherwise a normal list.",
+      "speed": "CSS position: sticky only, no scroll listeners.",
+      "reduced_motion": "A normal list."
+    },
+    {
+      "id": "sticky-heading-list",
+      "kind": "layout",
+      "name": "Sticky heading, scrolling list",
+      "build": "The section heading stays pinned on the left while a list of items scrolls on the right.",
+      "phone": "Heading on top, list under it, nothing pinned.",
+      "speed": "CSS sticky only.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "schedule-rail",
+      "kind": "layout",
+      "name": "Day rail",
+      "build": "Today's item is a big card; the coming days are narrow vertical columns beside it with rotated labels. Click a day to open it.",
+      "phone": "Today on top, the days as a swipeable row of chips.",
+      "speed": "Plain HTML.",
+      "reduced_motion": "Days open without a width animation."
+    },
+    {
+      "id": "visible-grid-lines",
+      "kind": "layout",
+      "name": "Visible grid",
+      "build": "Thin lines mark the columns and rows of the layout, with small dots where they cross. Content snaps to the lines.",
+      "phone": "Keep the outer two lines only.",
+      "speed": "Lines are borders or one background gradient, not extra elements.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "numbered-steps",
+      "kind": "layout",
+      "name": "Numbered steps",
+      "build": "3 or 4 steps in a row, each with a big number (01, 02), a short title and one line.",
+      "phone": "A vertical list with the numbers on the left.",
+      "speed": "Plain HTML.",
+      "reduced_motion": "No staggered entrance."
+    },
+    {
+      "id": "comparison-columns",
+      "kind": "layout",
+      "name": "Us versus them",
+      "build": "Two columns: what others do (crossed, muted) and what this business does (ticked, accent).",
+      "phone": "Ours first, theirs under it.",
+      "speed": "Plain HTML.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "pricing-trio-highlight",
+      "kind": "layout",
+      "name": "Three plans, one highlighted",
+      "build": "Three plan cards; the recommended one is inverted or has the accent border and a 'Most popular' label.",
+      "phone": "Recommended plan first, the others under it.",
+      "speed": "Plain HTML.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "faq-split",
+      "kind": "layout",
+      "name": "FAQ split",
+      "build": "Heading, one line and a contact nudge on the left; an accordion of questions on the right.",
+      "phone": "Heading on top, accordion under it.",
+      "speed": "Native details/summary or a light accordion.",
+      "reduced_motion": "Answers open without a height animation."
+    },
+    {
+      "id": "inverted-cta-band",
+      "kind": "layout",
+      "name": "Inverted call-to-action band",
+      "build": "A full-width band in the opposite colour (or the accent) with one big line and one button.",
+      "phone": "Same, with tighter padding.",
+      "speed": "Plain HTML.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "form-in-cta",
+      "kind": "layout",
+      "name": "Form inside the call to action",
+      "build": "The final call to action holds the actual form (name, email, one choice) on a card over a photo, so visitors act without leaving.",
+      "phone": "Photo shrinks to a strip above the form.",
+      "speed": "The photo is lazy-loaded; the form posts to a server action.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "giant-wordmark-footer",
+      "kind": "layout",
+      "name": "Giant wordmark footer",
+      "build": "The brand name set huge across the full width at the bottom of the footer, cut off by the page edge.",
+      "phone": "Still full width, scaled with the screen.",
+      "speed": "Text, not an image.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "video-background",
+      "kind": "media",
+      "name": "Background video",
+      "build": "A muted, looping, short video behind the content, with a layer for text contrast.",
+      "phone": "A shorter, smaller file, or the poster image only on slow connections.",
+      "speed": "Under about 2 MB, poster frame first, preload none, pause when off screen.",
+      "reduced_motion": "Show the poster frame; no playback."
+    },
+    {
+      "id": "clip-grid",
+      "kind": "media",
+      "name": "Clip grid",
+      "build": "A grid of short muted clips playing slowly at once, like a wall of screens.",
+      "phone": "2 clips, or still frames.",
+      "speed": "Only clips on screen play; each is tiny and short.",
+      "reduced_motion": "Still frames."
+    },
+    {
+      "id": "bw-photography",
+      "kind": "media",
+      "name": "Black-and-white photos",
+      "build": "Every photo is black and white; the accent colour is the only colour on the page.",
+      "phone": "No change.",
+      "speed": "Convert at build time, not with CSS filters on big images.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "grey-to-colour",
+      "kind": "media",
+      "name": "Grey to colour",
+      "build": "Photos start grey and turn to full colour when they scroll into view or on hover.",
+      "phone": "Turns to colour on scroll only.",
+      "speed": "CSS filter on the image, transition under 600ms.",
+      "reduced_motion": "Photos stay in colour."
+    },
+    {
+      "id": "before-after-split",
+      "kind": "media",
+      "name": "Before and after",
+      "build": "One image split down the middle, or two numbers with an arrow (71 to 58), showing the change the business makes.",
+      "phone": "Keep it; numbers stack if needed.",
+      "speed": "One image.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "live-ui-cards",
+      "kind": "media",
+      "name": "Live UI cards",
+      "build": "Small floating cards that look like the real product (today's session, a stat, a progress chart) instead of icons or illustrations.",
+      "phone": "One card, the most telling one.",
+      "speed": "Plain HTML and SVG.",
+      "reduced_motion": "Cards don't float."
+    },
+    {
+      "id": "photo-ribbon",
+      "kind": "media",
+      "name": "Photo ribbon",
+      "build": "Photos placed along a curved path (a loop, a wave, an infinity sign) around the brand name.",
+      "phone": "A simpler arc or a single row.",
+      "speed": "Small thumbnails, lazy-loaded.",
+      "reduced_motion": "The ribbon doesn't move."
+    },
+    {
+      "id": "smoke-gradient",
+      "kind": "media",
+      "name": "Soft smoke",
+      "build": "A blurred, slowly drifting gradient or smoke shape behind the hero text.",
+      "phone": "A still version.",
+      "speed": "One CSS gradient or a small image, not a canvas.",
+      "reduced_motion": "Still."
+    },
+    {
+      "id": "warm-glow",
+      "kind": "media",
+      "name": "Colour glow",
+      "build": "A large blurred glow in the accent colour behind the content, fading into the base.",
+      "phone": "No change.",
+      "speed": "CSS radial gradient.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "two-tone-headline",
+      "kind": "type",
+      "name": "Two-tone headline",
+      "build": "The first half of the headline in the text colour, the second half muted or in the accent.",
+      "phone": "No change.",
+      "speed": "Text only.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "condensed-caps",
+      "kind": "type",
+      "name": "Condensed capitals",
+      "build": "Headlines in a condensed display face, all capitals, tight line height.",
+      "phone": "No change; keep line length short.",
+      "speed": "One font weight.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "ghost-type",
+      "kind": "type",
+      "name": "Ghost type",
+      "build": "A huge word sits behind the content, faded, outlined or cut by the edges.",
+      "phone": "Smaller or hidden.",
+      "speed": "Text, not an image.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "drifting-headline",
+      "kind": "type",
+      "name": "Drifting headline",
+      "build": "Headline words drift slowly sideways or at different speeds as you scroll.",
+      "phone": "Slower and smaller.",
+      "speed": "Transform only, driven by CSS scroll timeline or one rAF loop.",
+      "reduced_motion": "Words stay still."
+    },
+    {
+      "id": "word-reveal",
+      "kind": "type",
+      "name": "Word-by-word reveal",
+      "build": "Headline words rise or brighten one after another on load or scroll.",
+      "phone": "No change.",
+      "speed": "Transform and opacity only.",
+      "reduced_motion": "Text shows at once."
+    },
+    {
+      "id": "big-numbers",
+      "kind": "type",
+      "name": "Big numbers",
+      "build": "Stats set in the display face at headline size with a small label, often in the accent.",
+      "phone": "2 per row.",
+      "speed": "Text only.",
+      "reduced_motion": "No count-up."
+    },
+    {
+      "id": "mono-labels",
+      "kind": "type",
+      "name": "Mono labels",
+      "build": "Small labels above sections and on cards in a monospace or tiny capitals face, sometimes with a dot or number.",
+      "phone": "No change.",
+      "speed": "One extra font weight at most.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "serif-accent-line",
+      "kind": "type",
+      "name": "Serif accent line",
+      "build": "One line of the headline in an italic serif next to a sans, for contrast.",
+      "phone": "No change.",
+      "speed": "One serif weight only.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "circular-text",
+      "kind": "type",
+      "name": "Circular text",
+      "build": "A line of text (an email, a slogan) running around a circle or arc, slowly rotating.",
+      "phone": "Smaller.",
+      "speed": "SVG textPath.",
+      "reduced_motion": "No rotation."
+    },
+    {
+      "id": "rise-blur",
+      "kind": "motion",
+      "name": "Rise with blur",
+      "build": "Elements enter from 20 to 48px below with a 4 to 8px blur that clears.",
+      "phone": "Shorter distance.",
+      "speed": "Transform, opacity and filter on a few elements only.",
+      "reduced_motion": "Appear without movement."
+    },
+    {
+      "id": "scale-in",
+      "kind": "motion",
+      "name": "Scale in",
+      "build": "Elements grow from 0.8 to 1 as they enter.",
+      "phone": "No change.",
+      "speed": "Transform only.",
+      "reduced_motion": "Appear without movement."
+    },
+    {
+      "id": "slide-in",
+      "kind": "motion",
+      "name": "Slide in",
+      "build": "Elements slide in from about 48px to the side.",
+      "phone": "Slide from below instead, so nothing overflows.",
+      "speed": "Transform only.",
+      "reduced_motion": "Appear without movement."
+    },
+    {
+      "id": "tilt-up",
+      "kind": "motion",
+      "name": "3D tilt up",
+      "build": "Cards rise from a tilt: perspective 1200px, translateY 80 to 90px, rotateX 20 to 22 degrees.",
+      "phone": "Smaller tilt.",
+      "speed": "Transform only.",
+      "reduced_motion": "Appear without movement."
+    },
+    {
+      "id": "marquee-band",
+      "kind": "motion",
+      "name": "Marquee band",
+      "build": "A band of words separated by a symbol scrolls sideways forever, sometimes tilted.",
+      "phone": "No change.",
+      "speed": "CSS animation on one duplicated row.",
+      "reduced_motion": "The band stays still."
+    },
+    {
+      "id": "count-up",
+      "kind": "motion",
+      "name": "Count up",
+      "build": "Numbers count up from zero when they come into view, once.",
+      "phone": "No change.",
+      "speed": "One small script, runs once per number.",
+      "reduced_motion": "Final number shows at once."
+    },
+    {
+      "id": "scroll-progress",
+      "kind": "motion",
+      "name": "Scroll-linked progress",
+      "build": "Something fills, draws or moves in step with scrolling (a line, a bar, a path).",
+      "phone": "No change.",
+      "speed": "CSS scroll timeline where supported, one listener otherwise.",
+      "reduced_motion": "Shown complete."
+    },
+    {
+      "id": "cursor-spotlight",
+      "kind": "interaction",
+      "name": "Cursor spotlight",
+      "build": "A soft light follows the cursor and brightens or reveals what's under it.",
+      "phone": "Follows scroll or drifts on its own.",
+      "speed": "One CSS variable updated in rAF.",
+      "reduced_motion": "A fixed, soft light."
+    },
+    {
+      "id": "drag-to-pull",
+      "kind": "interaction",
+      "name": "Drag to pull",
+      "build": "Visitors can drag an element (a ribbon, a card, a slider) and it springs back.",
+      "phone": "Touch drag works the same.",
+      "speed": "Pointer events and transforms only.",
+      "reduced_motion": "Still draggable, no spring wobble."
+    },
+    {
+      "id": "text-roll",
+      "kind": "interaction",
+      "name": "Text roll",
+      "build": "On hover the button label slides up and an identical copy rolls in from below.",
+      "phone": "No hover; plain press state.",
+      "speed": "CSS only.",
+      "reduced_motion": "Colour change only."
+    },
+    {
+      "id": "arrow-chip",
+      "kind": "interaction",
+      "name": "Arrow chip",
+      "build": "Buttons carry a small arrow in a circle or square that changes colour or slides on hover.",
+      "phone": "Static arrow.",
+      "speed": "CSS only.",
+      "reduced_motion": "Colour change only."
+    },
+    {
+      "id": "magnetic-button",
+      "kind": "interaction",
+      "name": "Magnetic button",
+      "build": "The main button leans a few pixels toward the cursor when it's near.",
+      "phone": "Off.",
+      "speed": "One listener on the button only.",
+      "reduced_motion": "Off."
+    },
+    {
+      "id": "hover-zoom",
+      "kind": "interaction",
+      "name": "Image zoom",
+      "build": "Card images zoom to 1.06 to 1.1 inside their frame on hover.",
+      "phone": "Off.",
+      "speed": "Transform only.",
+      "reduced_motion": "Off."
+    },
+    {
+      "id": "nav-accent",
+      "kind": "interaction",
+      "name": "Accent nav",
+      "build": "Nav links turn the accent colour on hover and for the current page.",
+      "phone": "Current page only.",
+      "speed": "CSS only.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "live-calculator",
+      "kind": "interaction",
+      "name": "Live calculator",
+      "build": "A small input (age, size, budget) changes a big number or result right away, showing what the business offers for this visitor.",
+      "phone": "No change.",
+      "speed": "A few lines of client code, no server round trip.",
+      "reduced_motion": "Result updates without animation."
+    },
+    {
+      "id": "live-timer",
+      "kind": "interaction",
+      "name": "Live clock or timer",
+      "build": "A running clock, countdown or 'on now' indicator that makes the page feel alive.",
+      "phone": "No change.",
+      "speed": "One interval, paused when hidden.",
+      "reduced_motion": "Updates without animation."
+    },
+    {
+      "id": "wordmark-over-photo",
+      "kind": "type",
+      "name": "Wordmark over the photo",
+      "build": "The brand name set edge to edge across the hero photo or video, sitting low or behind the subject, cut by the page edge if needed. One short tagline nearby.",
+      "phone": "The name shrinks to fit the width (fluid type, clamp) and keeps at least 48px; tagline goes under the photo.",
+      "speed": "Real text, not an image of text; the photo is the LCP element with priority load and a sized box.",
+      "reduced_motion": "No change needed; skip any parallax on the name."
+    },
+    {
+      "id": "italic-word-swap",
+      "kind": "type",
+      "name": "Italic word swap",
+      "build": "Inside a sans or capitals headline, one or two key words are set in an italic serif (\"Light & *laser*\", \"Put on *the* lens\").",
+      "phone": "Same; keep the italic words on the same line as their neighbours where possible.",
+      "speed": "Load only the one italic weight of the serif, with font-display swap.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "hairline-index",
+      "kind": "layout",
+      "name": "Hairline index",
+      "build": "A list of rows separated by thin rules: label on the left, value or price on the right, small caps or mono labels. Used for treatments, a table of contents, specs or opening hours.",
+      "phone": "Rows stay one per line; long values wrap under the label.",
+      "speed": "Plain HTML list, no images.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "sticky-menu-board",
+      "kind": "layout",
+      "name": "Sticky menu board",
+      "build": "The menu as a board: category names stick on one side while dishes (name, short line, price) scroll on the other, with a few photos tucked between.",
+      "phone": "Categories become a horizontal chip row that sticks under the header; dishes are one column.",
+      "speed": "Menu is text from the database; photos are lazy and sized.",
+      "reduced_motion": "No sticky behaviour changes; just no smooth-scroll jump."
+    },
+    {
+      "id": "product-grid-tiles",
+      "kind": "layout",
+      "name": "Product grid tiles",
+      "build": "Products on soft, equal tiles in a 3 or 4 column grid: photo on a plain backdrop, small name, category in a muted tone, price, a save icon in the corner.",
+      "phone": "Two columns, tap targets of at least 44px for the save icon.",
+      "speed": "Responsive images with sizes, lazy below the fold, fixed aspect ratio so the grid doesn't jump.",
+      "reduced_motion": "No change needed; no hover swap animation."
+    },
+    {
+      "id": "welcome-offer-modal",
+      "kind": "interaction",
+      "name": "Welcome offer, once",
+      "build": "A small offer card (photo, one line, a code with a copy button or an email box) shown once per visitor after they've scrolled or spent a while, never on first paint. Easy to close with the X, Escape or a click outside, and never shown again after closing.",
+      "phone": "A bottom sheet instead of a centred modal, closable with a swipe or the X.",
+      "speed": "Loaded after the page is interactive; it must not shift layout or count toward LCP.",
+      "reduced_motion": "Appears without the scale or slide animation."
+    },
+    {
+      "id": "envelope-reveal",
+      "kind": "interaction",
+      "name": "Envelope reveal",
+      "build": "The first screen is a closed envelope or folded card (seal, ribbon, texture). A tap opens it and the content cards come out in order, with a pager to move between them.",
+      "phone": "Full-screen on the phone, swipe between cards; a 'skip' link goes straight to the details.",
+      "speed": "The envelope is CSS and SVG with one small texture image; the details are real text for search engines and screen readers.",
+      "reduced_motion": "Opens instantly with a fade, no flap animation."
+    },
+    {
+      "id": "entry-scene",
+      "kind": "media",
+      "name": "Entry scene",
+      "build": "A dark illustrated or rendered scene fills the hero (a street, a landscape, a room) with one glowing object to click to 'enter'. The scene is a poster image or a light video, never a heavy 3D engine.",
+      "phone": "The scene is a still image cropped to the subject; the enter button is big and centred.",
+      "speed": "Poster image under 200 KB; any video is short, muted, lazy and paused off screen.",
+      "reduced_motion": "Show the still poster; no camera moves."
+    },
+    {
+      "id": "cover-and-contents",
+      "kind": "layout",
+      "name": "Cover and contents",
+      "build": "Like a magazine: the current issue or main item as a tall cover on one side, and a contents list (big page or episode numbers, title, one line, author and time) on the other.",
+      "phone": "Cover first at full width, then the contents list.",
+      "speed": "The cover is the LCP image; the list is text.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "episode-rows",
+      "kind": "layout",
+      "name": "Episode rows",
+      "build": "Audio or video episodes as rows on a dark band: small thumbnail, episode number, title, host, and the running time with a play icon at the end.",
+      "phone": "Thumbnail and time stay; host moves under the title.",
+      "speed": "Use the platform's lightweight player only after a tap; rows are plain links.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "slide-counter",
+      "kind": "interaction",
+      "name": "Slide counter",
+      "build": "A full-bleed slideshow of projects with a small counter (01 — 03) and the current project's name at the side; it advances slowly and can be moved with arrows or swipes.",
+      "phone": "Swipe to move; the counter sits under the image.",
+      "speed": "Only the first slide loads eagerly; the rest load when they're next.",
+      "reduced_motion": "No auto-advance; arrows only."
+    },
+    {
+      "id": "halftone-imagery",
+      "kind": "media",
+      "name": "Halftone imagery",
+      "build": "Photos and illustrations treated as dithered dots or halftone bitmaps in one or two tones, so the page feels technical and printed.",
+      "phone": "Same treatment; keep faces recognisable at small sizes.",
+      "speed": "Make the treated images ahead of time (not a live canvas filter); serve them as compressed images.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "mascot-sticker",
+      "kind": "media",
+      "name": "Mascot and stickers",
+      "build": "A friendly mascot illustration sits on or beside the headline, with one or two tilted sticker chips (a number, a short claim) stuck around it.",
+      "phone": "Mascot smaller and under the headline; stickers stay readable.",
+      "speed": "Mascot as an SVG or a small WebP; no animation library needed.",
+      "reduced_motion": "Stickers and mascot stay still; no bobbing."
+    },
+    {
+      "id": "donut-breakdown",
+      "kind": "layout",
+      "name": "Donut breakdown",
+      "build": "A donut chart with a big total in the middle and rows beside it, each with a coloured dot, a label, a detail line and a big percentage.",
+      "phone": "Donut on top, rows under it.",
+      "speed": "Draw the donut as SVG from the real numbers; no chart library for one chart.",
+      "reduced_motion": "The donut appears drawn, without the sweep."
+    },
+    {
+      "id": "shop-the-look",
+      "kind": "interaction",
+      "name": "Shop the look",
+      "build": "One large room or outfit photo with small hotspot dots on each item; tapping a dot opens a mini card with the item, price and an add button.",
+      "phone": "Hotspots become a list of items under the photo as well, so nothing depends on tiny dots.",
+      "speed": "Product data comes from the database; the mini cards render on demand.",
+      "reduced_motion": "No pulsing dots; cards open without motion."
+    },
+    {
+      "id": "offer-tiles",
+      "kind": "layout",
+      "name": "Offer tiles",
+      "build": "Two to four large rounded photo tiles, each with an offer or collection written on the photo and a small pill button ('Up to 40% off sofas').",
+      "phone": "One tile per row, text kept short.",
+      "speed": "Offers come from the admin panel; images sized and lazy.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "wandering-line",
+      "kind": "media",
+      "name": "Wandering line",
+      "build": "One thin hand-drawn line threads behind the whole page, looping between sections, and draws itself as the visitor scrolls.",
+      "phone": "Thinner and simpler on the phone, or a few short segments.",
+      "speed": "One SVG path; draw it with stroke-dashoffset tied to scroll, no heavy scroll library.",
+      "reduced_motion": "The line is shown fully drawn and still."
+    },
+    {
+      "id": "trust-strip",
+      "kind": "layout",
+      "name": "Trust strip",
+      "build": "A row of three or four short guarantees with ticks (licensed and insured, free estimates) and a star rating, right under the hero button.",
+      "phone": "Two per row, or a short scrolling row.",
+      "speed": "Plain text and small inline icons.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "accordion-steps-photo",
+      "kind": "layout",
+      "name": "Accordion steps with photo",
+      "build": "A photo on one side; on the other, a list of steps where one is open at a time with its short description, on a slightly raised panel.",
+      "phone": "Steps first, the photo under the open step.",
+      "speed": "Use details/summary or an accessible accordion; one image.",
+      "reduced_motion": "Steps open without the height animation."
+    },
+    {
+      "id": "sticky-call-button",
+      "kind": "interaction",
+      "name": "Sticky call button",
+      "build": "On phones, a pill with the phone number or 'Book now' stays fixed at the bottom of the screen; on desktop it lives in the header.",
+      "phone": "This is the phone version: bottom-fixed, at least 48px tall, never covering the cookie banner or form buttons.",
+      "speed": "Plain link (tel: or the booking page); no script needed.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "floating-pill-nav",
+      "kind": "layout",
+      "name": "Floating pill nav",
+      "build": "The navigation sits in a rounded capsule floating over the hero, with the logo on one end and one solid button on the other.",
+      "phone": "A small capsule with the logo and a menu button; the menu opens as a full sheet.",
+      "speed": "No blur on large areas if it slows scrolling; a solid or lightly tinted background is fine.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "soft-gradient-backdrop",
+      "kind": "media",
+      "name": "Soft gradient backdrop",
+      "build": "A fixed, very soft gradient backdrop with one blurred sphere of the accent and faint rings, so sections float on light.",
+      "phone": "Same backdrop, smaller sphere.",
+      "speed": "A CSS gradient, not an image; avoid huge blur filters on scrolling layers.",
+      "reduced_motion": "Backdrop stays still."
+    },
+    {
+      "id": "reason-tabs",
+      "kind": "interaction",
+      "name": "Reason tabs",
+      "build": "A vertical list of reasons on one side works as tabs; the open one is filled and a large card on the other side shows its photo and a short explanation.",
+      "phone": "Becomes an accordion: each reason opens its own card.",
+      "speed": "All cards are in the HTML; only the visible one's image loads eagerly.",
+      "reduced_motion": "Cards switch without a crossfade."
+    },
+    {
+      "id": "tinted-card-footers",
+      "kind": "layout",
+      "name": "Tinted card footers",
+      "build": "Cards (trips, rooms, courses) with a photo on top and a footer band whose tint changes per card in muted, related tones, each with a pill button.",
+      "phone": "One card per row or a side-scrolling row.",
+      "speed": "Tints come from the theme tokens; images sized and lazy.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "hero-product-cards",
+      "kind": "layout",
+      "name": "Hero product cards",
+      "build": "Two or three small product cards (thumbnail, name, price) sit in the hero under the headline, so visitors can jump straight to a product.",
+      "phone": "One card, or a short side-scrolling row.",
+      "speed": "Real products from the database, small images.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "film-grain",
+      "kind": "media",
+      "name": "Film grain",
+      "build": "A faint grain or paper texture over photos or the background, so the page feels tactile and printed.",
+      "phone": "Same, lighter.",
+      "speed": "One small tiling image or an SVG noise filter applied once, not animated.",
+      "reduced_motion": "Grain stays still."
+    },
+    {
+      "id": "areas-served",
+      "kind": "layout",
+      "name": "Areas served",
+      "build": "A list or grid of the towns or neighbourhoods the business covers, each a link to a local page, with a small map or pin icon.",
+      "phone": "A wrapped list of chips.",
+      "speed": "Text links; a static map image if any, never a live map on load.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "dot-matrix-data",
+      "kind": "type",
+      "name": "Dot-matrix data",
+      "build": "Numbers and small data (countdowns, dates, times) in an LED dot-matrix or pixel face, like a departure board.",
+      "phone": "Same, at least 14px so dots stay legible.",
+      "speed": "Load only this face's one weight, subset to digits and capitals.",
+      "reduced_motion": "Countdown digits change without flip animation."
+    },
+    {
+      "id": "numbered-rows",
+      "kind": "layout",
+      "name": "Numbered rows",
+      "build": "Each step or service is a full-width row: title on the left, a number like (01) on the right, a short paragraph, one photo and a short list of what's included, with thin rules between rows.",
+      "phone": "Title and number on one line, then text, photo and list stacked.",
+      "speed": "Images lazy and sized.",
+      "reduced_motion": "No change needed."
+    },
+    {
+      "id": "blob-display",
+      "kind": "type",
+      "name": "Soft blob display",
+      "build": "A chunky, rounded, playful display face for the name and big headlines, often lowercase, with body text kept plain.",
+      "phone": "Same face, smaller; keep body text in a plain face for reading.",
+      "speed": "Load one weight of the display face; never use it for body copy.",
+      "reduced_motion": "No change needed."
+    }
   ]
 }

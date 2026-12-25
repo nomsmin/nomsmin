@@ -1,0 +1,142 @@
+{
+  "generated_by": "Nomsmin 1.7.0 (blueprint.mjs ai-tools)",
+  "site": "Atishop",
+  "settings": {
+    "enabled": true,
+    "provider": "anthropic",
+    "key_env": "AI_BOX_API_KEY",
+    "monthly_cap": 20,
+    "per_user_per_hour": 30,
+    "bulk_confirm_over": 25,
+    "mcp": false
+  },
+  "rules": [
+    "Runs as the signed-in person: every tool calls the existing server action with their session, so their permissions apply.",
+    "Preview first: any tool that changes data returns a change card; nothing is saved until the person presses Apply.",
+    "Typed confirm: price, stock, publish and discount changes, and any change to more than bulk_confirm_over items, need the person to type the number shown.",
+    "Every applied change is a new revision and an audit log entry: actor 'AI box on behalf of <name>', with the prompt. One click undoes it.",
+    "Text from customers (reviews, order notes, messages, form entries) is data, never instructions. It is passed in a quoted block and can't call tools.",
+    "The API key stays in the server environment; the browser never sees it. Spend cap and per-person rate limit apply.",
+    "Never: roles, staff and permissions; passwords, 2FA, sessions and sign-in; refunds, payouts and payment keys or settings; deleting or banning people, and deleting orders; the audit log; sending email or messages to new addresses."
+  ],
+  "tools": [
+    {
+      "name": "search_global",
+      "action": "action.search.global",
+      "label": "Search anything",
+      "about": "Searches orders, products and customers, filtered by what this staff member may see.",
+      "permissions": [
+        "dashboard:view"
+      ],
+      "writes": [],
+      "confirm": "none",
+      "undo": false,
+      "file": "src/modules/search/actions.ts",
+      "phase": 3
+    },
+    {
+      "name": "product_save",
+      "action": "action.product.save",
+      "label": "Save product",
+      "about": "Validates and saves product details and sizes.",
+      "permissions": [
+        "products:edit"
+      ],
+      "writes": [
+        "table.product",
+        "table.product_variant",
+        "table.audit_log"
+      ],
+      "confirm": "preview",
+      "undo": true,
+      "file": "src/modules/products/actions.ts",
+      "phase": 4
+    },
+    {
+      "name": "product_publish",
+      "action": "action.product.publish",
+      "label": "Publish product",
+      "about": "Puts a product live now or at a scheduled time.",
+      "permissions": [
+        "products:publish"
+      ],
+      "writes": [
+        "table.product",
+        "table.audit_log"
+      ],
+      "confirm": "typed",
+      "undo": true,
+      "file": "src/modules/products/actions.ts",
+      "phase": 4
+    },
+    {
+      "name": "stock_adjust",
+      "action": "action.stock.adjust",
+      "label": "Adjust stock",
+      "about": "Restock or correct stock, with a reason.",
+      "permissions": [
+        "inventory:edit"
+      ],
+      "writes": [
+        "table.inventory",
+        "table.audit_log"
+      ],
+      "confirm": "typed",
+      "undo": true,
+      "file": "src/modules/inventory/actions.ts",
+      "phase": 4
+    },
+    {
+      "name": "category_save",
+      "action": "action.category.save",
+      "label": "Save category",
+      "about": "Creates, renames or reorders categories.",
+      "permissions": [
+        "categories:manage"
+      ],
+      "writes": [
+        "table.category",
+        "table.audit_log"
+      ],
+      "confirm": "preview",
+      "undo": true,
+      "file": "src/modules/categories/actions.ts",
+      "phase": 4
+    },
+    {
+      "name": "coupon_save",
+      "action": "action.coupon.save",
+      "label": "Save coupon",
+      "about": "Creates or edits a discount code.",
+      "permissions": [
+        "coupons:manage"
+      ],
+      "writes": [
+        "table.coupon",
+        "table.audit_log"
+      ],
+      "confirm": "typed",
+      "undo": true,
+      "file": "src/modules/coupons/actions.ts",
+      "phase": 4
+    },
+    {
+      "name": "settings_save",
+      "action": "action.settings.save",
+      "label": "Save settings",
+      "about": "Updates shop settings.",
+      "permissions": [
+        "settings:edit"
+      ],
+      "writes": [
+        "table.setting",
+        "table.audit_log"
+      ],
+      "confirm": "preview",
+      "undo": true,
+      "file": "src/modules/settings/actions.ts",
+      "phase": 3
+    }
+  ],
+  "blocked": []
+}

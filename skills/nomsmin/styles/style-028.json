@@ -1,0 +1,152 @@
+{
+  "status": "active",
+  "id": "style-028",
+  "name": "Gentle Path",
+  "tags": [
+    "therapy",
+    "counselling",
+    "coaching",
+    "mental-health",
+    "wellbeing",
+    "psychologist",
+    "calm",
+    "light",
+    "serif",
+    "soft"
+  ],
+  "mood": "Gentle and reassuring: a hazy portrait, a big kind serif, one hand-drawn line that walks with the visitor through the page.",
+  "sources": [
+    {
+      "url": "https://clearpath-template.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): hazy soft-focus portrait with grain, huge Title Case serif bottom-left, frosted booking pill, one wandering line threading the page, giant step numerals."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "low",
+    "accent_use": [
+      "step numbers",
+      "headings",
+      "booking pill"
+    ],
+    "moments": [
+      "a hazy tinted hero",
+      "plain white for reading"
+    ],
+    "image_treatment": "Soft focus, hazy, tinted"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "serif-editorial",
+    "case": "title",
+    "headline": "Huge kind serif in Title Case",
+    "labels": "Tiny letterspaced capitals",
+    "numbers": "Giant numerals in the accent"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Hazy portrait, big serif bottom-left, short reassurance bottom-right",
+      "media": "Soft-focus portrait",
+      "type": "Big serif",
+      "motion": "Rise blur",
+      "interaction": "Book a session",
+      "uses": [
+        "full-bleed-media",
+        "film-grain"
+      ]
+    },
+    "about": {
+      "layout": "Short statements that meet the visitor where they are",
+      "media": "Wandering line",
+      "type": "Serif",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "wandering-line",
+        "word-reveal"
+      ]
+    },
+    "feature": {
+      "layout": "Before and after: a gentle toggle",
+      "media": "None",
+      "type": "Serif",
+      "motion": "Fade",
+      "interaction": "Toggle",
+      "uses": [
+        "before-after-split"
+      ]
+    },
+    "offer": {
+      "layout": "Services as soft cards",
+      "media": "None",
+      "type": "Serif titles",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "bento-grid"
+      ]
+    },
+    "process": {
+      "layout": "How it works: reach out, define direction, meet and reflect",
+      "media": "Giant numerals",
+      "type": "Serif",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps",
+        "ghost-type"
+      ]
+    },
+    "testimonials": {
+      "layout": "Anonymous client words",
+      "media": "None",
+      "type": "Serif quote",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": []
+    },
+    "cta": {
+      "layout": "A low-pressure first call",
+      "media": "None",
+      "type": "Serif",
+      "motion": "Rise",
+      "interaction": "Book a free call",
+      "uses": [
+        "form-in-cta"
+      ]
+    }
+  },
+  "signature": [
+    "One hand-drawn line walks with the visitor down the page",
+    "Headlines that sound like a kind voice"
+  ],
+  "motion": {
+    "personality": "Unhurried",
+    "reveals": [
+      "rise-blur",
+      "word-reveal"
+    ],
+    "hovers": [
+      "nav-accent",
+      "magnetic-button"
+    ]
+  },
+  "human_touches": [
+    "The therapist's own note on what a first session feels like",
+    "Crisis line link in the footer, always"
+  ],
+  "donts": [
+    "Don't use urgent words or countdowns",
+    "Don't show client photos",
+    "Don't use more than one accent"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "marquee-band",
+    "live-timer"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

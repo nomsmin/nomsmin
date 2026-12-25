@@ -360,6 +360,30 @@ rflag("server-db", "medium", "fetch-without-timeout", "Calls to outside services
 rflag("speed", "low", "sequential-awaits", "Several independent `await`s in a row. If they don't depend on each other, run them together with `Promise.all`.", sequential);
 rflag("scalability", "high", "local-disk-writes", "The server writes files to its own disk. On serverless or with more than one server those files vanish or split. Upload to object storage (S3, R2) with presigned URLs.", localDisk);
 rflag("scalability", "low", "slow-work-in-request", "Emails, PDFs or image processing run inside the request. Move them to a background job so the visitor isn't kept waiting and retries are safe.", slowInRequest);
+// CI files live in dot folders the file walk may skip, so read them directly.
+function ciWorkflowText() {
+  const out = [];
+  const wf = path.join(root, ".github", "workflows");
+  try { for (const f of fs.readdirSync(wf)) if (/\.ya?ml$/.test(f)) out.push(fs.readFileSync(path.join(wf, f), "utf8")); } catch {}
+  for (const f of [".gitlab-ci.yml", "bitbucket-pipelines.yml", ".circleci/config.yml"]) { try { out.push(fs.readFileSync(path.join(root, f), "utf8")); } catch {} }
+  return out.join("\n");
+}
+// Stateless servers and circuit breakers.
+const memState = [], outsideCalls = [];
+for (const f of appCode) {
+  const t = content(f);
+  if (!t || !serverish(f, t)) continue;
+  if (/^(export\s+)?(const|let)\s+\w*(cache|store|limit|limiter|sessions?|rate|attempts|hits|counts?|queue)\w*\s*(:\s*[^=]+)?=\s*new\s+(Map|Set|LRUCache)\b/im.test(t) || /RateLimiterMemory|MemoryStore\(/.test(t)) memState.push(rel(f));
+  if (/\bfetch\(\s*(["'`]https?:\/\/|`\$\{process\.env|process\.env\.)|new\s+(Stripe|Resend|OpenAI|Anthropic|Twilio)\(|\.(emails|messages|chat\.completions)\.(send|create)\(/.test(t)) outsideCalls.push(rel(f));
+}
+rflag("scalability", "high", "in-memory-state", "Rate limits, caches, sessions or queues kept in the server's memory. Each server copy (and each serverless instance) has its own, and they vanish on restart, so limits don't hold and users see different data. Keep them in Postgres or Redis.", memState);
+const hasBreaker = has("opossum") || has("cockatiel") || has("brakes") || appCode.some((f) => /circuit.?breaker|breaker\.(fire|call|exec)|isOpen\(|openUntil/i.test(content(f) || ""));
+if (outsideCalls.length && !hasBreaker) rflag("server-db", "low", "no-circuit-breaker", "Outside services (payments, email, AI) are called with no circuit breaker. If one is down, every request still waits for it. After a few failures, stop calling it for a short time and show a friendly fallback (queue the email, try again soon).", outsideCalls.slice(0, 10));
+if (hasCode && pkgs.length && database.length && tests.length) {
+  const ciText = ciWorkflowText();
+  const testText = files.filter((f) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(f)).slice(0, 200).map((f) => content(f) || "").join("\n");
+  if (!/testcontainers|TEST_DATABASE_URL|DATABASE_URL_TEST|services:\s*\n\s*postgres|image:\s*postgres|pglite|pg-mem/i.test(ciText + testText)) rflag("testing", "low", "no-integration-tests", "No integration tests against a real test database. Unit tests with mocks miss broken constraints, permissions and transactions. Run the main actions against a throwaway Postgres (Docker locally, a service container in CI).");
+}
 if (hasCode && database.length && !(other.includes("pg-boss") || other.includes("inngest") || other.includes("trigger.dev") || has("bullmq") || has("@upstash/qstash"))) rflag("scalability", "low", "no-job-queue", "No background job system found (pg-boss, Inngest, Trigger.dev, BullMQ). Slow or retryable work has nowhere to go.");
 
 // Front-end speed (Next.js).
@@ -399,6 +423,7 @@ if (hasCode && pkgs.length) {
 const hasCi = exists(path.join(root, ".github", "workflows")) || exists(path.join(root, ".gitlab-ci.yml")) || exists(path.join(root, "bitbucket-pipelines.yml")) || exists(path.join(root, ".circleci"));
 if (hasCode && pkgs.length) {
   if (!hasCi) rflag("standards", "medium", "no-ci", "No CI pipeline. Typecheck, lint, tests and build should run on every push and block a broken merge.");
+  if (hasCi && !/rollback|roll back|promote|health|smoke/i.test(ciWorkflowText())) rflag("standards", "low", "no-auto-rollback", "Deploys don't check the health endpoint afterwards or roll back by themselves. A bad release stays live until someone notices. Add a post-deploy health and smoke check that rolls back to the last good release.");
   if (has("next") && !files.some((f) => /(^|\/)(api\/)?health(z)?(\/route)?\.[jt]s$/.test(rel(f)))) rflag("standards", "low", "no-health-check", "No `/api/health` endpoint. Uptime monitors and deploys need one place that says the app and database are up.");
   if (!other.includes("sentry") && !has("@highlight-run/next") && !has("@bugsnag/js") && !hasPrefix("@datadog/") && !has("@vercel/otel")) rflag("standards", "low", "no-error-monitoring", "No error monitoring (Sentry or similar). Crashes in production go unseen until a customer complains.");
   if (has("next") && router.includes("app-router") && !files.some((f) => /(^|\/)app\/(.*\/)?(global-)?error\.(tsx|jsx|js)$/.test(rel(f)))) rflag("standards", "low", "no-error-boundary", "No `error.tsx` / `global-error.tsx`. A crash shows a blank or framework error screen instead of a calm retry.");

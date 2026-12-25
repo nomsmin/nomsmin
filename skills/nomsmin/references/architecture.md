@@ -88,6 +88,8 @@ Build that small `action` helper in Phase 2 (or use `next-safe-action` with a pe
 
 **Data access layer.** All DB access goes through `src/modules/*/queries.ts`, never from components. This one choke point is where permission checks, `deleted_at IS NULL` filters, and column selection live.
 
+**Stateless servers.** Any copy of the server must be able to answer any request, because serverless hosts start and stop copies all the time and a VPS should run at least two. So nothing that must survive lives in a server's memory or on its disk: sessions, rate-limit counters, caches that must agree, job queues, uploads, the AI box's spend counter. They go in Postgres (or Redis at real scale) and object storage. A module-level `new Map()` is fine for a per-request helper, never as a store. `scan-project` flags in-memory stores and disk writes.
+
 **Soft delete.** Content tables get `deleted_at timestamptz`. A trash bin view restores rows, and a scheduled job purges after N days (a setting).
 
 **Time.** Columns are `timestamptz`, stored in UTC. `lib/time.ts` converts to the site timezone (a setting) for display and for "today" boundaries.

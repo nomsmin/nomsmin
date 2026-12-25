@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-030",
+  "name": "Open House",
+  "tags": [
+    "real-estate",
+    "property",
+    "agency",
+    "listings",
+    "rentals",
+    "homes",
+    "agents",
+    "modern",
+    "light",
+    "spacious"
+  ],
+  "mood": "Confident and spacious: a dusk house photo with the name huge behind the roofline, a floating capsule nav and listings with video.",
+  "sources": [
+    {
+      "url": "https://shelta.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): dusk lakeside house hero with huge bold name, compact black capsule nav, uppercase families-helped statement, numbered how-we-work rows with photos and lists, video listings and showreel."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "the capsule nav",
+      "primary button",
+      "row numbers"
+    ],
+    "moments": [
+      "a dusk hero photo",
+      "warm off-white body"
+    ],
+    "image_treatment": "Dusk and daylight property photos, video tours"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "display-sans",
+    "case": "sentence",
+    "headline": "Very large bold sans; one capitals statement",
+    "labels": "Small sans",
+    "numbers": "(01) row numbers and 500+ style stats"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Dusk house photo with the name huge behind the roofline, capsule nav on top",
+      "media": "Property photo",
+      "type": "Bold wordmark",
+      "motion": "Rise blur",
+      "interaction": "Find your place",
+      "uses": [
+        "full-bleed-media",
+        "wordmark-over-photo",
+        "floating-pill-nav"
+      ]
+    },
+    "about": {
+      "layout": "We've helped 500+ families: statement",
+      "media": "None",
+      "type": "Capitals statement",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "word-reveal",
+        "big-numbers"
+      ]
+    },
+    "offer": {
+      "layout": "Properties for living: listing cards",
+      "media": "Photos or short video tours",
+      "type": "Address, beds, price",
+      "motion": "Rise",
+      "interaction": "Filter and save",
+      "uses": [
+        "product-grid-tiles",
+        "video-background"
+      ]
+    },
+    "process": {
+      "layout": "How we work: numbered rows",
+      "media": "Photo per row",
+      "type": "Title and (01)",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-rows"
+      ]
+    },
+    "team": {
+      "layout": "Meet our agents",
+      "media": "Portraits",
+      "type": "Names, areas",
+      "motion": "Rise",
+      "interaction": "Call or message",
+      "uses": [
+        "hover-zoom"
+      ]
+    },
+    "testimonials": {
+      "layout": "Client stories",
+      "media": "None",
+      "type": "Quote",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "faq": {
+      "layout": "Questions and insights",
+      "media": "Photos",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "The agency's name as big as the house",
+    "How we work told as numbered rows with what's included"
+  ],
+  "motion": {
+    "personality": "Confident and smooth",
+    "reveals": [
+      "rise-blur",
+      "word-reveal"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "arrow-chip"
+    ]
+  },
+  "human_touches": [
+    "Each agent's own neighbourhood tip",
+    "Real sold dates on past listings"
+  ],
+  "donts": [
+    "Don't show more than one video playing at once",
+    "Don't use fake 'only 2 left' urgency",
+    "Don't use serif headlines"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "halftone-imagery",
+    "envelope-reveal"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

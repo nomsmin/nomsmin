@@ -1,0 +1,156 @@
+{
+  "status": "active",
+  "id": "style-025",
+  "name": "Candy Cloud",
+  "tags": [
+    "app",
+    "consumer",
+    "fintech",
+    "kids",
+    "toys",
+    "community",
+    "playful",
+    "colourful",
+    "dark",
+    "loud"
+  ],
+  "mood": "Cheeky and loud: a chunky headline in a glowing stage, a friendly mascot, tilted stickers and numbers you can see.",
+  "sources": [
+    {
+      "url": "https://puff.framer.media/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): chunky display over a hot radial glow, a cute mascot on the headline, tilted sticker chips, donut breakdown with big percentages (patterns only: never for selling tokens)."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "the glow behind the hero",
+      "sticker chips",
+      "big percentages"
+    ],
+    "moments": [
+      "a glowing stage in the hero",
+      "one light section for how it works"
+    ],
+    "image_treatment": "Illustrations, not photos"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "display-sans",
+    "case": "sentence",
+    "headline": "Chunky rounded display, two short lines",
+    "labels": "Small mono chips",
+    "numbers": "Huge coloured percentages"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Giant chunky name on a glowing stage, mascot sitting on it, one sticker",
+      "media": "Mascot illustration",
+      "type": "Chunky display",
+      "motion": "Scale in",
+      "interaction": "Get started",
+      "uses": [
+        "type-only-giant",
+        "warm-glow",
+        "mascot-sticker",
+        "blob-display"
+      ]
+    },
+    "about": {
+      "layout": "What it is, in two lines",
+      "media": "Small mascot",
+      "type": "Chunky two-liner",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "two-tone-headline"
+      ]
+    },
+    "results": {
+      "layout": "Donut breakdown with rows",
+      "media": "Donut chart",
+      "type": "Big percentages",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "donut-breakdown",
+        "count-up"
+      ]
+    },
+    "process": {
+      "layout": "Four easy steps on a light section",
+      "media": "Small illustrations",
+      "type": "Numbers",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "feature": {
+      "layout": "Roadmap as a horizontal track",
+      "media": "None",
+      "type": "Mono chips",
+      "motion": "Slide in",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards",
+        "mono-labels"
+      ]
+    },
+    "cta": {
+      "layout": "One big card with the mascot",
+      "media": "Mascot",
+      "type": "Chunky",
+      "motion": "Scale in",
+      "interaction": "Join",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    },
+    "footer": {
+      "layout": "Huge name",
+      "media": "None",
+      "type": "Chunky",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "A mascot sitting on the headline",
+    "Stickers stuck on the page at an angle"
+  ],
+  "motion": {
+    "personality": "Bouncy and fun",
+    "reveals": [
+      "scale-in",
+      "count-up"
+    ],
+    "hovers": [
+      "magnetic-button",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "A plain 'we never DM first' safety line",
+    "The mascot reacts in empty states and errors"
+  ],
+  "donts": [
+    "Don't use it for money promises or investments",
+    "Don't use photos",
+    "Don't let stickers cover text"
+  ],
+  "clashes_with": [
+    "bw-photography",
+    "serif-accent-line",
+    "hairline-index"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

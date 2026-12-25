@@ -1,0 +1,149 @@
+{
+  "status": "active",
+  "id": "style-011",
+  "name": "Quiet Catalogue",
+  "tags": [
+    "ecommerce",
+    "fashion",
+    "accessories",
+    "jewellery",
+    "bags",
+    "store",
+    "luxury",
+    "minimal",
+    "light",
+    "serif"
+  ],
+  "mood": "Quiet luxury: a white page, a refined serif, products on soft tiles and nothing shouting.",
+  "sources": [
+    {
+      "url": "https://mesco-framlix.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): serif display with plain sans body, four-up product tiles on soft grey, tiny uppercase names, announcement bar."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "announcement bar",
+      "primary button"
+    ],
+    "moments": [
+      "a dark announcement bar",
+      "one full-bleed lifestyle photo"
+    ],
+    "image_treatment": "Products on plain soft backdrops; one lifestyle photo"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "serif-editorial",
+    "case": "sentence",
+    "headline": "Large regular-weight serif, short lines",
+    "labels": "Tiny capitals for product names, muted category",
+    "numbers": "Prices in the body face"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Lifestyle photo with a short serif line",
+      "media": "One wide photo",
+      "type": "Serif headline",
+      "motion": "Rise blur",
+      "interaction": "Shop button",
+      "uses": [
+        "full-bleed-media"
+      ]
+    },
+    "offer": {
+      "layout": "Most popular as a product grid",
+      "media": "Product photos on soft tiles",
+      "type": "Tiny capitals names",
+      "motion": "Rise",
+      "interaction": "Save to wishlist",
+      "uses": [
+        "product-grid-tiles",
+        "hover-zoom"
+      ]
+    },
+    "feature": {
+      "layout": "New arrivals row",
+      "media": "Product photos",
+      "type": "Serif section title",
+      "motion": "Slide in",
+      "interaction": "Drag sideways",
+      "uses": [
+        "horizontal-scroll-cards"
+      ]
+    },
+    "about": {
+      "layout": "Brand story beside a crafted detail photo",
+      "media": "Close detail photo",
+      "type": "Serif heading",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "faq": {
+      "layout": "Questions on delivery and returns",
+      "media": "None",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    },
+    "cta": {
+      "layout": "Newsletter for first-order discount, shown once",
+      "media": "Lifestyle photo",
+      "type": "Serif",
+      "motion": "Fade",
+      "interaction": "Close or join",
+      "uses": [
+        "welcome-offer-modal"
+      ]
+    },
+    "footer": {
+      "layout": "Plain columns, small type",
+      "media": "None",
+      "type": "Small",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": []
+    }
+  },
+  "signature": [
+    "Products presented like a printed catalogue",
+    "An announcement bar that the owner edits from the admin panel"
+  ],
+  "motion": {
+    "personality": "Barely there",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Product names that sound like people, not SKUs",
+    "A short line on who makes each piece"
+  ],
+  "donts": [
+    "Don't use bold or condensed headlines",
+    "Don't put more than one offer on screen",
+    "Don't show a pop-up on first paint"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "marquee-band",
+    "mascot-sticker"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

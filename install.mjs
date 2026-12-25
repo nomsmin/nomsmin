@@ -395,6 +395,8 @@ if (!uninstall) {
     `${c.violet("1")}  Restart your coding agent`,
     `${c.violet("2")}  Type ${c.cyan("/nomsmin")} ${c.dim("(Claude Code)")} or ${c.cyan("$nomsmin")} ${c.dim("(Codex)")}`,
     `${c.violet("3")}  Or just ask: ${c.italic('"use nomsmin to plan my online store"')}`,
+    "",
+    c.dim(`Free and open source. If it helps you, a star helps others find it: ${c.cyan("github.com/nomsmin/nomsmin")}`),
   ]);
 }
 
