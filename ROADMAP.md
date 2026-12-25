@@ -5,7 +5,7 @@
 ## Core
 - ✅ Setup questions with defaults and "assumed" tracking
 - ✅ 10-phase build order with a definition of done per phase
-- ✅ Ten safety rules and guidance precedence
+- ✅ Safety rules (eleven since 1.7.0) and guidance precedence
 - ✅ Project memory in `docs/nomsmin/` (decisions, progress, data model)
 - ✅ Versioned updates (`nomsmin_version` plus changelog entries marked *applies to existing sites*)
 

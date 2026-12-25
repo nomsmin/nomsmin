@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-026",
+  "name": "Blueprint Grid",
+  "tags": [
+    "ai",
+    "automation",
+    "agency",
+    "saas",
+    "b2b",
+    "tech",
+    "consulting",
+    "technical",
+    "light",
+    "grid"
+  ],
+  "mood": "Engineered and precise: the layout grid is visible, images are halftone, buttons are square and every label is mono.",
+  "sources": [
+    {
+      "url": "https://oberon.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): light grey page with visible guide lines and crosshairs, halftone illustrations, square joined buttons, numbered intro chip, node diagram, dark case-study band."
+    }
+  ],
+  "color_pattern": {
+    "base": "grey",
+    "contrast": "high",
+    "accent_use": [
+      "guide lines",
+      "small numbered chips",
+      "one full-width button"
+    ],
+    "moments": [
+      "dark bands for case studies",
+      "halftone images in one tone"
+    ],
+    "image_treatment": "Halftone or dithered"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Medium sans, left-aligned in the centre column",
+    "labels": "Mono capitals everywhere",
+    "numbers": "Big stats with mono labels"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Headline in the centre column, node diagram on the right, square button pair",
+      "media": "Halftone illustration and a node diagram",
+      "type": "Medium sans",
+      "motion": "Rise",
+      "interaction": "Book an assessment",
+      "uses": [
+        "visible-grid-lines",
+        "halftone-imagery",
+        "mono-labels",
+        "live-ui-cards"
+      ]
+    },
+    "offer": {
+      "layout": "What we can automate: grid of areas",
+      "media": "Small icons",
+      "type": "Mono labels",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "bento-grid"
+      ]
+    },
+    "process": {
+      "layout": "How it works, numbered",
+      "media": "None",
+      "type": "Numbers",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "results": {
+      "layout": "Results list",
+      "media": "None",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "work": {
+      "layout": "Case studies on a dark band",
+      "media": "Halftone portraits",
+      "type": "Stats",
+      "motion": "Rise",
+      "interaction": "View case",
+      "uses": [
+        "halftone-imagery"
+      ]
+    },
+    "pricing": {
+      "layout": "Plans",
+      "media": "None",
+      "type": "Mono",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "faq": {
+      "layout": "Questions",
+      "media": "None",
+      "type": "Mono labels",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "The page's own grid is part of the design",
+    "Every image is halftone"
+  ],
+  "motion": {
+    "personality": "Exact",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Real hours saved per client, with the client's name if allowed",
+    "A 'what we won't automate' list"
+  ],
+  "donts": [
+    "Don't use rounded corners",
+    "Don't use full-colour photos",
+    "Don't use gradients"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "soft-gradient-backdrop",
+    "film-grain"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

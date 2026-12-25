@@ -320,7 +320,7 @@ if (cmd === "handoff") {
       : `Continue the design rounds: answer the open notes, make the next round, run \`board\`, and hand back with \`handoff --to build\` once the owner approves.`,
     open.length ? ["", "## Open notes", "", ...open.map((n) => `- ${n.id} [${n.round}] ${n.page} (${n.view}): ${n.text}`)].join("\n") : null,
     "", "## Rules that travel with the work", "",
-    "Nomsmin's ten safety rules and the owner's locked choices apply to every agent on the team. Don't redo a step another role finished; if something looks wrong, say so to the owner instead of quietly changing it.",
+    "Nomsmin's safety rules and the owner's locked choices apply to every agent on the team. Don't redo a step another role finished; if something looks wrong, say so to the owner instead of quietly changing it.",
     "",
   ].filter((l) => l !== null);
   fs.writeFileSync(HANDOFF, lines.join("\n"));

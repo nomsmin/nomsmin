@@ -49,11 +49,13 @@ Core sections are built in the phase noted. Optional ones (marked add-on) come i
 | Notifications | 3 | Admin alerts (low stock, failed payment, new chat) |
 | Support chat inbox | add-on | See `addons.md` |
 | Analytics | add-on | See `addons.md` |
+| AI box | 3 | Top of the dashboard: ask in plain words, preview, apply, undo. Only the tools marked `"ai": true`. See `ai-box.md` |
 | Audit logs | 2 | Filter by actor, action, target, date; export needs `audit:view` |
 | Settings | 1 to 3 | Store details, timezone, currency, branding, email, tax, shipping, legal |
 
 ## 4. Dashboard
 
+- **AI box** (when `ai_box.enabled`): one input above the tiles, with recent prompts and change cards (`ai-box.md`).
 - **Tiles:** today's sales, sales over the last 7 days (with change vs the previous 7), new users, new orders, pending fulfilment, alerts (low stock, failed payments, webhook errors). Use tabular numbers, and NumberFlow for animated counts if motion fits.
 - "Today" is computed in the **site timezone** from UTC timestamps.
 - Every tile links to the filtered list behind it.

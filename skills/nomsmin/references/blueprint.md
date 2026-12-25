@@ -15,6 +15,7 @@ Read in Phase 0 (to draw it), then again at the start and end of every build pha
 | `docs/nomsmin/readiness.json` | Launch readiness across six checks beyond security (scale, industry standard, speed, clean code, testing, server and database) | `blueprint.mjs readiness` |
 | `docs/nomsmin/perf-results.json` | Lighthouse and load-test results, plus waivers the owner signed off | `blueprint.mjs ingest-perf` |
 | `docs/nomsmin/test-results.json` | Feature test results (one happy-path test per page and action) | `blueprint.mjs ingest-results --kind features` |
+| `docs/nomsmin/ai-tools.json` | The dashboard AI box's tool list: each action marked `"ai": true`, its permission, what it changes and how it's confirmed (`ai-box.md`) | `blueprint.mjs ai-tools` |
 | `docs/nomsmin/blueprint.md` | Readable version: sitemap diagram plus one entry per item. Graphify reads Markdown, so the plan lands in the code graph too | `blueprint.mjs render` |
 
 Never hand-edit the `.html` or `.md` files. Change the JSON and re-render.
@@ -35,6 +36,9 @@ node <skill-dir>/scripts/blueprint.mjs theme-css      <project-dir> --out src/st
 node <skill-dir>/scripts/blueprint.mjs scaffold       <project-dir> [--dry-run] # generate permissions.ts, theme.css, incidents.ts
 node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --out tests/security/blueprint-attack.spec.ts
 node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --kind features --out tests/features/blueprint-features.spec.ts
+node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --kind integration --out tests/integration/blueprint-db.spec.ts # real throwaway Postgres
+node <skill-dir>/scripts/blueprint.mjs scaffold-tests <project-dir> --kind ai --out tests/ai-box/blueprint-ai.spec.ts             # AI box rules and refusals
+node <skill-dir>/scripts/blueprint.mjs ai-tools       <project-dir>          # docs/nomsmin/ai-tools.json from actions marked "ai": true
 node <skill-dir>/scripts/blueprint.mjs ingest-results <project-dir> <report.json> [--kind features] # security-results.json, or test-results.json for feature tests
 node <skill-dir>/scripts/blueprint.mjs ingest-perf    <project-dir> <lighthouse.json | load-test.json> [--page home]
 node <skill-dir>/scripts/blueprint.mjs readiness      <project-dir> [--md]   # six launch checks beyond security → readiness.json
@@ -81,7 +85,7 @@ A top-level `brand` object powers the interactive **Brand** tab in `blueprint.ht
 | --- | --- | --- | --- |
 | `page` | `page.` | A screen with a URL | `route`, `parent` (for the site map tree), `access` |
 | `section` | `section.` | A part of a page (buy box, orders table) | — |
-| `action` | `action.` | Something a person or system does (button, form, webhook) | `access`, `verify` (system actions) |
+| `action` | `action.` | Something a person or system does (button, form, webhook) | `access`, `verify` (system actions), `ai` and `ai_confirm` (AI box tools) |
 | `permission` | `perm.` | A permission from the catalogue (`roles-permissions.md`) | `label` = the permission string |
 | `table` | `table.` | A database table from `data-model.md` | — |
 | `event` | `event.` | A business event (`order.paid`) | — |
@@ -149,6 +153,7 @@ Errors (fix before rendering for the user):
 - Links that don't fit their types (for example `requires` must point at a permission).
 - A `staff` page or action with no `requires` (for a page, a `requires` on any parent page also counts).
 - A `system` action without `verify`.
+- An action marked `"ai": true` that isn't a staff action with a permission, or that touches what the AI box may never touch (roles, passwords and 2FA, refunds and payment settings, deleting or banning people, the audit log, sending to new addresses). Turn the box on with a top-level `"ai_box": { "enabled": true, "monthly_cap": 20 }` (`ai-box.md`).
 - A section that no page `shows`.
 
 Warnings (fix or accept):

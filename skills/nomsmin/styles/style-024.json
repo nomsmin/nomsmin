@@ -1,0 +1,153 @@
+{
+  "status": "active",
+  "id": "style-024",
+  "name": "Fjord Studio",
+  "tags": [
+    "architecture",
+    "interior",
+    "design-studio",
+    "real-estate",
+    "portfolio",
+    "property",
+    "serene",
+    "monumental",
+    "dark",
+    "minimal"
+  ],
+  "mood": "Serene and monumental: a project slideshow with a counter, a huge name bleeding off the page and calm statements over slow water.",
+  "sources": [
+    {
+      "url": "https://norda.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): full-bleed project slideshow with slide counter, enormous sans name bleeding off the bottom-left, statement over water video, awards, footer marquee."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "slide counter line",
+      "small links"
+    ],
+    "moments": [
+      "full-bleed project photos",
+      "a black base"
+    ],
+    "image_treatment": "Architecture photos, cool and clean"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "display-sans",
+    "case": "sentence",
+    "headline": "Huge medium sans in white, four short lines",
+    "labels": "Small capitals",
+    "numbers": "Slide counter 01 — 03 and counters"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed project slideshow, huge name bleeding off the edge, counter at the side",
+      "media": "Project photos",
+      "type": "Giant sans wordmark",
+      "motion": "Fade",
+      "interaction": "Next and previous",
+      "uses": [
+        "full-bleed-media",
+        "wordmark-over-photo",
+        "slide-counter"
+      ]
+    },
+    "about": {
+      "layout": "Statement over slow water video",
+      "media": "Muted loop",
+      "type": "Huge sans",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "video-background",
+        "word-reveal"
+      ]
+    },
+    "results": {
+      "layout": "Counters: years, projects, awards",
+      "media": "None",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "work": {
+      "layout": "Projects with corner marks",
+      "media": "Photos",
+      "type": "Small captions",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "visible-grid-lines",
+        "hover-zoom"
+      ]
+    },
+    "offer": {
+      "layout": "Services list",
+      "media": "None",
+      "type": "Hairline rows",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "testimonials": {
+      "layout": "Awards and partners",
+      "media": "Logos",
+      "type": "Small",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": []
+    },
+    "footer": {
+      "layout": "Name repeated in a slow marquee",
+      "media": "None",
+      "type": "Sans",
+      "motion": "Marquee",
+      "interaction": "Links",
+      "uses": [
+        "marquee-band"
+      ]
+    }
+  },
+  "signature": [
+    "The studio's name too big for the page",
+    "Projects shown one at a time, with a counter"
+  ],
+  "motion": {
+    "personality": "Calm and monumental",
+    "reveals": [
+      "word-reveal",
+      "rise-blur"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "Each project with the year and the people who lived in it",
+    "A line on materials they always use"
+  ],
+  "donts": [
+    "Don't use rounded cards",
+    "Don't add an accent colour beyond one small detail",
+    "Don't show more than one project at a time in the hero"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "mascot-sticker",
+    "tinted-card-footers"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

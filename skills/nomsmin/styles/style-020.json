@@ -1,0 +1,140 @@
+{
+  "status": "active",
+  "id": "style-020",
+  "name": "Wax Seal",
+  "tags": [
+    "wedding",
+    "invitation",
+    "rsvp",
+    "event",
+    "celebration",
+    "engagement",
+    "romantic",
+    "dark",
+    "tactile",
+    "one-page"
+  ],
+  "mood": "Intimate and ceremonial: a closed envelope with a seal opens into cards for the story, the day and the RSVP.",
+  "sources": [
+    {
+      "url": "https://bordeaux.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): one-screen envelope with ribbon and wax seal, tap to open, paged cards for invite, couple, timeline, details, RSVP, thanks."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "medium",
+    "accent_use": [
+      "the seal",
+      "ribbon",
+      "RSVP button"
+    ],
+    "moments": [
+      "deep envelope colour",
+      "cream cards with a lace border"
+    ],
+    "image_treatment": "Soft couple photos on cream cards"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "serif-editorial",
+    "case": "title",
+    "headline": "Signature script for names, letterspaced small capitals for labels",
+    "labels": "Letterspaced small capitals",
+    "numbers": "Dates and times in the script or serif"
+  },
+  "sections": {
+    "hero": {
+      "layout": "A closed envelope fills the screen; tap to open",
+      "media": "Envelope, ribbon and seal",
+      "type": "Monogram on the seal",
+      "motion": "Scale in",
+      "interaction": "Tap to open",
+      "uses": [
+        "envelope-reveal",
+        "film-grain"
+      ]
+    },
+    "about": {
+      "layout": "The invitation card",
+      "media": "Couple photo",
+      "type": "Names in script",
+      "motion": "Fade",
+      "interaction": "Next card",
+      "uses": [
+        "serif-accent-line"
+      ]
+    },
+    "schedule": {
+      "layout": "Timeline of the day",
+      "media": "None",
+      "type": "Times and moments",
+      "motion": "Rise",
+      "interaction": "Next card",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "feature": {
+      "layout": "Details: venue, dress code, map image",
+      "media": "Venue photo",
+      "type": "Labels",
+      "motion": "Rise",
+      "interaction": "Directions",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "cta": {
+      "layout": "RSVP form on a card",
+      "media": "None",
+      "type": "Script heading",
+      "motion": "Rise",
+      "interaction": "Reply",
+      "uses": [
+        "form-in-cta"
+      ]
+    },
+    "footer": {
+      "layout": "Thank you card",
+      "media": "Photo",
+      "type": "Script",
+      "motion": "Fade",
+      "interaction": "None",
+      "uses": []
+    }
+  },
+  "signature": [
+    "The whole site is an envelope you open",
+    "The RSVP is a card, not a page"
+  ],
+  "motion": {
+    "personality": "Gentle and ceremonial",
+    "reveals": [
+      "scale-in",
+      "rise-blur"
+    ],
+    "hovers": [
+      "text-roll",
+      "nav-accent"
+    ]
+  },
+  "human_touches": [
+    "The couple's own words on how they met",
+    "A note on the dress code that sounds like them"
+  ],
+  "donts": [
+    "Don't hide the date and place behind the animation (a skip link shows them)",
+    "Don't use more than one script face",
+    "Don't make guests create an account to RSVP"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "visible-grid-lines",
+    "mascot-sticker"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

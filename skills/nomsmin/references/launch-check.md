@@ -22,6 +22,8 @@ Nothing new gets built here. This phase proves the site is safe, fast and recove
 
 ## 2b. Feature tests and readiness
 - `blueprint.mjs scaffold-tests <project> --kind features` writes one happy-path test per page and action. Make each one real (Playwright for pages, Vitest for actions), run them with a JSON reporter, and record with `ingest-results --kind features`. Every test must pass.
+- `blueprint.mjs scaffold-tests <project> --kind integration` writes tests that run each action that saves data against a **real, throwaway Postgres** (Docker or Testcontainers locally, a `postgres` service container in CI, `TEST_DATABASE_URL`), with the migrations applied, never the live database. They catch what mocks miss: constraints, permissions in queries, transactions that roll back. `gate --launch` needs them passing.
+- If the AI box is on: `scaffold-tests --kind ai` and make every test real (`ai-box.md`).
 - Run `blueprint.mjs readiness <project> --md` and paste its table into `security-report.md` under the security score, so the owner sees both: safe, and ready.
 
 ## 2c. Content and real-world checks

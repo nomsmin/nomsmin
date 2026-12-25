@@ -10,7 +10,7 @@ Nomsmin has three build levels, and each one includes everything in the level be
 | **Intermediate** (`intermediate-build.md`) | Online stores, booking sites, busy content sites | 0 to 6 | Intermediate |
 | **Advanced** (`build-phases.md`) | SaaS products, web apps, platforms, teams with moderators | 0 to 9 | Advanced |
 
-Basic keeps Nomsmin's real architecture (`src/modules/`, Postgres + Drizzle, `src/styles/theme.css`, `blueprint.json`) and **all ten safety rules in `SKILL.md`**. What it cuts is ceremony: fewer setup questions, fewer phases and fewer reference files per phase, so the agent reads less and the user sees a branded working app on `localhost:3000` early in Phase 1.
+Basic keeps Nomsmin's real architecture (`src/modules/`, Postgres + Drizzle, `src/styles/theme.css`, `blueprint.json`) and **all eleven safety rules in `SKILL.md`**. What it cuts is ceremony: fewer setup questions, fewer phases and fewer reference files per phase, so the agent reads less and the user sees a branded working app on `localhost:3000` early in Phase 1.
 
 **The safety rules are not part of the trade.** Basic only postpones features (staff roles, staging, the page composer, add-ons). It never postpones a protection: the owner's admin account has 2FA, every admin action writes to the audit log, money is decided on the server, and deletes are soft from day one.
 

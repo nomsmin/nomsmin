@@ -124,7 +124,13 @@ export function testFindings(tests) {
   const out = [];
   if (failing.length) out.push({ area: "testing", severity: "high", id: "feature-tests-failing", message: `${failing.length} feature test(s) fail: ${failing.slice(0, 5).map((c) => c.id).join(", ")}${failing.length > 5 ? "…" : ""}.`, files: [] });
   if (todo.length) out.push({ area: "testing", severity: "low", id: "feature-tests-todo", message: `${todo.length} feature test(s) are still placeholders.`, files: [] });
+  if (!tests.checks.some((c) => String(c.id).startsWith("feature.integration.") && c.status === "pass")) out.push({ area: "testing", severity: "medium", id: "no-integration-results", message: "No passing integration tests against a real test database. Run `blueprint.mjs scaffold-tests --kind integration`, point TEST_DATABASE_URL at a throwaway Postgres, then `ingest-results --kind features`.", files: [] });
   return out;
+}
+
+function hasTables(docsDir) {
+  const bp = readJson(path.join(docsDir, "blueprint.json"));
+  return Boolean(bp && Array.isArray(bp.nodes) && bp.nodes.some((n) => n && n.type === "table"));
 }
 
 // Gate failures from speed, load and feature tests. With `launch`, the evidence must exist.
@@ -141,6 +147,7 @@ export function readinessGateFailures(docsDir, { launch = false } = {}) {
     if (!perf || !(perf.pages || []).length) failures.push("no Lighthouse results (run Lighthouse on the key pages, then `blueprint.mjs ingest-perf`)");
     if (!perf || !(perf.load || []).length) failures.push("no load test result (run `scripts/load-test.mjs` against staging, then `ingest-perf`)");
     if (!tests || !Array.isArray(tests.checks) || !tests.checks.length) failures.push("no feature test results (run `ingest-results --kind features`)");
+    else if (hasTables(docsDir) && !tests.checks.some((c) => String(c.id).startsWith("feature.integration.") && c.status === "pass")) failures.push("no passing integration tests against a real test database (run `scaffold-tests --kind integration`, then `ingest-results --kind features`)");
   }
   return failures;
 }

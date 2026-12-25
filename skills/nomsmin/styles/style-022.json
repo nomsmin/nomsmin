@@ -1,0 +1,153 @@
+{
+  "status": "active",
+  "id": "style-022",
+  "name": "After Hours",
+  "tags": [
+    "music",
+    "artist",
+    "band",
+    "dj",
+    "label",
+    "tour",
+    "merch",
+    "dark",
+    "cinematic",
+    "mysterious"
+  ],
+  "mood": "Mysterious and nocturnal: a dark scene to enter, heavy capitals with italic serif words in the accent, and a statement that lights up word by word.",
+  "sources": [
+    {
+      "url": "https://coral-difference-992313.framer.app/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): dark rendered city scene with a glowing object to click, heavy capitals with italic accent words, word-by-word lit statement, tour dates, merch ticker."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "italic words",
+      "the glowing object",
+      "ticket buttons"
+    ],
+    "moments": [
+      "near-black everywhere",
+      "a faint line texture"
+    ],
+    "image_treatment": "Dark, moody, one glow"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "grotesk-plus-serif",
+    "case": "upper",
+    "headline": "Heavy capitals sans with italic serif words in the accent",
+    "labels": "Tiny capitals",
+    "numbers": "Dates in the sans"
+  },
+  "sections": {
+    "hero": {
+      "layout": "A dark scene fills the screen with one glowing object to click",
+      "media": "Rendered scene poster",
+      "type": "Heavy capitals with an italic word",
+      "motion": "Scale in",
+      "interaction": "Click to enter",
+      "uses": [
+        "entry-scene",
+        "italic-word-swap"
+      ]
+    },
+    "about": {
+      "layout": "Statement that lights up word by word",
+      "media": "Faint line texture",
+      "type": "Heavy capitals",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "word-reveal",
+        "italic-word-swap"
+      ]
+    },
+    "feature": {
+      "layout": "Featured release with the record",
+      "media": "Cover art",
+      "type": "Big title",
+      "motion": "Scale in",
+      "interaction": "Listen links",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "schedule": {
+      "layout": "Tour dates list",
+      "media": "None",
+      "type": "Date, city, venue, button",
+      "motion": "Rise",
+      "interaction": "Tickets",
+      "uses": [
+        "hairline-index"
+      ]
+    },
+    "work": {
+      "layout": "Films grid",
+      "media": "Video thumbnails",
+      "type": "Small titles",
+      "motion": "Rise",
+      "interaction": "Play",
+      "uses": [
+        "clip-grid"
+      ]
+    },
+    "offer": {
+      "layout": "Merch with a ticker",
+      "media": "Product photos",
+      "type": "Names and prices",
+      "motion": "Slide in",
+      "interaction": "Add to cart",
+      "uses": [
+        "product-grid-tiles",
+        "marquee-band"
+      ]
+    },
+    "cta": {
+      "layout": "Join the list: newsletter",
+      "media": "None",
+      "type": "Capitals",
+      "motion": "Rise",
+      "interaction": "Sign up",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    }
+  },
+  "signature": [
+    "Visitors 'enter' the site through a scene",
+    "A statement that lights up word by word"
+  ],
+  "motion": {
+    "personality": "Dark and cinematic",
+    "reveals": [
+      "word-reveal",
+      "scale-in"
+    ],
+    "hovers": [
+      "cursor-spotlight",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "The artist's own line about each release",
+    "Tour dates that mark 'sold out' honestly"
+  ],
+  "donts": [
+    "Don't use a heavy 3D engine for the scene",
+    "Don't autoplay music",
+    "Don't use more than one accent"
+  ],
+  "clashes_with": [
+    "soft-gradient-backdrop",
+    "welcome-offer-modal"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

@@ -140,6 +140,25 @@ At the end of Phase 1 (and whenever the user says they love or hate the design),
 - To keep an approved design for their own future sites: `styles.mjs save <project-dir>` copies `docs/nomsmin/style.json` into their local library (`~/.nomsmin/styles/`). It's never shared.
 - To send feedback, only on a yes: run `styles.mjs feedback <project-dir> --rating N --comment "..."`. It shows exactly what would be shared (the style ids, tags, rating, comment and Nomsmin version, with emails, links and phone numbers removed, and no site name or code) and prints a pre-filled GitHub issue link. Show the user the text and the link; they open it and press Submit. Never send anything without that yes, and never send it any other way.
 
+## 12. Nomsmin learns from every pick
+
+The design dice get better the more they're used, on the owner's own computer only:
+
+- When the owner picks a direction in the Brand tab, run `styles.mjs chose <project-dir> --letter B`. The picked style gains weight for sites with the same tags; the ones shown but not picked lose a little.
+- When the site is finished, run `styles.mjs rate <project-dir> --rating 1-5` (ask the owner for the number). Good ratings lift that style in future picks; poor ones lower it.
+- `styles.mjs learned` shows what has been learned, in plain words. It all lives in `~/.nomsmin/style-learning.json`, is never sent anywhere, and can be deleted at any time. Sharing with every Nomsmin user is the separate, opt-in `feedback` step above.
+
+## 13. Teaching Nomsmin a new style
+
+The library grows by studying real, well-made sites. To add one:
+
+1. `styles.mjs coverage` lists the kinds of site with fewer than two styles. Study one of those first.
+2. Pick a top template or a real site of that kind (paid Framer templates work well: their public live previews are free to look at; nothing is bought or copied).
+3. Open the live preview on desktop and phone (`scripts/screenshot.mjs`). Note the hero, every section in order, the type, the shapes, how colour is used (as roles, never codes), the motion, and one or two things that make it feel made by a person.
+4. `styles.mjs new <url> --name "Short Name" --tags kind,kind,audience,mood,base,...` drafts the file with the next free id. Fill every TODO in the style format; reuse ingredients from `ingredients.json`, and add a new one (with its phone, speed and reduced-motion versions) only when nothing fits.
+5. `styles.mjs validate` must pass, and `styles.mjs pick --tags <its kind>` should now offer it.
+6. The rule is the same as for every design: **learn the patterns, never copy** the template's code, images, text or exact layout.
+
 ## Done when
 
 - [ ] The concept is written and every invented section fits it.

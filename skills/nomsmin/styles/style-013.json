@@ -1,0 +1,156 @@
+{
+  "status": "active",
+  "id": "style-013",
+  "name": "Night Console",
+  "tags": [
+    "saas",
+    "software",
+    "ai",
+    "startup",
+    "b2b",
+    "platform",
+    "dashboard",
+    "dark",
+    "technical",
+    "premium"
+  ],
+  "mood": "Precise and premium dark: a starfield, one hot accent on the verbs that matter, stats with tiny units and panels with hairline borders.",
+  "sources": [
+    {
+      "url": "https://plat-form.framer.ai/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): charcoal particle field, headline starting with a dash and accent verbs, floating release card, stat pair under the CTA."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "key verbs in the headline",
+      "primary button",
+      "stat numbers"
+    ],
+    "moments": [
+      "a glowing product render",
+      "panels one step lighter than the base"
+    ],
+    "image_treatment": "Product renders and screens, glowing on dark"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "tight-grotesk",
+    "case": "sentence",
+    "headline": "Large medium-weight sans, starting with a dash; verbs in the accent",
+    "labels": "Small muted captions",
+    "numbers": "Stats with tiny superscript units"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Headline centre-left, mini tagline column, floating release card on the right",
+      "media": "Particle field and a glowing render",
+      "type": "Two-tone with accent verbs",
+      "motion": "Rise blur",
+      "interaction": "Book a demo",
+      "uses": [
+        "type-only-giant",
+        "two-tone-headline",
+        "live-ui-cards",
+        "big-numbers"
+      ]
+    },
+    "feature": {
+      "layout": "Product video in a framed panel",
+      "media": "Short product video",
+      "type": "Section title",
+      "motion": "Scale in",
+      "interaction": "Play",
+      "uses": [
+        "video-background"
+      ]
+    },
+    "work": {
+      "layout": "Case grid",
+      "media": "Screens and photos",
+      "type": "Small titles",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "bento-grid",
+        "hover-zoom"
+      ]
+    },
+    "process": {
+      "layout": "Numbered steps with a sticky title",
+      "media": "Small renders",
+      "type": "Numbers",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "sticky-heading-list",
+        "numbered-steps"
+      ]
+    },
+    "results": {
+      "layout": "Analytics panel",
+      "media": "Live UI cards",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "live-ui-cards",
+        "count-up"
+      ]
+    },
+    "pricing": {
+      "layout": "Three plans, one highlighted",
+      "media": "None",
+      "type": "Plan names",
+      "motion": "Rise",
+      "interaction": "Toggle monthly or yearly",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "faq": {
+      "layout": "Questions and answers",
+      "media": "None",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "Headline verbs lit in the accent",
+    "A floating 'latest release' card in the hero"
+  ],
+  "motion": {
+    "personality": "Sharp and smooth",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "magnetic-button"
+    ]
+  },
+  "human_touches": [
+    "Real uptime and performance numbers, with a date",
+    "A changelog link next to the release card"
+  ],
+  "donts": [
+    "Don't add a second accent",
+    "Don't fake dashboard numbers",
+    "Don't animate the starfield fast"
+  ],
+  "clashes_with": [
+    "film-grain",
+    "blob-display"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

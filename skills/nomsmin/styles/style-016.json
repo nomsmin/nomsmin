@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-016",
+  "name": "Glass Calm",
+  "tags": [
+    "clinic",
+    "medical",
+    "health",
+    "wellness",
+    "aesthetics",
+    "dentist",
+    "care",
+    "calm",
+    "light",
+    "airy"
+  ],
+  "mood": "Airy and gentle: a soft fixed gradient, a big light serif line, a care journey with faded numbers and nothing sharp.",
+  "sources": [
+    {
+      "url": "https://althea-template.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): fixed soft gradient with blurred sphere and rings, muted serif headline, outline numerals beside steps over a fixed portrait."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "low",
+    "accent_use": [
+      "booking button",
+      "step numbers",
+      "small highlights"
+    ],
+    "moments": [
+      "a soft gradient backdrop behind everything",
+      "white pill buttons floating on it"
+    ],
+    "image_treatment": "Soft, light, close portraits"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "serif-editorial",
+    "case": "sentence",
+    "headline": "Very large light serif in a muted tone",
+    "labels": "Small sans captions",
+    "numbers": "Huge outlined faded numerals"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Centred serif line low in the hero, one soft button",
+      "media": "Soft gradient and sphere",
+      "type": "Large muted serif",
+      "motion": "Rise blur",
+      "interaction": "Book a consultation",
+      "uses": [
+        "type-only-giant",
+        "soft-gradient-backdrop"
+      ]
+    },
+    "about": {
+      "layout": "Short quote centred",
+      "media": "None",
+      "type": "Serif quote",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "word-reveal"
+      ]
+    },
+    "offer": {
+      "layout": "Services as soft cards",
+      "media": "Small photos",
+      "type": "Serif titles",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "bento-grid",
+        "hover-zoom"
+      ]
+    },
+    "process": {
+      "layout": "Care journey: fixed portrait, steps with outlined numbers scroll past",
+      "media": "Portrait",
+      "type": "Ghost numerals",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "sticky-heading-list",
+        "ghost-type"
+      ]
+    },
+    "pricing": {
+      "layout": "Clear prices per treatment",
+      "media": "None",
+      "type": "Serif",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "pricing-trio-highlight"
+      ]
+    },
+    "results": {
+      "layout": "Numbers that matter (years, patients, rating)",
+      "media": "None",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "None",
+      "uses": [
+        "big-numbers",
+        "count-up"
+      ]
+    },
+    "faq": {
+      "layout": "Your questions, answered",
+      "media": "None",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "Everything floats on one soft fixed gradient",
+    "The care journey told beside one calm portrait"
+  ],
+  "motion": {
+    "personality": "Slow and soft",
+    "reveals": [
+      "rise-blur",
+      "word-reveal"
+    ],
+    "hovers": [
+      "nav-accent",
+      "magnetic-button"
+    ]
+  },
+  "human_touches": [
+    "Prices shown plainly, no 'contact for price'",
+    "A short note from the lead practitioner"
+  ],
+  "donts": [
+    "Don't use hard shadows or sharp corners",
+    "Don't autoplay sound",
+    "Don't use clinical stock photos with gloves"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "halftone-imagery",
+    "marquee-band"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

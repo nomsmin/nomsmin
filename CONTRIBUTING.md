@@ -26,14 +26,16 @@ Thanks for helping. Nomsmin is an agent skill, so most contributions are writing
 
 Nomsmin's design dice pick styles from `skills/nomsmin/styles/` and invent new sections from them, so every style added makes every future site more varied. A style is a description of how a great site works, never a copy of it.
 
+0. Run `node skills/nomsmin/scripts/styles.mjs coverage` to see which kinds of site have fewer than two styles. Those help most.
 1. Find 1 to 3 sites with the same feel (Framer templates are a good source). Study them on desktop and phone: `node skills/nomsmin/scripts/screenshot.mjs <url>`.
-2. Copy an existing style (for example `style-004.json`) to the next free number and fill it in:
+2. Run `styles.mjs new <url> --name "Name" --tags a,b,c,d,e,f` to draft the file with the next free number (or copy an existing style), and fill in every TODO:
    - **tags:** about 10, lowercase, hyphenated: business types, audience and mood (`gym, fitness, strength, dark, bold`).
    - **color_pattern:** the *pattern*, never colour codes: light, dark or grey base, where the accent goes, colour moments, image treatment. Sites use their own brand colours.
    - **sections:** at least 4 (hero plus 3), each described as layout, media, type, motion and interaction, plus the ingredient ids it uses from `styles/ingredients.json`. If an idea isn't in the ingredient list yet, add it there with its build, phone, speed and reduced-motion notes.
    - **signature, motion, human_touches, donts, clashes_with** and **sources** (the URLs you studied).
 3. Run `node skills/nomsmin/scripts/styles.mjs validate` and try it: `styles.mjs pick --tags <your tags> --no-history`.
-4. Open a PR with the label `new-style`. Don't copy text, images or code from the sites you studied.
+4. Rebuild the gallery: `styles.mjs gallery --out docs/styles/index.html`.
+5. Open a PR with the label `new-style`. Don't copy text, images or code from the sites you studied.
 
 Not up for writing JSON? [Suggest sites](https://github.com/nomsmin/nomsmin/issues/new?template=new-style.md) and we'll study them.
 

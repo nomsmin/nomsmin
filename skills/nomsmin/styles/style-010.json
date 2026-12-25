@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-010",
+  "name": "Corner Café",
+  "tags": [
+    "restaurant",
+    "cafe",
+    "coffee",
+    "bakery",
+    "food",
+    "menu",
+    "neighbourhood",
+    "playful",
+    "warm",
+    "photo-led"
+  ],
+  "mood": "Cheeky and warm: a big playful name over a close-up photo, the menu as the star, and copy that talks like the person behind the counter.",
+  "sources": [
+    {
+      "url": "https://cafe-moka.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): huge soft wordmark over a full-bleed photo, local time and opening hours in the hero corners, sticky menu board."
+    }
+  ],
+  "color_pattern": {
+    "base": "dark",
+    "contrast": "high",
+    "accent_use": [
+      "the wordmark",
+      "primary button",
+      "menu category labels"
+    ],
+    "moments": [
+      "one light section for the story",
+      "the menu board on the base colour"
+    ],
+    "image_treatment": "Warm, close, full colour"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "display-sans",
+    "case": "lower",
+    "headline": "Big soft lowercase words; body in the same voice, letterspaced",
+    "labels": "Small lowercase captions",
+    "numbers": "Prices in the body face"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed photo with the name huge across it",
+      "media": "Close-up food or people photo",
+      "type": "Soft blob wordmark plus one line",
+      "motion": "Rise",
+      "interaction": "Opening hours and local time in the corners",
+      "uses": [
+        "full-bleed-media",
+        "wordmark-over-photo",
+        "blob-display",
+        "live-timer"
+      ]
+    },
+    "about": {
+      "layout": "Short story beside two photos",
+      "media": "Photos of the room and the people",
+      "type": "Lowercase heading",
+      "motion": "Rise blur",
+      "interaction": "None",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "offer": {
+      "layout": "Menu board with sticky categories",
+      "media": "A few dish photos between items",
+      "type": "Dish name, one line, price",
+      "motion": "Rise",
+      "interaction": "Jump to a category",
+      "uses": [
+        "sticky-menu-board",
+        "hairline-index"
+      ]
+    },
+    "feature": {
+      "layout": "Photo strip of the day's bakes",
+      "media": "Square photos",
+      "type": "Tiny captions",
+      "motion": "Slide in",
+      "interaction": "Drag sideways",
+      "uses": [
+        "horizontal-scroll-cards",
+        "drag-to-pull"
+      ]
+    },
+    "testimonials": {
+      "layout": "Two or three short quotes as cards",
+      "media": "None",
+      "type": "Quote in the display face",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "card-stack-carousel"
+      ]
+    },
+    "cta": {
+      "layout": "Visit us: address, hours and a map image",
+      "media": "Street photo",
+      "type": "Big lowercase line",
+      "motion": "Rise",
+      "interaction": "Directions link",
+      "uses": [
+        "inverted-cta-band"
+      ]
+    },
+    "footer": {
+      "layout": "Huge name at the bottom",
+      "media": "None",
+      "type": "Soft wordmark",
+      "motion": "None",
+      "interaction": "Links",
+      "uses": [
+        "giant-wordmark-footer"
+      ]
+    }
+  },
+  "signature": [
+    "The name drawn huge over the photo, like a shop sign",
+    "Opening hours and the local time live in the hero"
+  ],
+  "motion": {
+    "personality": "Easy and friendly",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "hover-zoom",
+      "text-roll"
+    ]
+  },
+  "human_touches": [
+    "Menu lines written like the owner talks",
+    "A 'today's bake' note that the owner changes daily"
+  ],
+  "donts": [
+    "Don't use stock coffee photos",
+    "Don't hide the menu behind a PDF",
+    "Don't use more than one display face"
+  ],
+  "clashes_with": [
+    "condensed-caps",
+    "visible-grid-lines"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

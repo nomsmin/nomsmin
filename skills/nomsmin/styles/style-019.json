@@ -1,0 +1,155 @@
+{
+  "status": "active",
+  "id": "style-019",
+  "name": "Open Road",
+  "tags": [
+    "travel",
+    "tours",
+    "adventure",
+    "small-group",
+    "outdoor",
+    "booking",
+    "agency",
+    "warm",
+    "light",
+    "photo-led"
+  ],
+  "mood": "Warm and outdoorsy: a big sky video, a floating pill nav, earthy tinted trip cards and steps from browsing to boarding.",
+  "sources": [
+    {
+      "url": "https://tripmate-travel.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): landscape video hero, floating white pill nav, bold centred headline, earthy per-card footers, big numbered step cards."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "nav button",
+      "card buttons",
+      "eyebrow dots"
+    ],
+    "moments": [
+      "earthy tints on each trip card's footer",
+      "a full-bleed hero video"
+    ],
+    "image_treatment": "Wide, warm landscape photos"
+  },
+  "shape": "soft",
+  "type": {
+    "display": "display-sans",
+    "case": "title",
+    "headline": "Bold centred two-line sans",
+    "labels": "Dot plus small capitals eyebrow",
+    "numbers": "Big step numbers and a 5.0 rating"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed video, centred bold headline, two pills",
+      "media": "Landscape video",
+      "type": "Bold sans",
+      "motion": "Rise blur",
+      "interaction": "Begin your journey",
+      "uses": [
+        "full-bleed-media",
+        "video-background",
+        "floating-pill-nav"
+      ]
+    },
+    "about": {
+      "layout": "Statement and a photo gallery",
+      "media": "Gallery",
+      "type": "Centred",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "photo-grid-hero"
+      ]
+    },
+    "offer": {
+      "layout": "Trips grid with tinted footers",
+      "media": "Trip photos",
+      "type": "Trip names, days, price",
+      "motion": "Rise",
+      "interaction": "Book this trip",
+      "uses": [
+        "tinted-card-footers",
+        "hover-zoom"
+      ]
+    },
+    "process": {
+      "layout": "Four steps from browsing to boarding",
+      "media": "Photo per step",
+      "type": "Big numbers",
+      "motion": "Slide in",
+      "interaction": "None",
+      "uses": [
+        "sticky-stack",
+        "numbered-steps"
+      ]
+    },
+    "testimonials": {
+      "layout": "Traveller quotes with a 5.0 rating",
+      "media": "Avatars",
+      "type": "Quote",
+      "motion": "Rise",
+      "interaction": "Drag",
+      "uses": [
+        "horizontal-scroll-cards",
+        "big-numbers"
+      ]
+    },
+    "pricing": {
+      "layout": "Pay once, then just go: what's included",
+      "media": "None",
+      "type": "Bold sans",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "comparison-columns"
+      ]
+    },
+    "faq": {
+      "layout": "Journal and questions",
+      "media": "Photos",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "Each trip card's footer tinted by its landscape",
+    "A floating pill nav over the sky"
+  ],
+  "motion": {
+    "personality": "Open and easy",
+    "reveals": [
+      "rise-blur",
+      "slide-in"
+    ],
+    "hovers": [
+      "arrow-chip",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "Guides named on each trip",
+    "Group size shown on every card"
+  ],
+  "donts": [
+    "Don't use more than one video",
+    "Don't hide the price",
+    "Don't use cold blue tones for everything"
+  ],
+  "clashes_with": [
+    "bw-photography",
+    "visible-grid-lines"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

@@ -16,7 +16,7 @@ Before any plan, it gives a **reality check**: what the idea really takes (costs
 | From scratch: Intermediate | Online stores, booking sites and busy content sites. Phases 0 to 6: staff roles with 2FA, orders, refunds, invoices, staging and editable content, then the full launch and attack check. |
 | From scratch: Advanced | SaaS products and web apps. All 10 phases, adding impersonation, the page composer, multi-tenant platforms and add-ons. |
 
-Every level keeps all ten safety rules, and a site can move up a level later without a rewrite.
+Every level keeps all eleven safety rules, and a site can move up a level later without a rewrite.
 | Rebuild my site | Give it your existing site (yours or a client's, with permission). It recaptures the look across breakpoints, rebuilds it on the full system, and measures how close the copy is with a pixel-diff. |
 | Add to a project | Point it at a repo you already have. It scans, writes a gap report, fixes urgent security holes first, and builds on your existing auth. |
 | A quick demo | A clickable system in hours: seeded data, a role switcher and a fake checkout behind a password, built so it upgrades into the real thing without a rewrite. |
@@ -72,18 +72,27 @@ Safe isn't the same as ready. `blueprint.mjs readiness` scores six checks beyond
 
 | Check | What it looks at |
 | --- | --- |
-| Grows with traffic | Lists with page limits, background jobs for slow work, no files written to the server's own disk, a load test on staging |
-| Industry standard | CI, a health check, error monitoring, error screens, env validation |
+| Grows with traffic | Lists with page limits, background jobs for slow work, stateless servers (no files on the server's disk, no rate limits or caches in memory), a load test on staging |
+| Industry standard | CI, a health check, automatic rollback when a deploy fails it, error monitoring, error screens, env validation |
 | Fast and smooth | Lighthouse budgets (LCP, layout shift, blocking time, JavaScript size), indexes on foreign keys, server components, `next/image` and `next/font` |
 | Clean code | TypeScript strict, a linter and typecheck script, data access kept out of pages, no giant files |
-| Tested, few bugs | Unit and end-to-end tests, and a generated feature test for every page and action |
-| Server and database | Pooled and sized connections, query time limits, migrations, time limits on outside calls |
+| Tested, few bugs | Unit and end-to-end tests, a generated feature test for every page and action, and integration tests against a real throwaway Postgres |
+| Server and database | Pooled and sized connections, query time limits, migrations, time limits and circuit breakers on outside calls |
 
 On an existing project the scanner finds these from the code. In Phase 8 the real numbers come in: `load-test.mjs` (zero dependencies, refuses sites that aren't yours unless you confirm), Lighthouse results through `ingest-perf`, and feature tests through `ingest-results --kind features`. `gate --launch` fails on any missed budget the owner hasn't signed off, and on any failing feature test.
 
+## The AI box
+
+The admin dashboard has a box where the owner asks in plain words: "change the homepage headline to Summer sale", "put every jacket 20% off until Sunday", "how many orders this week?". The site does it without anyone touching code (`references/ai-box.md`).
+
+- It can only press buttons the person could press: its tools are the blueprint's staff actions marked `"ai": true`, run as the signed-in person through the same permission check.
+- It shows a preview before any change, asks you to type the number for prices, stock, publishing, discounts and big batches, logs every change with the prompt, and undoes it in one click.
+- It never touches roles, passwords or 2FA, refunds or payment settings, deleting or banning people, or the audit log. `blueprint.mjs validate` refuses those as tools.
+- Your own API key stays on the server, with a monthly spend cap and an hourly limit. Optionally, the same tools work from your own agent through an MCP endpoint.
+
 ## Design
 
-**A new design every time.** Nomsmin keeps a style library (`skills/nomsmin/styles/`) studied from top Framer templates. Each style describes how a great site works, never a copy: its colour *pattern* (never colour codes, so your brand colours are always used), shape, type, motion, signature elements, human touches, and every section broken into ingredients (layout, media, type, motion, interaction). For each site, Nomsmin:
+**A new design every time.** Nomsmin keeps a style library (`skills/nomsmin/styles/`, [see all 30](https://nomsmin.github.io/nomsmin/styles/)) studied from top Framer templates across 20+ kinds of site. Each style describes how a great site works, never a copy: its colour *pattern* (never colour codes, so your brand colours are always used), shape, type, motion, signature elements, human touches, and every section broken into ingredients (layout, media, type, motion, interaction). For each site, Nomsmin:
 
 1. Writes a one-line **concept** from your business ("a notebook that grows with you").
 2. Rolls the **design dice** (`styles.mjs pick`): picks 3 styles that match your site's tags, weighted by user ratings and avoiding what it picked recently.
@@ -91,7 +100,7 @@ On an existing project the scanner finds these from the code. In Phase 8 the rea
 4. Shows **3 directions** in the blueprint's Brand tab. You pick, mix, or say "surprise me".
 5. Builds one **signature moment** and 2 or 3 **human touches**, and checks the copy against a ban list of AI words ("elevate", "seamless", "unlock").
 
-Your own choices always win: colours, fonts, logo, corner shape, light or dark, and any section you asked for. Rate a design and, with your OK, the rating goes to the Nomsmin team as a pre-filled GitHub issue, so weak styles get fixed or retired. Approved designs can be saved to your own library for your next site. Anyone can [add a style](../CONTRIBUTING.md#adding-a-style).
+Your own choices always win: colours, fonts, logo, corner shape, light or dark, and any section you asked for. Rate a design and, with your OK, the rating goes to the Nomsmin team as a pre-filled GitHub issue, so weak styles get fixed or retired. Approved designs can be saved to your own library for your next site, and the dice learn from the directions you pick and how you rate them, on your own computer (`styles.mjs chose`, `rate`, `learned`). Anyone can [add a style](../CONTRIBUTING.md#adding-a-style).
 
 - One theme file for light and dark, fed by your logo, colours and fonts, used by the storefront, admin accent, emails, invoices and icons.
 - Every colour pair is contrast-checked, and the branding editor blocks unreadable choices.
@@ -118,7 +127,7 @@ Everything Nomsmin decides lives in your project under `docs/nomsmin/`: decision
 
 | Part | What it does |
 | --- | --- |
-| `SKILL.md` | Setup questions, build order, the ten safety rules |
+| `SKILL.md` | Setup questions, build order, the eleven safety rules |
 | `references/` | One file per topic, loaded only in its phase |
 | `scan-project.mjs` | Detects framework, auth, ORM, user tables, admin routes, security red flags and readiness findings |
 | `load-test.mjs` | Sends many visitors at once to your own staging site and reports p50/p95 and errors |

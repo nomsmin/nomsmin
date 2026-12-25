@@ -1,0 +1,152 @@
+{
+  "status": "active",
+  "id": "style-012",
+  "name": "Hushed Clinic",
+  "tags": [
+    "beauty",
+    "spa",
+    "med-spa",
+    "skin",
+    "aesthetics",
+    "salon",
+    "luxury",
+    "editorial",
+    "light",
+    "monochrome"
+  ],
+  "mood": "Hushed and clinical-luxury: black-and-white skin close-ups, a hairline serif name across the page and treatments listed like a menu.",
+  "sources": [
+    {
+      "url": "https://medspa-maison.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): b&w close-up cover photo, ultra-thin full-width serif name, uppercase thin serif with italic words, hairline treatment index with prices."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "medium",
+    "accent_use": [
+      "primary button",
+      "the booking bar"
+    ],
+    "moments": [
+      "black-and-white photos only",
+      "one dark button"
+    ],
+    "image_treatment": "Black and white, close and soft"
+  },
+  "shape": "sharp",
+  "type": {
+    "display": "serif-editorial",
+    "case": "upper",
+    "headline": "Thin capitals serif with one italic lowercase word",
+    "labels": "Tiny capitals",
+    "numbers": "Prices in thin capitals (800 / session)"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Full-bleed photo, then the name spanning the width under it",
+      "media": "Black-and-white close-up",
+      "type": "Hairline serif wordmark",
+      "motion": "Rise blur",
+      "interaction": "Nav between photo and name",
+      "uses": [
+        "full-bleed-media",
+        "wordmark-over-photo",
+        "bw-photography"
+      ]
+    },
+    "about": {
+      "layout": "Philosophy statement in the centre",
+      "media": "None",
+      "type": "Capitals with an italic word",
+      "motion": "Word reveal",
+      "interaction": "None",
+      "uses": [
+        "italic-word-swap",
+        "word-reveal"
+      ]
+    },
+    "offer": {
+      "layout": "Treatment index",
+      "media": "One portrait per treatment",
+      "type": "Label left, value right",
+      "motion": "Rise",
+      "interaction": "Open a treatment",
+      "uses": [
+        "hairline-index",
+        "split-text-media"
+      ]
+    },
+    "process": {
+      "layout": "The ritual in four steps",
+      "media": "Collage",
+      "type": "Small numbers",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "testimonials": {
+      "layout": "One quote large",
+      "media": "Portrait",
+      "type": "Serif quote",
+      "motion": "Rise blur",
+      "interaction": "None",
+      "uses": []
+    },
+    "team": {
+      "layout": "Founder note with signature",
+      "media": "Portrait",
+      "type": "Serif",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "split-text-media"
+      ]
+    },
+    "faq": {
+      "layout": "Guides and questions",
+      "media": "None",
+      "type": "Plain",
+      "motion": "None",
+      "interaction": "Accordion",
+      "uses": [
+        "faq-split"
+      ]
+    }
+  },
+  "signature": [
+    "The name as a thin line of type the full width of the page",
+    "Treatments priced like a restaurant menu"
+  ],
+  "motion": {
+    "personality": "Slow and quiet",
+    "reveals": [
+      "rise-blur",
+      "word-reveal"
+    ],
+    "hovers": [
+      "nav-accent",
+      "hover-zoom"
+    ]
+  },
+  "human_touches": [
+    "The founder's own note on what they won't do",
+    "Aftercare written as a calm checklist"
+  ],
+  "donts": [
+    "Don't use colour photos",
+    "Don't use bold type",
+    "Don't promise medical results in headlines"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "mascot-sticker",
+    "condensed-caps"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}

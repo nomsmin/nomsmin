@@ -1,0 +1,152 @@
+{
+  "status": "active",
+  "id": "style-017",
+  "name": "Counsel",
+  "tags": [
+    "legal",
+    "law",
+    "attorney",
+    "consulting",
+    "finance",
+    "accounting",
+    "professional-services",
+    "trust",
+    "light",
+    "serif"
+  ],
+  "mood": "Calm authority with a human face: a condensed serif, warm off-white, real meeting photos and reasons you can click through.",
+  "sources": [
+    {
+      "url": "https://lexedge.framer.website/",
+      "note": "Studied 2026-12 from the paid template's public live preview (patterns only, nothing copied): split hero with condensed serif, avatar stack, section titles with a dash label and italic words, reason tabs beside a large portrait card."
+    }
+  ],
+  "color_pattern": {
+    "base": "light",
+    "contrast": "high",
+    "accent_use": [
+      "primary button",
+      "the active reason tab"
+    ],
+    "moments": [
+      "one dark section for results",
+      "warm off-white everywhere else"
+    ],
+    "image_treatment": "Real people in meetings, natural light"
+  },
+  "shape": "rounded",
+  "type": {
+    "display": "grotesk-plus-serif",
+    "case": "title",
+    "headline": "Condensed serif in Title Case with one italic word",
+    "labels": "Small sans captions with a square bullet",
+    "numbers": "Rating and case numbers in the serif"
+  },
+  "sections": {
+    "hero": {
+      "layout": "Split: headline, two buttons and avatar stack on the left; meeting photo with a small case card on the right",
+      "media": "Meeting photo",
+      "type": "Condensed serif",
+      "motion": "Rise blur",
+      "interaction": "Schedule a consultation",
+      "uses": [
+        "split-text-media",
+        "live-ui-cards"
+      ]
+    },
+    "about": {
+      "layout": "Who we help, with a 4.9 rating",
+      "media": "None",
+      "type": "Serif with an italic word",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "italic-word-swap",
+        "big-numbers"
+      ]
+    },
+    "offer": {
+      "layout": "Practice areas as cards",
+      "media": "Small icons",
+      "type": "Serif titles",
+      "motion": "Rise",
+      "interaction": "Hover",
+      "uses": [
+        "bento-grid"
+      ]
+    },
+    "process": {
+      "layout": "Four steps to resolution",
+      "media": "None",
+      "type": "Numbers",
+      "motion": "Rise",
+      "interaction": "None",
+      "uses": [
+        "numbered-steps"
+      ]
+    },
+    "feature": {
+      "layout": "Why choose us: reason tabs beside a portrait card",
+      "media": "Portrait",
+      "type": "Serif",
+      "motion": "Fade",
+      "interaction": "Switch reasons",
+      "uses": [
+        "reason-tabs"
+      ]
+    },
+    "results": {
+      "layout": "Case studies with outcomes",
+      "media": "Photos",
+      "type": "Big numbers",
+      "motion": "Count up",
+      "interaction": "Read case",
+      "uses": [
+        "count-up"
+      ]
+    },
+    "team": {
+      "layout": "Our attorneys",
+      "media": "Portraits",
+      "type": "Names and areas",
+      "motion": "Rise",
+      "interaction": "Hover zoom",
+      "uses": [
+        "hover-zoom"
+      ]
+    }
+  },
+  "signature": [
+    "Reasons to choose you as clickable tabs beside a real portrait",
+    "Section titles that end with a dash and a label"
+  ],
+  "motion": {
+    "personality": "Measured",
+    "reveals": [
+      "rise-blur",
+      "count-up"
+    ],
+    "hovers": [
+      "nav-accent",
+      "arrow-chip"
+    ]
+  },
+  "human_touches": [
+    "Plain-language answers to 'what will this cost?'",
+    "Each lawyer's photo taken in the actual office"
+  ],
+  "donts": [
+    "Don't use gavels or scales of justice",
+    "Don't promise outcomes",
+    "Don't use more than one italic word per heading"
+  ],
+  "clashes_with": [
+    "blob-display",
+    "mascot-sticker",
+    "marquee-band"
+  ],
+  "score": {
+    "ratings": 0,
+    "average": null
+  }
+}
